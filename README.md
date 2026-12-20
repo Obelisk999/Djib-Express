@@ -47,7 +47,7 @@ Comptes de démonstration :
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
 | Client | `demo@djibexpress.dj` | `Demo-Djib-2026` |
-| Analyste risque | `analyste@djibexpress.dj` | `Risque-Djib-2026` |
+| Administrateur (Centre de Contrôle) | `admin@djibexpress.dj` | `Admin2024!` |
 
 Autres commandes : `make data`, `make train`, `make test`, `make lint`, `make serve` (FastAPI sur :8001/docs),
 `make agent` (une passe de veille hors ligne), `make up` (pile Docker complète).

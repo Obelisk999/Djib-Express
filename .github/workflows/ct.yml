@@ -30,7 +30,7 @@ jobs:
           title: "CT : ré-entraînement du modèle comportemental (${{ inputs.reason || github.event_name }})"
           body: |
             Ré-entraînement automatique. Le nouveau modèle est enregistré en **staging** et tourne en
-            **shadow** : il ne passe en production qu'après promotion par un analyste (centre de risque → Modèles).
+            **shadow** : il ne passe en production qu'après promotion par un administrateur (Centre de Contrôle → MLOps → Modèles).
             Voir `ml/reports/metrics_djib.json` et les figures mises à jour.
           add-paths: |
             ml/registry
