@@ -148,6 +148,24 @@ class WebAndApiTests(TestCase):
         self.assertTrue(RiskAssessment.objects.get().is_preview)
         self.assertFalse(FraudCase.objects.exists())
 
+    def test_mobile_security_api(self):
+        """L'app Flutter : jeton, appareils, changement de mot de passe horodaté (signal ATO)."""
+        from rest_framework.authtoken.models import Token
+        tok = Token.objects.create(user=self.a)
+        h = {"HTTP_AUTHORIZATION": f"Token {tok.key}", "HTTP_X_DEVICE_ID": "app-test-123"}
+        r = self.client.get("/api/v1/security/", **h)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("devices", r.json())
+        bad = self.client.post("/api/v1/security/password/", {"old_password": "faux", "new_password1": "x",
+                                                             "new_password2": "y"}, content_type="application/json", **h)
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("old_password", bad.json()["errors"])
+        ok = self.client.post("/api/v1/security/password/", {"old_password": "Test-Djib-2026", "new_password1": "Nouveau-Djib-2027",
+                                                            "new_password2": "Nouveau-Djib-2027"}, content_type="application/json", **h)
+        self.assertEqual(ok.status_code, 200, ok.content)
+        self.a.refresh_from_db()
+        self.assertIsNotNone(self.a.password_changed_at)
+
     def test_client_cannot_open_risk_center(self):
         self.client.force_login(self.a)
         self.assertRedirects(self.client.get("/risque/"), "/espace/", fetch_redirect_response=False)

@@ -20,7 +20,7 @@ from rest_framework.permissions import AllowAny, BasePermission
 from rest_framework.response import Response
 
 from accounts.forms import RegisterForm
-from accounts.models import User
+from accounts.models import LoginEvent, User
 from accounts.security import record_login
 from fraud import monitoring
 from fraud.models import FraudCase
@@ -92,6 +92,34 @@ def logout_view(request):
 @api_view(["GET"])
 def me(request):
     return Response(UserSerializer(request.user).data)
+
+
+@api_view(["GET"])
+def security(request):
+    """Appareils connus et dernières connexions : le client repère lui-même un accès suspect."""
+    devices = [{"device_id": d.device_id, "label": d.label, "trusted": d.trusted, "first_seen": d.first_seen,
+                "last_seen": d.last_seen, "current": d.device_id == request.device_id}
+               for d in request.user.devices.order_by("-last_seen")[:20]]
+    logins = [{"created_at": e.created_at, "success": e.success, "ip": e.ip, "channel": e.channel,
+               "device_id": e.device_id}
+              for e in LoginEvent.objects.filter(email=request.user.email)[:12]]
+    return Response({"devices": devices, "logins": logins})
+
+
+@api_view(["POST"])
+def change_password(request):
+    """
+    Changement de mot de passe depuis l'app. `User.set_password` horodate le
+    changement : pendant 24 h, les gros transferts vers de nouveaux
+    destinataires sont vérifiés (règle anti prise de contrôle de compte).
+    """
+    from django.contrib.auth.forms import PasswordChangeForm
+    form = PasswordChangeForm(request.user, request.data)
+    if not form.is_valid():
+        return Response({"errors": {k: [str(m) for m in v] for k, v in form.errors.items()}}, status=400)
+    form.save()
+    return Response({"detail": "Mot de passe modifié. Par sécurité, les gros transferts vers de nouveaux "
+                               "destinataires seront vérifiés pendant 24 h."})
 
 
 # ------------------------------------------------------------------ portefeuille
