@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Traiter le retrait{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="process-card">
+        <div class="form-card-banner">
+            <img src="{% static 'images/feature_analytics.jpg' %}" alt="">
+            <div class="form-card-banner-text">
+                <h1>Traiter la demande de retrait</h1>
+            </div>
+        </div>
+
+        <div class="form-card-body">
+            <div class="detail-section">
+                <h3>Informations de la demande</h3>
+                <div class="detail-row"><span>Utilisateur:</span><strong>{{ withdrawal.user.full_name }} ({{ withdrawal.user.djib_id }})</strong></div>
+                <div class="detail-row"><span>Montant demandé:</span><strong class="amount-neg">{{ withdrawal.amount|floatformat:0 }} Fdj</strong></div>
+                <div class="detail-row"><span>Plateforme:</span><strong>{{ withdrawal.get_platform_display }}</strong></div>
+                <div class="detail-row"><span>Numéro de réception:</span><strong>{{ withdrawal.receiver_number }}</strong></div>
+                <div class="detail-row"><span>Date:</span><strong>{{ withdrawal.created_at|date:"d/m/Y à H:i" }}</strong></div>
+                <div class="detail-row"><span>Solde actuel:</span><strong>{{ withdrawal.user.balance|floatformat:0 }} Fdj</strong></div>
+            </div>
+
+            {% if withdrawal.user.balance < withdrawal.amount %}
+            <div class="warning-alert">
+                <strong>Solde insuffisant!</strong> Le solde de l'utilisateur ({{ withdrawal.user.balance|floatformat:0 }} Fdj) est inférieur au montant demandé.
+            </div>
+            {% endif %}
+
+            <form method="post" class="process-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Note administrative</label>
+                    <textarea name="admin_note" class="djib-input" rows="3" placeholder="Ex: Retrait effectué via Waafi. Ou: Retrait refusé."></textarea>
+                </div>
+
+                <div class="process-actions">
+                    {% if withdrawal.user.balance >= withdrawal.amount %}
+                    <button type="submit" name="action" value="approve" class="btn-approve">
+                        Approuver — Envoyer {{ withdrawal.amount|floatformat:0 }} Fdj via {{ withdrawal.get_platform_display }}
+                    </button>
+                    {% endif %}
+                    <button type="submit" name="action" value="reject" class="btn-reject">
+                        Refuser
+                    </button>
+                    <a href="{% url 'manage_withdrawals' %}" class="btn-cancel">
+                        &#8592; Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

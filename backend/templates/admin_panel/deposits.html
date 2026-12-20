@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gestion des dépôts{% endblock %}
+{% block nav_deposits %}active{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="page-header">
+        <h1>Gestion des dépôts</h1>
+        <div class="filter-tabs">
+            <a href="?status=" class="tab {% if not status_filter %}active{% endif %}">Tous</a>
+            <a href="?status=pending" class="tab {% if status_filter == 'pending' %}active{% endif %}">En attente</a>
+            <a href="?status=approved" class="tab {% if status_filter == 'approved' %}active{% endif %}">Approuvés</a>
+            <a href="?status=rejected" class="tab {% if status_filter == 'rejected' %}active{% endif %}">Refusés</a>
+        </div>
+    </div>
+
+    {% if deposits %}
+    <div class="tx-table-wrapper">
+        <table class="djib-table">
+            <thead>
+                <tr><th>Utilisateur</th><th>Montant</th><th>Plateforme</th><th>Numéro</th><th>Date</th><th>Statut</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for d in deposits %}
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <div class="avatar-sm">{{ d.user.full_name|first|upper }}</div>
+                            <div>
+                                <strong>{{ d.user.djib_id }}</strong>
+                                <span>{{ d.user.full_name }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="amount-pos">+{{ d.amount|floatformat:0 }} Fdj</td>
+                    <td>{{ d.get_platform_display }}</td>
+                    <td>{{ d.sender_number }}</td>
+                    <td>{{ d.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if d.status == 'pending' %}<span class="status-badge pending">En attente</span>
+                        {% elif d.status == 'approved' %}<span class="status-badge success">&#10003; Approuvé</span>
+                        {% else %}<span class="status-badge danger">&#10005; Refusé</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if d.status == 'pending' %}
+                        <a href="{% url 'process_deposit' d.pk %}" class="btn-action">Traiter</a>
+                        {% else %}<span class="text-muted">Traité</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+            </svg>
+        </div>
+        <p>Aucun dépôt trouvé</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,70 +1,59 @@
-from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
-
-from .forms import LoginForm, RegisterForm
-from .models import LoginEvent
-from .security import record_login
-
-
-def _home_for(user):
-    return "risk:overview" if (user.is_analyst or user.is_staff) else "wallet:dashboard"
+from django.contrib import messages
+from .forms import RegisterForm, LoginForm
+from .models import User
 
 
 def landing(request):
     if request.user.is_authenticated:
-        return redirect(_home_for(request.user))
-    return render(request, "landing.html")
+        if request.user.is_admin or request.user.is_staff:
+            return redirect('admin_dashboard')
+        return redirect('user_dashboard')
+    return render(request, 'landing_new.html')
 
 
 def register(request):
     if request.user.is_authenticated:
-        return redirect(_home_for(request.user))
-    form = RegisterForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user)
-        record_login(request, user.email, user, True)
-        messages.success(request, f"Bienvenue {user.first_name}. Votre identifiant Djib Express est {user.djib_id}.")
-        return redirect("wallet:dashboard")
-    return render(request, "auth/register.html", {"form": form})
+        return redirect('user_dashboard')
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, f'Bienvenue {user.full_name}! Votre ID Djib Express est: {user.djib_id}')
+            return redirect('user_dashboard')
+    else:
+        form = RegisterForm()
+    return render(request, 'accounts/register.html', {'form': form})
 
 
 def user_login(request):
     if request.user.is_authenticated:
-        return redirect(_home_for(request.user))
-    form = LoginForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        email = form.cleaned_data["email"].lower()
-        user = authenticate(request, email=email, password=form.cleaned_data["password"])
-        record_login(request, email, user, user is not None)      # les échecs nourrissent la règle R16
-        if user is None:
-            form.add_error(None, "E-mail ou mot de passe incorrect.")
-        else:
+        if request.user.is_admin or request.user.is_staff:
+            return redirect('admin_dashboard')
+        return redirect('user_dashboard')
+    if request.method == 'POST':
+        form = LoginForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
             login(request, user)
-            return redirect(request.GET.get("next") or _home_for(user))
-    return render(request, "auth/login.html", {"form": form})
+            if user.is_admin or user.is_staff:
+                return redirect('admin_dashboard')
+            return redirect('user_dashboard')
+        else:
+            messages.error(request, 'Email ou mot de passe incorrect.')
+    else:
+        form = LoginForm()
+    return render(request, 'accounts/login.html', {'form': form})
 
 
-@require_POST
 def user_logout(request):
     logout(request)
-    return redirect("landing")
+    return redirect('landing')
 
 
 @login_required
-def security(request):
-    form = PasswordChangeForm(request.user, request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
-        update_session_auth_hash(request, user)
-        messages.success(request, "Mot de passe modifié. Par sécurité, les gros transferts vers de nouveaux "
-                                  "destinataires seront vérifiés pendant 24 h.")
-        return redirect("security")
-    ctx = {"form": form, "devices": request.user.devices.order_by("-last_seen"),
-           "logins": LoginEvent.objects.filter(email=request.user.email)[:12],
-           "current_device": request.device_id}
-    return render(request, "client/security.html", ctx)
+def profile(request):
+    return render(request, 'accounts/profile.html', {'user': request.user})

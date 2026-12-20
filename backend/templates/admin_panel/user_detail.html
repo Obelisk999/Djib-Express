@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Profil {{ target_user.djib_id }}{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="page-header">
+        <h1>Profil utilisateur</h1>
+        <a href="{% url 'manage_users' %}" class="btn-back">&#8592; Retour</a>
+    </div>
+
+    <div class="user-detail-grid">
+        <!-- Profile Card -->
+        <div class="profile-card">
+            <div class="profile-card-banner">
+                <img src="{% static 'images/about_fintech.jpg' %}" alt="">
+            </div>
+            <div class="profile-card-body">
+                <div class="profile-avatar {% if target_user.is_blocked %}blocked-avatar{% endif %}">
+                    {{ target_user.full_name|first|upper }}
+                    {% if target_user.is_blocked %}<div class="block-overlay">B</div>{% endif %}
+                </div>
+                <h2>{{ target_user.full_name }}</h2>
+                <code class="djib-code large">{{ target_user.djib_id }}</code>
+
+                <div class="profile-info">
+                    <div class="info-row">{{ target_user.email }}</div>
+                    <div class="info-row">{{ target_user.phone }}</div>
+                    <div class="info-row">{{ target_user.address }}</div>
+                    <div class="info-row balance-row"><strong>{{ target_user.balance|floatformat:0 }} Fdj</strong></div>
+                    <div class="info-row">Inscrit le {{ target_user.created_at|date:"d/m/Y" }}</div>
+                </div>
+
+                {% if target_user.is_blocked %}
+                <div class="blocked-info">
+                    <p>{{ target_user.blocked_reason }}</p>
+                </div>
+                {% endif %}
+
+                <div class="profile-actions">
+                    {% if target_user.is_blocked %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="unblock" class="btn-approve full-width">
+                            Débloquer le compte
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="text" name="reason" class="djib-input" placeholder="Raison du blocage" required>
+                        <button type="submit" name="action" value="block" class="btn-reject full-width">
+                            Bloquer le compte
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="activity-section">
+            {% if alerts %}
+            <div class="section-block">
+                <h3>Alertes IA ({{ alerts.count }})</h3>
+                {% for alert in alerts %}
+                <div class="alert-item {% if alert.is_resolved %}resolved{% endif %}">
+                    <div class="alert-header">
+                        <span class="alert-score">Score: {{ alert.score|floatformat:3 }}</span>
+                        <span>{{ alert.created_at|date:"d/m/Y H:i" }}</span>
+                        {% if alert.is_resolved %}<span class="resolved-tag">Résolu</span>{% endif %}
+                    </div>
+                    <p>{{ alert.reason }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="section-block">
+                <h3>Transactions récentes</h3>
+                {% if transactions %}
+                <div class="tx-list compact">
+                    {% for tx in transactions %}
+                    <div class="tx-item {% if tx.is_anomaly %}tx-anomaly{% endif %}">
+                        <span class="tx-type">{{ tx.get_transaction_type_display }}</span>
+                        <span class="tx-date">{{ tx.created_at|date:"d/m H:i" }}</span>
+                        <span class="tx-amount {% if tx.sender == target_user %}amount-negative{% else %}amount-positive{% endif %}">
+                            {{ tx.amount|floatformat:0 }} Fdj
+                        </span>
+                        {% if tx.is_anomaly %}<span class="anomaly-dot" title="{{ tx.anomaly_reason }}"></span>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Aucune transaction</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
