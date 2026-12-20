@@ -47,13 +47,13 @@
 - [x] Déploiement **Shadow** du modèle challenger + comparaison champion/challenger
 - [x] Model-as-a-service (FastAPI `serving/`) + model-in-service (Django) interchangeables
 - [x] Export **ONNX** du modèle (empaquetage, slide 29)
-- [x] Docker (backend, serving, agent) + `docker-compose`
+- [~] Docker (backend, serving, agent) + `docker-compose` : écrits, images non construites localement (démon Docker arrêté), le CI les construit
 - [x] GitHub Actions : CI (lint + tests), CT (ré-entraînement planifié), veille agent (cron)
 - [x] Rollback de modèle en une commande
 
 ## Phase 5 — Site Django refait à neuf 🎨
 - [x] Architecture propre : `accounts`, `wallet`, `fraud`, `intel`, `api` + settings via variables d'environnement
-- [x] Design system « Djib Express 2026 » (dark-first, glassmorphism sobre, bento grid, typographie Inter/Space Grotesk)
+- [x] Design system « Assal » (sel du lac Assal, basalte, Ghoubbet ; clair pour les clients, sombre pour le centre de risque ; Bricolage Grotesque + Atkinson Hyperlegible)
 - [x] Landing page moderne, auth, dashboard client, transfert avec score en temps réel
 - [x] Centre de risque admin : alertes, file de revue, cas, règles, modèles, veille IA, drift
 - [x] API REST (DRF + token) consommée par Flutter
@@ -78,8 +78,8 @@
 
 ## Phase 8 — Livrables académiques 📄
 - [x] 3 notebooks commentés (EDA → modèles → pipeline MLOps)
-- [x] Rapport PDF (4–7 pages, format exigé) + rapport technique complet DOCX
-- [x] Présentation PPTX
+- [x] Rapport PDF de 5 pages (`reports/rapport_projet5.pdf`) + rapport technique DOCX de 29 pages (`reports/rapport_technique_projet5.docx`)
+- [x] Présentation PPTX de 13 diapositives avec notes de l'orateur (`reports/presentation_projet5.pptx`)
 - [x] README, guides d'installation, documentation de chaque module
 
 ## Phase 9 — Après livraison (pour aller plus loin)

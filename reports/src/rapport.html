@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Détection non supervisée des fraudes bancaires — du modèle au système en production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 17mm 17mm 16mm 17mm; }
+  :root { --ink:#17212B; --ink2:#4A5866; --line:#D9E2DF; --g:#0B7A86; --gs:#DDF0EF; --star:#D7263D; }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.45 "Atkinson Hyperlegible", "Segoe UI", sans-serif; color: var(--ink); margin: 0;
+         font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; line-height: 1.15; margin: 0; }
+  h1 { font-size: 21pt; letter-spacing: -.3pt; }
+  h2 { font-size: 13pt; margin: 13pt 0 5pt; color: var(--g); break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 8pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+  ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 2pt; }
+  .cover { border-bottom: 2pt solid var(--g); padding-bottom: 9pt; margin-bottom: 9pt; }
+  .cover .sub { color: var(--ink2); font-size: 10.5pt; margin-top: 4pt; }
+  .meta { display: flex; justify-content: space-between; font-size: 9pt; color: var(--ink2); margin-top: 7pt; }
+  .abstract { background: var(--gs); border-radius: 6pt; padding: 8pt 10pt; margin-bottom: 4pt; }
+  .abstract p { margin: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 4pt 0 7pt; break-inside: avoid; }
+  th, td { padding: 3pt 5pt; border-bottom: .6pt solid var(--line); text-align: left; }
+  th { font-weight: 700; border-bottom: 1pt solid var(--ink); }
+  td.n, th.n { text-align: right; }
+  tr.best td { font-weight: 700; }
+  figure { margin: 5pt 0 8pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; border-radius: 3pt; }
+  figure.shot img { border: .6pt solid var(--line); }
+  figcaption { font-size: 8.4pt; color: var(--ink2); margin-top: 3pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9pt; align-items: start; }
+  .formula { font-family: Consolas, monospace; font-size: 8.8pt; background: #F5F8F7; padding: 5pt 8pt; border-radius: 4pt;
+             margin: 3pt 0 7pt; white-space: pre; }
+  .note { font-size: 8.6pt; color: var(--ink2); }
+  .pb { break-before: page; }
+  .refs li { font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <h1>Détection non supervisée des fraudes bancaires&nbsp;: du modèle au système en production</h1>
+  <div class="sub">Projet 5 — Détection d'anomalies · Isolation Forest, One-Class SVM, LOF · appliqué au portefeuille mobile money Djib Express</div>
+  <div class="meta">
+    <span>Abdoulrazak Houssein Mahamoud &amp; co-auteur·e</span>
+    <span>M2 · Déploiement des modèles d'IA (MLOps) · décembre 2026</span>
+  </div>
+</header>
+
+<div class="abstract"><p><b>Résumé.</b> Sur le jeu Kaggle <i>Credit Card Fraud</i> (283&nbsp;726 transactions après
+dédoublonnage, 0,17&nbsp;% de fraudes), un Isolation Forest entraîné sans étiquette atteint une PR-AUC de 0,28, soit
+160&nbsp;fois le hasard. En revoyant 1&nbsp;% des transactions, il retrouve 64&nbsp;% des fraudes. Il dépasse le
+One-Class SVM (0,10) et le LOF (0,04). Un split chronologique fait pourtant chuter sa PR-AUC à 0,03 : en 48&nbsp;heures,
+le profil des fraudes change. Nous avons donc intégré le modèle dans un système MLOps complet : règles explicables,
+décision <i>avant</i> le débit, registre de modèles avec <i>quality gates</i>, surveillance de la dérive et agent IA de
+veille qui propose de nouvelles règles. Sur des transactions mobile money simulées, l'approche hybride règles&nbsp;+&nbsp;ML
+détecte 86&nbsp;% des fraudes et ne gèle les fonds que de 0,4&nbsp;% des clients légitimes.</p></div>
+
+<h2>1. Problème et objectifs</h2>
+<p>La fraude est un problème de détection d'anomalies : les cas positifs sont rares, souvent inédits, et les étiquettes
+arrivent tard (après une plainte ou une enquête). Le sujet impose une approche <b>non supervisée</b> : apprendre la forme
+du trafic normal et signaler ce qui s'en écarte. Nous nous sommes fixé trois objectifs :</p>
+<ul>
+  <li><b>comparer honnêtement</b> Isolation Forest, One-Class SVM et LOF, sans fuite de données et avec des métriques
+      adaptées au déséquilibre ;</li>
+  <li><b>rendre la détection exploitable</b> : un score doit devenir une décision compréhensible, prise avant que
+      l'argent ne parte ;</li>
+  <li><b>appliquer le cycle MLOps du cours</b> (CI, CD, CT, CM) pour que le système reste fiable quand la fraude évolue.</li>
+</ul>
+
+<h2>2. Données</h2>
+<p><b>Kaggle Credit Card Fraud.</b> 284&nbsp;807 transactions sur 48&nbsp;heures. 28 variables V1…V28 issues d'une ACP,
+plus le montant et le temps. Le fichier fourni comporte un séparateur <code>;</code> et une colonne <code>Time</code> mal
+typée : l'ingestion les corrige. Elle supprime aussi 1&nbsp;081 doublons exacts, puis écrit un Parquet dont l'empreinte
+SHA-256 sert de <b>version des données</b>. Douze tests automatiques (schéma, plages, valeurs manquantes, taux de fraude
+plausible) bloquent l'entraînement si les données sont corrompues. Les fraudes occupent les queues de V14, V17, V12 et
+V10. Elles sont aussi plus fréquentes la nuit : l'heure est donc encodée de façon cyclique.</p>
+<p><b>Djib Express (synthétique).</b> Les variables Kaggle étant anonymisées, elles ne permettent aucune règle métier.
+Nous avons donc écrit un simulateur de portefeuille mobile money en francs Djibouti : 1&nbsp;500 clients, 60 jours,
+82&nbsp;557 opérations, 1,1&nbsp;% de fraudes. Celles-ci sont réparties en 12 scénarios documentés : SIM-swap, prise de
+contrôle de compte, mules, smurfing, structuration sous le seuil de déclaration, arnaque au virement, identité
+synthétique… Pour chaque opération, 26 variables comportementales sont calculées <i>à partir du seul passé</i> :
+vélocité, z-score robuste du montant par client, part du solde, éventail de destinataires, ratio de transit, appareil…</p>
+
+<h2>3. Méthodes</h2>
+<p><b>Protocole.</b> Split stratifié 70/20/10. Le <code>RobustScaler</code> est ajusté sur le train uniquement. Les
+étiquettes ne servent qu'à évaluer et à choisir le seuil sur la validation. Au lieu d'un paramètre
+<code>contamination</code> arbitraire, le seuil correspond à un <b>budget d'alertes</b> : la part des transactions que les
+analystes peuvent revoir (0,1 à 1&nbsp;%). Métriques : PR-AUC (le hasard vaut 0,0017), précision et rappel au budget,
+montant de fraude manqué.</p>
+<ul>
+  <li><b>Isolation Forest</b> (300 arbres, 4&nbsp;096 échantillons par arbre) : un point anormal est isolé en peu de
+      coupures aléatoires.</li>
+  <li><b>One-Class SVM</b> : le noyau RBF exact coûte O(n²). Il est approché par Nystroem (300 composantes), puis résolu
+      par <code>SGDOneClassSVM</code> (ν&nbsp;=&nbsp;1&nbsp;%).</li>
+  <li><b>LOF</b> en mode <code>novelty=True</code> (35 voisins). La version précédente du projet l'évaluait sur ses propres
+      points d'apprentissage, ce qui constituait une fuite.</li>
+  <li><b>XGBoost supervisé</b>, uniquement comme plafond de référence.</li>
+</ul>
+
+<h2>4. Résultats sur Kaggle</h2>
+<table>
+  <tr><th>Modèle (test, 28&nbsp;373 transactions, 47 fraudes)</th><th class="n">ROC-AUC</th><th class="n">PR-AUC</th>
+      <th class="n">Précision @0,2&nbsp;%</th><th class="n">Rappel @0,2&nbsp;%</th><th class="n">Rappel @1&nbsp;%</th></tr>
+  <tr class="best"><td>Isolation Forest</td><td class="n">0,960</td><td class="n">0,279</td><td class="n">0,25</td><td class="n">0,38</td><td class="n">0,64</td></tr>
+  <tr><td>One-Class SVM (Nystroem)</td><td class="n">0,929</td><td class="n">0,100</td><td class="n">0,14</td><td class="n">0,26</td><td class="n">0,55</td></tr>
+  <tr><td>LOF (novelty)</td><td class="n">0,879</td><td class="n">0,036</td><td class="n">0,09</td><td class="n">0,13</td><td class="n">0,32</td></tr>
+  <tr><td><i>XGBoost supervisé (plafond)</i></td><td class="n">0,957</td><td class="n">0,762</td><td class="n">0,63</td><td class="n">0,79</td><td class="n">0,83</td></tr>
+</table>
+<figure><img src="../../ml/reports/figures/kaggle_pr_roc.png" alt="Courbes précision-rappel et ROC des modèles">
+<figcaption>Figure 1. Courbes précision-rappel et ROC sur le test. Les ROC-AUC sont proches (toutes ≥ 0,88). Seule la PR-AUC
+montre l'écart réel entre les méthodes quand les fraudes sont rares.</figcaption></figure>
+
+<p><b>Lecture.</b> L'Isolation Forest est le meilleur modèle non supervisé et le plus rapide. LOF souffre de la
+dimension (31 variables) : la notion de voisinage s'y dilue. L'écart avec XGBoost (0,76) mesure la valeur des étiquettes.
+D'où l'intérêt de transformer chaque décision d'analyste en étiquette pour le ré-entraînement.</p>
+<p><b>Tests de modèle.</b> Avec 1&nbsp;% de bruit gaussien ajouté, le classement reste stable (Spearman 0,999, perte de
+PR-AUC 0,002). En revanche, avec un <b>split chronologique</b> (passé pour apprendre, dernier jour pour tester), la PR-AUC
+tombe à 0,033. Le taux de fraude passe de 0,18&nbsp;% à 0,08&nbsp;% et les fraudes du dernier jour ressemblent moins à
+celles du premier. C'est une <b>dérive de concept</b> : un modèle figé vieillit en quelques heures. Ce constat motive
+toute la suite.</p>
+
+<h2>5. Du modèle au système : l'architecture MLOps</h2>
+<h3>5.1 Décision hybride, avant le débit</h3>
+<p>Dans l'ancienne application, le score était calculé <i>après</i> le débit : il constatait la fraude sans l'empêcher.
+Désormais, chaque transfert et chaque retrait est évalué avant tout mouvement d'argent. Le moteur combine
+<b>21 règles</b> déclaratives (YAML versionné, langage sans exécution de code) et le score de l'Isolation Forest,
+calibré en percentile du trafic normal :</p>
+<div class="formula">risque = 1 − (1 − score_règles) × (1 − 0,5 × score_ML)      score_règles = 1 − Π (1 − sᵢ)
+allow &lt; 0,50 ≤ review &lt; 0,70 ≤ hold (fonds réservés) &lt; 0,90 ≤ block</div>
+<p>Deux garde-fous découlent du cadre « IA à haut risque » du cours. D'abord, le ML seul ne peut jamais geler l'argent :
+sans règle lisible, la décision est au plus une revue. Ensuite, un compte n'est bloqué que par un analyste humain.</p>
+
+<table>
+  <tr><th>Djib Express, période de test chronologique (23&nbsp;289 opérations, 332 fraudes)</th><th class="n">Précision</th><th class="n">Rappel</th><th class="n">PR-AUC</th><th class="n">Fraude manquée</th></tr>
+  <tr><td>Règles seules</td><td class="n">0,71</td><td class="n">0,81</td><td class="n">0,756</td><td class="n">2,25&nbsp;M&nbsp;Fdj</td></tr>
+  <tr><td>Isolation Forest seul</td><td class="n">0,49</td><td class="n">0,77</td><td class="n">0,724</td><td class="n">3,35&nbsp;M&nbsp;Fdj</td></tr>
+  <tr class="best"><td>Hybride règles + ML</td><td class="n">0,41</td><td class="n">0,86</td><td class="n">0,824</td><td class="n">1,38&nbsp;M&nbsp;Fdj</td></tr>
+</table>
+<figure><img src="../../ml/reports/figures/djib_recall_by_scenario.png" alt="Rappel par scénario de fraude">
+<figcaption>Figure 2. Rappel par scénario. Les règles couvrent les schémas explicables (SIM-swap, arnaque, retrait éclair).
+Le ML rattrape ceux qui sortent des habitudes sans règle dédiée (smurfing, identités synthétiques). Seuls 0,4&nbsp;% des
+clients légitimes voient leurs fonds réservés.</figcaption></figure>
+
+<h3>5.2 Le cycle CI / CD / CT / CM</h3>
+<ul>
+  <li><b>Versionner tout</b> : code (git), données (empreinte et DVC), hyperparamètres (<code>params.yaml</code>),
+      règles (une version en base par modification), modèles (registre).</li>
+  <li><b>Registre et promotion</b> : chaque entraînement enregistre métriques, empreinte des données, commit et fiche
+      modèle. Une version n'est promue en production que si les <i>quality gates</i> passent (rappel hybride ≥ 0,60,
+      moins de 1&nbsp;% de clients légitimes gelés, robustesse) <b>et</b> qu'elle bat le champion. Sinon elle reste en
+      <i>staging</i>, servie en <b>shadow</b> pour comparaison. Le rollback se fait en une commande.</li>
+  <li><b>Service</b> : le modèle tourne soit dans Django (<i>model-in-service</i>), soit derrière une API FastAPI
+      (<i>model-as-a-service</i>), avec repli automatique. Le benchmark Kaggle est exporté en <b>ONNX</b> (écart avec
+      scikit-learn : 3·10⁻⁷).</li>
+  <li><b>CI</b> : lint, 64 tests (données, règles, modèles, API, agent) et contrôle des métriques à chaque push.
+      <b>CT</b> : ré-entraînement hebdomadaire ou à la demande, qui ouvre une <i>pull request</i>.
+      <b>CM</b> : PSI par variable, taux d'alerte, latence p50/p95 (environ 30/48&nbsp;ms), précision des alertes tranchées.</li>
+</ul>
+<p class="note">Interprétation honnête du monitoring : l'alerte PSI sur la longueur d'historique (0,75) est un artefact
+de démarrage de la simulation, pas un changement de comportement. Le PSI signale ; un humain qualifie. C'est pourquoi
+il déclenche une alerte, et non un ré-entraînement aveugle.</p>
+
+<h3>5.3 Un agent IA qui suit l'évolution des fraudes</h3>
+<p>La dérive observée sur Kaggle montre qu'il ne suffit pas de réentraîner : il faut aussi savoir <i>quoi</i> chercher.
+L'agent de veille lit des flux de cybersécurité (Krebs, BleepingComputer, The Hacker News, Google News). Il extrait la
+technique décrite avec Claude, dont la sortie est contrainte par un schéma JSON, ou avec un analyseur heuristique hors
+ligne. Il la traduit ensuite en règle dans le même langage. Avant toute présentation à un analyste, la règle est
+<b>rejouée sur les 82&nbsp;557 opérations</b> étiquetées : clients honnêtes dérangés, fraudes touchées, nouvelles
+détections. Au-delà de 0,2&nbsp;% de faux positifs, la règle est marquée non publiable. Une technique sans exemple dans
+les données (un logiciel malveillant bancaire, par exemple) déclenche une demande de ré-entraînement (CT). Une fois la
+règle approuvée, le site, le service de scoring et l'application Flutter la reçoivent en moins de 30&nbsp;secondes, sans
+redéploiement.</p>
+
+<figure class="shot"><img src="../assets/site_transfer.png" alt="Transfert avec jauge de risque">
+  <figcaption>Figure 3. Transfert de 150&nbsp;000&nbsp;Fdj avec un motif « douane urgent » : la jauge affiche la décision
+  et ses raisons avant la confirmation. La règle « Urgence familiale » a été proposée par l'agent puis validée par un analyste.</figcaption></figure>
+<figure class="shot"><img src="../assets/risk_case.png" alt="Dossier dans le centre de risque">
+  <figcaption>Figure 4. Centre de risque : dossier avec score, règles déclenchées, variables calculées et traçabilité
+  (versions des règles et du modèle, latence). La décision de l'analyste devient une étiquette pour le CT.</figcaption></figure>
+
+<h2>6. Limites et perspectives</h2>
+<ul>
+  <li>Les performances Djib portent sur des <b>données simulées</b>. Elles valident la cohérence du système, pas sa
+      performance réelle. La première étape d'un déploiement serait de réentraîner sur des transactions réelles
+      étiquetées par les analystes, avec le même pipeline.</li>
+  <li>Les 48&nbsp;heures du jeu Kaggle ne permettent pas d'estimer une dérive de long terme. Un split glissant sur
+      plusieurs mois serait nécessaire.</li>
+  <li>Le registre est versionné dans git pour la reproductibilité du rendu. En production, il irait sur un stockage
+      distant (DVC ou MLflow). Les images Docker et l'application Flutter sont construites par la CI et n'ont pas été
+      compilées sur le poste de développement.</li>
+  <li>Pistes : un autoencodeur comparé à l'Isolation Forest, des variables de graphe (communautés de mules), un
+      apprentissage semi-supervisé à partir des dossiers tranchés.</li>
+</ul>
+
+<h2>7. Conclusion</h2>
+<p>L'Isolation Forest est la bonne réponse non supervisée au sujet : rapide, robuste au bruit, nettement supérieur à
+l'OCSVM et au LOF à budget d'alertes égal. Mais l'expérience chronologique montre qu'un modèle seul ne suffit pas
+contre une fraude qui change en quelques heures. La valeur du projet tient donc au <b>système</b> : données validées et
+versionnées, règles explicables combinées au modèle, décision avant le débit avec un humain dans la boucle, promotion
+contrôlée, surveillance continue, et un agent qui transforme la veille en règles testées. C'est le cycle CI&nbsp;/&nbsp;CD&nbsp;/&nbsp;CT&nbsp;/&nbsp;CM
+du cours, appliqué de bout en bout.</p>
+
+<p class="note"><b>Livrables.</b> Dépôt git <code>djib-express-mlops</code> : notebooks commentés
+(<code>ml/notebooks/01–03</code>), package <code>fraudml</code>, site Django, API FastAPI, agent de veille, application
+Flutter, Docker et GitHub Actions, rapport technique détaillé (DOCX) et présentation (PPTX).</p>
+
+<h2>Références</h2>
+<ul class="refs">
+  <li>F. T. Liu, K. M. Ting, Z.-H. Zhou. <i>Isolation Forest</i>. ICDM, 2008.</li>
+  <li>B. Schölkopf et al. <i>Estimating the Support of a High-Dimensional Distribution</i>. Neural Computation, 2001.</li>
+  <li>M. Breunig et al. <i>LOF: Identifying Density-Based Local Outliers</i>. SIGMOD, 2000.</li>
+  <li>A. Dal Pozzolo et al. <i>Calibrating Probability with Undersampling for Unbalanced Classification</i>. IEEE SSCI, 2015 (jeu Kaggle ULB).</li>
+  <li>D. Sculley et al. <i>Hidden Technical Debt in Machine Learning Systems</i>. NeurIPS, 2015.</li>
+  <li>B. Cergol. <i>Introduction to MLOps</i>, support de cours M2, 2026.</li>
+</ul>
+</body>
+</html>
