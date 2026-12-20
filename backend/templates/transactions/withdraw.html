@@ -1,80 +1,41 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% load static djib %}
 {% block title %}Demande de retrait{% endblock %}
 {% block nav_with %}active{% endblock %}
-
 {% block content %}
-<div class="form-page-container">
-    <div class="form-card">
-        <div class="form-card-banner">
-            <img src="{% static 'images/feature_analytics.jpg' %}" alt="">
-            <div class="form-card-banner-text">
-                <h1>Demande de retrait</h1>
-                <p>Retirez votre argent via votre mobile money préféré</p>
-            </div>
-        </div>
+<div class="page-head">
+  <div><h1>Demande de retrait</h1>
+    <p>Retirez votre argent via votre mobile money préféré. Solde disponible : <b class="text-gold">{{ request.user.balance|fdj }} Fdj</b></p></div>
+  <a class="btn ghost sm" href="{% url 'my_withdrawals' %}">Mes retraits</a>
+</div>
 
-        <div class="form-card-body">
-            <div class="balance-display-row">
-                <span>Solde disponible:</span>
-                <strong>{{ request.user.balance|floatformat:0 }} Fdj</strong>
-            </div>
-
-            <form method="post" class="djib-form">
-                {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label">Montant à retirer (Fdj)</label>
-                    {{ form.amount }}
-                    {% if form.amount.errors %}
-                    <span class="form-error">{{ form.amount.errors.0 }}</span>
-                    {% endif %}
-                </div>
-
-                <div class="form-row two-cols">
-                    <div class="form-group">
-                        <label class="form-label">Plateforme de réception</label>
-                        {{ form.platform }}
-                        {% if form.platform.errors %}
-                        <span class="form-error">{{ form.platform.errors.0 }}</span>
-                        {% endif %}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Numéro de réception</label>
-                        {{ form.receiver_number }}
-                        {% if form.receiver_number.errors %}
-                        <span class="form-error">{{ form.receiver_number.errors.0 }}</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="wallets-preview">
-                    <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi" class="wallet-preview-img">
-                    <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba" class="wallet-preview-img">
-                    <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC" class="wallet-preview-img">
-                    <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money" class="wallet-preview-img">
-                </div>
-
-                <div class="form-warning-box orange-warning">
-                    <div class="warning-icon-box warning-icon-orange">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <strong>Délai de traitement</strong>
-                        <p>Les retraits sont traités par l'administrateur. Assurez-vous que votre solde est suffisant.</p>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit">
-                    Soumettre la demande
-                </button>
-            </form>
-        </div>
+<div class="grid g-main">
+  <form method="post" class="card form" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      <span class="label-like">Plateforme de réception</span>
+      {% include "transactions/_platforms.html" with selected=form.platform.value label="Plateforme de réception" %}
+      {{ form.platform.errors }}
     </div>
+    <div class="field {% if form.amount.errors %}has-error{% endif %}">
+      <label for="{{ form.amount.id_for_label }}">Montant à retirer (Fdj)</label>
+      <div class="input-affix">{{ form.amount }}<span>Fdj</span></div>{{ form.amount.errors }}
+    </div>
+    <div class="field {% if form.receiver_number.errors %}has-error{% endif %}">
+      <label for="{{ form.receiver_number.id_for_label }}">Numéro de réception</label>
+      {{ form.receiver_number }}{{ form.receiver_number.errors }}
+    </div>
+    {{ form.non_field_errors }}
+    <button type="submit" class="btn block">Soumettre la demande</button>
+  </form>
+
+  <aside class="stack">
+    <div class="notice"><svg width="22" height="22" class="text-gold"><use href="#i-clock"/></svg>
+      <div class="grow"><strong>Délai de traitement</strong>
+      Les retraits sont traités par l'administrateur. Le montant est mis de côté dès la demande, puis envoyé sur votre wallet à la validation (ou rendu en cas de refus).</div></div>
+    <div class="notice"><svg width="22" height="22" class="text-gold"><use href="#i-shield"/></svg>
+      <div class="grow"><strong>Contrôle anti-fraude</strong>
+      Comme les transferts, chaque retrait est noté par le moteur de risque : un retrait inhabituel (vidage du compte après un changement de mot de passe, par exemple) est vérifié avant envoi.</div></div>
+  </aside>
 </div>
 {% endblock %}

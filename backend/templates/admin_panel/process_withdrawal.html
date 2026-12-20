@@ -1,56 +1,43 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Traiter le retrait{% endblock %}
-
+{% load djib %}
+{% block title %}Traiter un retrait{% endblock %}
+{% block nav_withdrawals %}active{% endblock %}
 {% block content %}
-<div class="admin-container">
-    <div class="process-card">
-        <div class="form-card-banner">
-            <img src="{% static 'images/feature_analytics.jpg' %}" alt="">
-            <div class="form-card-banner-text">
-                <h1>Traiter la demande de retrait</h1>
-            </div>
-        </div>
-
-        <div class="form-card-body">
-            <div class="detail-section">
-                <h3>Informations de la demande</h3>
-                <div class="detail-row"><span>Utilisateur:</span><strong>{{ withdrawal.user.full_name }} ({{ withdrawal.user.djib_id }})</strong></div>
-                <div class="detail-row"><span>Montant demandé:</span><strong class="amount-neg">{{ withdrawal.amount|floatformat:0 }} Fdj</strong></div>
-                <div class="detail-row"><span>Plateforme:</span><strong>{{ withdrawal.get_platform_display }}</strong></div>
-                <div class="detail-row"><span>Numéro de réception:</span><strong>{{ withdrawal.receiver_number }}</strong></div>
-                <div class="detail-row"><span>Date:</span><strong>{{ withdrawal.created_at|date:"d/m/Y à H:i" }}</strong></div>
-                <div class="detail-row"><span>Solde actuel:</span><strong>{{ withdrawal.user.balance|floatformat:0 }} Fdj</strong></div>
-            </div>
-
-            {% if withdrawal.user.balance < withdrawal.amount %}
-            <div class="warning-alert">
-                <strong>Solde insuffisant!</strong> Le solde de l'utilisateur ({{ withdrawal.user.balance|floatformat:0 }} Fdj) est inférieur au montant demandé.
-            </div>
-            {% endif %}
-
-            <form method="post" class="process-form">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label class="form-label">Note administrative</label>
-                    <textarea name="admin_note" class="djib-input" rows="3" placeholder="Ex: Retrait effectué via Waafi. Ou: Retrait refusé."></textarea>
-                </div>
-
-                <div class="process-actions">
-                    {% if withdrawal.user.balance >= withdrawal.amount %}
-                    <button type="submit" name="action" value="approve" class="btn-approve">
-                        Approuver — Envoyer {{ withdrawal.amount|floatformat:0 }} Fdj via {{ withdrawal.get_platform_display }}
-                    </button>
-                    {% endif %}
-                    <button type="submit" name="action" value="reject" class="btn-reject">
-                        Refuser
-                    </button>
-                    <a href="{% url 'manage_withdrawals' %}" class="btn-cancel">
-                        &#8592; Annuler
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
+<div class="page-head"><div><h1>Traiter la demande de retrait</h1><p>{{ withdrawal.user.full_name }} · <span class="mono text-gold">{{ withdrawal.user.djib_id }}</span></p></div>
+  <a href="{% url 'manage_withdrawals' %}" class="btn ghost sm">Retour</a></div>
+<div class="grid g-main">
+  <div class="stack">
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Informations de la demande</h3>
+      <dl class="kv">
+        <dt>Montant</dt><dd class="text-gold">{{ withdrawal.amount|fdj }} Fdj</dd>
+        <dt>Plateforme</dt><dd>{{ withdrawal.get_platform_display }}</dd>
+        <dt>Numéro de réception</dt><dd class="mono">{{ withdrawal.receiver_number }}</dd>
+        <dt>Date</dt><dd>{{ withdrawal.created_at|date:"d/m/Y H:i" }}</dd>
+        <dt>Solde restant du client</dt><dd>{{ withdrawal.user.balance|fdj }} Fdj</dd>
+        <dt>Statut</dt><dd><span class="badge {{ withdrawal.status }}">{{ withdrawal.get_status_display }}</span></dd>
+      </dl>
+    </section>
+    {% if risk %}
+    <section class="card">
+      <div class="card-head"><h3>Contrôle anti-fraude</h3><span class="badge {{ risk.decision }}">{{ risk.get_decision_display }}</span></div>
+      <p style="margin-bottom:.8rem">Score {{ risk.score|score }}</p>
+      <ul class="why">{% for h in risk.hits %}<li class="{{ h.action }}"><b>{{ h.name }}</b><br><span class="muted">{{ h.description }}</span></li>
+      {% empty %}<li>Aucune règle déclenchée : retrait habituel pour ce client.</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+  {% if withdrawal.status == 'pending' %}
+  <form method="post" class="card form">
+    {% csrf_token %}
+    <p class="fine">Le montant est déjà réservé sur le compte du client depuis la demande.</p>
+    <div class="field"><label for="note">Note administrative</label>
+      <textarea id="note" name="admin_note" rows="3" placeholder="Ex : retrait effectué via Waafi. Ou : retrait refusé."></textarea></div>
+    <button name="action" value="approve" class="btn safe block"><svg><use href="#i-check"/></svg>Approuver : envoyer {{ withdrawal.amount|fdj }} Fdj via {{ withdrawal.get_platform_display }}</button>
+    <button name="action" value="reject" class="btn ghost block">Refuser et rendre le montant</button>
+  </form>
+  {% else %}
+  <section class="card"><p>Demande traitée le {{ withdrawal.processed_at|date:"d/m/Y H:i" }}.</p>{% if withdrawal.admin_note %}<p class="muted mt-1">{{ withdrawal.admin_note }}</p>{% endif %}</section>
+  {% endif %}
 </div>
 {% endblock %}

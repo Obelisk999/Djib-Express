@@ -7,4 +7,4 @@ select = ["E", "F", "W", "I", "B"]
 ignore = ["E501", "E702", "B905", "E741"]
 
 [lint.isort]
-known-first-party = ["fraudml", "agent", "serving", "accounts", "wallet", "fraud", "intel", "api", "riskcenter", "config"]
+known-first-party = ["fraudml", "agent", "serving", "accounts", "transactions", "admin_panel", "fraud", "intel", "api", "djib_express", "webtests"]

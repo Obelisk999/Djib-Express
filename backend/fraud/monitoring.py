@@ -4,8 +4,8 @@ Monitoring de production (slide 32) calculé à partir des RiskAssessment réels
   * data drift   : PSI entre les features de référence (échantillon du jeu
                    d'entraînement, stocké dans le registre) et les features
                    des opérations des N derniers jours ;
-  * model drift  : précision des alertes = part des dossiers clos en
-                   « fraude confirmée » (feedback des analystes) ;
+  * model drift  : précision des alertes = part des alertes IA closes en
+                   « fraude confirmée » (feedback des administrateurs) ;
   * opérationnel : volume, répartition des décisions, latence p50/p95 ;
   * shadow       : écart moyen et accord entre champion et challenger.
 """
@@ -23,8 +23,9 @@ from fraudml import registry
 from fraudml.config import REGISTRY_DIR, load_params
 from fraudml.features import ML_FEATURES
 from fraudml.monitoring import drift_report
+from transactions.models import AnomalyAlert
 
-from .models import FraudCase, RiskAssessment
+from .models import RiskAssessment
 
 
 def production_stats(days: int = 7) -> dict:
@@ -33,7 +34,7 @@ def production_stats(days: int = 7) -> dict:
     n = qs.count()
     by_dec = {d["decision"]: d["n"] for d in qs.values("decision").annotate(n=Count("id"))}
     lat = np.array(list(qs.values_list("latency_ms", flat=True)) or [0.0])
-    closed = FraudCase.objects.filter(resolved_at__gte=since).exclude(status="open")
+    closed = AnomalyAlert.objects.filter(resolved_at__gte=since).exclude(status="open")
     confirmed = closed.filter(status="confirmed").count()
     fp = closed.filter(status="false_positive").count()
     shadow = qs.exclude(shadow_score=None).values_list("ml_score", "shadow_score")

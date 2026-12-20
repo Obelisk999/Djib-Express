@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Reçu {{ tx.reference }}{% endblock %}
+{% block nav_transfer %}active{% endblock %}
+{% block content %}
+{% with d=risk.decision|default:"allow" %}
+<div class="card receipt {{ d }}">
+  <div class="seal">
+    {% if tx.status == 'completed' %}<svg><use href="#i-check"/></svg>
+    {% elif tx.status == 'held' %}<svg><use href="#i-clock"/></svg>
+    {% else %}<svg><use href="#i-x"/></svg>{% endif %}
+  </div>
+  <h1>{% if tx.status == 'completed' %}Transfert envoyé{% elif tx.status == 'held' %}Transfert en vérification{% elif tx.status == 'reversed' %}Transfert annulé{% else %}Transfert refusé{% endif %}</h1>
+  <div class="big">{{ tx.amount|fdj }} <small class="text-gold">Fdj</small></div>
+  <p class="muted">vers {{ tx.receiver.full_name }} · <span class="mono">{{ tx.receiver.djib_id }}</span></p>
+
+  {% if tx.status == 'held' %}
+  <div class="notice warn mt-2" style="text-align:left"><div class="grow"><strong>Votre argent est réservé, pas perdu</strong>
+    Un administrateur vérifie l'opération. Si elle est bien de vous, elle part ; sinon le montant revient sur votre solde. Un appel du service client ({{ support_number }}) peut accélérer la vérification.</div></div>
+  {% elif tx.status == 'rejected' %}
+  <div class="notice danger mt-2" style="text-align:left"><div class="grow"><strong>Aucun montant n'a été débité</strong>
+    Si vous êtes à l'origine de cette opération, contactez le service client au {{ support_number }}.</div></div>
+  {% endif %}
+
+  <dl class="kv">
+    <dt>Référence</dt><dd class="mono">{{ tx.reference }}</dd>
+    <dt>Date</dt><dd>{{ tx.created_at|date:"d/m/Y H:i" }}</dd>
+    <dt>Statut</dt><dd><span class="badge {{ tx.status }}">{{ tx.get_status_display }}</span></dd>
+    {% if tx.description %}<dt>Description</dt><dd>{{ tx.description }}</dd>{% endif %}
+    {% if risk %}<dt>Contrôle anti-fraude</dt><dd>score {{ risk.score|pct }} / 100</dd>{% endif %}
+  </dl>
+
+  {% if risk.hits %}
+  <div style="text-align:left;margin-bottom:1.2rem">
+    <h3 style="margin-bottom:.6rem">Pourquoi cette vérification</h3>
+    <ul class="why">{% for h in risk.hits %}<li class="{{ h.action }}"><b>{{ h.name }}</b><br><span class="muted">{{ h.description }}</span></li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="row" style="justify-content:center">
+    <a href="{% url 'user_dashboard' %}" class="btn">Retour au dashboard</a>
+    <a href="{% url 'transfer' %}" class="btn ghost">Nouveau transfert</a>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

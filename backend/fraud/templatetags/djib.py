@@ -86,3 +86,16 @@ def cond(when):
     if isinstance(v, list):
         v = " – ".join(map(str, v)) if when.get("op") == "between" else ", ".join(map(str, v))
     return f"{when.get('feature')} {_OPS.get(when.get('op'), when.get('op'))} {v}"
+
+
+@register.filter
+def score(value):
+    """Score 0–1 → pastille « 83 » + mini-barre colorée selon les seuils revue / réservation / refus."""
+    try:
+        v = max(0.0, min(1.0, float(value)))
+    except (TypeError, ValueError):
+        return "–"
+    color = ("var(--danger)" if v >= 0.9 else "#F08A3C" if v >= 0.7 else "var(--warning)" if v >= 0.5
+             else "var(--success)")
+    return mark_safe(f'<span class="score" style="--w:{round(v * 100)}%;--c:{color}">'
+                     f'{round(v * 100)}<i aria-hidden="true"></i></span>')

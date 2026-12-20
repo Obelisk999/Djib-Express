@@ -1,0 +1,10 @@
+{% load static %}{# Choix de la plateforme : mêmes logos que le site d'origine. `show_numbers` affiche les numéros de réception. #}
+<div class="wallets" role="radiogroup" aria-label="{{ label|default:'Plateforme' }}">
+  {% for key, name, img in platforms %}
+  <label>
+    <input type="radio" name="platform" value="{{ key }}" {% if selected == key or not selected and forloop.first %}checked{% endif %}>
+    <span class="w"><img src="{% static img %}" alt="">{{ name }}
+      {% if show_numbers %}{% for k, w in wallet_info.items %}{% if k == key %}<span class="mono">{{ w.number }}</span>{% endif %}{% endfor %}{% endif %}</span>
+  </label>
+  {% endfor %}
+</div>

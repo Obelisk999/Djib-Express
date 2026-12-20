@@ -1,5 +1,6 @@
 from django import forms
-from .models import DepositRequest, WithdrawalRequest, PLATFORM_CHOICES
+
+from .models import DepositRequest, WithdrawalRequest
 
 
 class TransferForm(forms.Form):
@@ -21,6 +22,9 @@ class TransferForm(forms.Form):
 
 
 class DepositForm(forms.ModelForm):
+    screenshot = forms.ImageField(label="Capture d'écran du transfert",
+                                  widget=forms.FileInput(attrs={"accept": "image/*"}))
+
     class Meta:
         model = DepositRequest
         fields = ['amount', 'platform', 'sender_number', 'screenshot']
@@ -52,3 +56,14 @@ class WithdrawalForm(forms.ModelForm):
             'platform': 'Plateforme de réception',
             'receiver_number': 'Numéro de réception',
         }
+
+
+def _positive(form):
+    amount = form.cleaned_data.get("amount")
+    if amount is not None and amount <= 0:
+        raise forms.ValidationError("Le montant doit être supérieur à 0.")
+    return amount
+
+
+DepositForm.clean_amount = _positive
+WithdrawalForm.clean_amount = _positive

@@ -6,249 +6,601 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Djib Express | Banque de Transfert Intelligente</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Montserrat:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/landing.css' %}">
 </head>
-<body class="landing-body">
+<body class="landing-body-new">
 
-<!-- Background -->
-<div class="bg-animation">
-    <div class="grid-lines"></div>
-    <div class="particles" id="particles"></div>
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
-    <div class="glow-orb orb-3"></div>
-    <div class="cyber-lines"></div>
-</div>
+<!-- NAVIGATION -->
+<nav class="landing-nav-premium" id="landingNav">
+    <a class="nav-brand" href="#">
+        <div class="brand-logo-box">
+            <img src="{% static 'images/logo.svg' %}" alt="Djib Express" class="brand-img-logo">
+        </div>
+        <div class="brand-text">
+            <span class="brand-name">DJIB <span class="brand-accent">EXPRESS</span></span>
+            <span class="brand-tagline">Banque Intelligente</span>
+        </div>
+    </a>
 
-<!-- Navigation Landing -->
-<nav class="landing-nav" id="landingNav">
-    <div class="nav-brand">
-        <img src="{% static 'images/logo.svg' %}" alt="Djib Express" class="brand-img-logo" style="width: 48px; height: 48px; filter: drop-shadow(0 4px 12px rgba(212,167,106,0.3)); animation: floatUp 4s ease-in-out infinite;">
-        <span class="brand-name">DJIB <span class="brand-accent">EXPRESS</span></span>
+    <div class="landing-nav-links">
+        <a href="#services" class="nav-link-premium">Services</a>
+        <a href="#wallets" class="nav-link-premium">Wallets</a>
+        <a href="#about" class="nav-link-premium">A Propos</a>
+        <a href="#faq" class="nav-link-premium">FAQ</a>
     </div>
+
     <div class="landing-nav-actions">
-        <a href="{% url 'login' %}" class="btn-ghost">Se connecter</a>
-        <a href="{% url 'register' %}" class="btn-primary-nav">Créer un compte</a>
+        <a href="{% url 'login' %}" class="btn-ghost-premium">Se connecter</a>
+        <a href="{% url 'register' %}" class="btn-primary-premium">Ouvrir un compte</a>
     </div>
+
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+    </button>
 </nav>
 
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="hero-content">
-        <div class="hero-badge">
-            <img src="{% static 'images/logo.svg' %}" alt="" class="hero-badge-img" style="width: 20px; height: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
-            Protégé par Intelligence Artificielle
+<!-- Menu mobile -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#services" class="mobile-link">Services</a>
+    <a href="#wallets" class="mobile-link">Wallets</a>
+    <a href="#about" class="mobile-link">A Propos</a>
+    <a href="#faq" class="mobile-link">FAQ</a>
+    <div class="mobile-actions">
+        <a href="{% url 'login' %}" class="btn-ghost-premium w-full">Se connecter</a>
+        <a href="{% url 'register' %}" class="btn-primary-premium w-full">Ouvrir un compte</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<section class="hero-section-premium">
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-bg-grid"></div>
+
+    <div class="hero-content-premium">
+        <div class="hero-badge-premium">
+            <span class="badge-dot"></span>
+            Propulsé par Intelligence Artificielle
         </div>
-        <h1 class="hero-title">
-            <span class="title-line-1">DJIB</span>
-            <span class="title-line-2">EXPRESS</span>
-            <span class="title-line-3">BANK</span>
+        <h1 class="hero-title-premium">
+            La Finance Digitale<br>
+            <span class="title-highlight">à Djibouti</span>
         </h1>
-        <p class="hero-subtitle">
-            La première banque de transfert à Djibouti propulsée par l'IA.<br>
-            Envoyez, recevez et gérez votre argent en toute sécurité.
+        <p class="hero-subtitle-premium">
+            La première banque de transfert à Djibouti propulsée par l'IA.
+            Envoyez, recevez et gérez votre argent en toute sécurité et rapidité.
         </p>
-        <div class="hero-actions">
-            <a href="{% url 'register' %}" class="btn-hero-primary">
-                <span>Ouvrir un compte</span>
-                <span style="font-size:1.1rem; font-weight:900;">&#8594;</span>
+        <div class="hero-actions-premium">
+            <a href="{% url 'register' %}" class="btn-hero-primary-premium">
+                Ouvrir un compte gratuit
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <a href="{% url 'login' %}" class="btn-hero-secondary">
-                <span>Se connecter</span>
+            <a href="{% url 'login' %}" class="btn-hero-secondary-premium">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Se connecter
             </a>
         </div>
 
-        <!-- Stats Bar -->
-        <div class="hero-stats">
-            <div class="stat-item">
-                <span class="stat-number" data-target="10000">0</span>
-                <span class="stat-label">Utilisateurs</span>
+        <div class="hero-stats-premium">
+            <div class="stat-item-premium">
+                <span class="stat-number-premium">10K+</span>
+                <span class="stat-label-premium">Utilisateurs</span>
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat-item">
-                <span class="stat-number" data-target="500">0</span><span class="stat-suffix">M</span>
-                <span class="stat-label">Fdj Transférés</span>
+            <div class="stat-divider-premium"></div>
+            <div class="stat-item-premium">
+                <span class="stat-number-premium">500M</span>
+                <span class="stat-label-premium">Fdj Transférés</span>
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat-item">
-                <span class="stat-number" data-target="99">0</span><span class="stat-suffix">%</span>
-                <span class="stat-label">Sécurité IA</span>
+            <div class="stat-divider-premium"></div>
+            <div class="stat-item-premium">
+                <span class="stat-number-premium">2 sec</span>
+                <span class="stat-label-premium">Par Transfert</span>
+            </div>
+            <div class="stat-divider-premium"></div>
+            <div class="stat-item-premium">
+                <span class="stat-number-premium">99%</span>
+                <span class="stat-label-premium">Sécurité IA</span>
             </div>
         </div>
     </div>
 
-    <!-- Hero Photo Visual -->
-    <div class="hero-visual">
-        <div class="hero-photo-wrap">
-            <img src="https://images.pexels.com/photos/3962286/pexels-photo-3962286.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop"
-                 alt="Djib Express Banking" style="animation: fadeInUp 1.2s var(--ease) 0.4s both;">
-            <div class="hero-photo-overlay">
-                <div class="hero-card-info" style="animation: slideInRight 1s var(--ease) 0.8s both;">
-                    <div>
-                        <span class="hero-card-label">TITULAIRE</span>
-                        <span class="hero-card-value">DJIB XXXXX</span>
+    <div class="hero-visual-premium">
+        <div class="hero-image-frame">
+            <img src="{% static 'images/hero_banking.jpg' %}" alt="Mobile Banking Djib Express" class="hero-image-premium">
+            <div class="hero-float-card card-top">
+                <div class="float-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="float-text">
+                    <span class="float-label">Transfert envoye</span>
+                    <span class="float-val">+50 000 FDJ</span>
+                </div>
+            </div>
+            <div class="hero-float-card card-bottom">
+                <div class="float-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="float-text">
+                    <span class="float-label">IA Protection</span>
+                    <span class="float-val">Active 24/7</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- WALLETS COMPATIBLES -->
+<section class="wallets-section" id="wallets">
+    <div class="wallets-inner">
+        <div class="wallets-header">
+            <span class="section-badge">Compatibilite</span>
+            <h2 class="section-title-premium">Deposez et retirez via vos wallets</h2>
+            <p class="section-subtitle-premium">Djib Express est entierement compatible avec les principales plateformes de paiement mobile à Djibouti. Effectuez vos dépôts et retraits directement depuis votre wallet habituel.</p>
+        </div>
+
+        <div class="wallets-grid">
+            <div class="wallet-card">
+                <div class="wallet-logo-wrap">
+                    <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi">
+                </div>
+                <div class="wallet-info">
+                    <h3>Waafi</h3>
+                    <p>Deposez et retirez depuis votre compte Waafi vers Djib Express en quelques secondes.</p>
+                    <div class="wallet-actions-row">
+                        <span class="wallet-tag wallet-tag-dep">Dépôt</span>
+                        <span class="wallet-tag wallet-tag-ret">Retrait</span>
                     </div>
-                    <div style="text-align:right;">
-                        <span class="hero-card-label">SOLDE</span>
-                        <span class="hero-card-id">0 Fdj</span>
+                </div>
+            </div>
+
+            <div class="wallet-card">
+                <div class="wallet-logo-wrap">
+                    <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba Money">
+                </div>
+                <div class="wallet-info">
+                    <h3>Saba Money</h3>
+                    <p>Reliez votre compte Saba Money pour alimenter ou vider votre compte Djib Express.</p>
+                    <div class="wallet-actions-row">
+                        <span class="wallet-tag wallet-tag-dep">Dépôt</span>
+                        <span class="wallet-tag wallet-tag-ret">Retrait</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wallet-card">
+                <div class="wallet-logo-wrap">
+                    <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC Bank">
+                </div>
+                <div class="wallet-info">
+                    <h3>CAC Bank</h3>
+                    <p>Transférez depuis votre compte CAC Bank vers Djib Express instantanement.</p>
+                    <div class="wallet-actions-row">
+                        <span class="wallet-tag wallet-tag-dep">Dépôt</span>
+                        <span class="wallet-tag wallet-tag-ret">Retrait</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wallet-card">
+                <div class="wallet-logo-wrap">
+                    <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money">
+                </div>
+                <div class="wallet-info">
+                    <h3>D-Money</h3>
+                    <p>Utilisez D-Money pour effectuer vos dépôts et vos retraits sans frais supplementaires.</p>
+                    <div class="wallet-actions-row">
+                        <span class="wallet-tag wallet-tag-dep">Dépôt</span>
+                        <span class="wallet-tag wallet-tag-ret">Retrait</span>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</section>
 
-        <!-- Floating indicators -->
-        <div class="float-indicator ind-1" style="animation: floatUp 4s ease-in-out infinite;">
-            <img src="{% static 'images/logo.svg' %}" alt="" class="float-indicator-img" style="width: 22px; height: 22px;">
-            <span>Chiffré</span>
+<!-- SERVICES -->
+<section class="features-section-premium" id="services">
+    <div class="section-header-premium">
+        <span class="section-badge">Nos Services</span>
+        <h2 class="section-title-premium">Tout ce dont vous avez besoin</h2>
+        <p class="section-subtitle-premium">Des outils financiers modernes, concus pour simplifier votre quotidien</p>
+    </div>
+
+    <div class="features-grid-premium">
+
+        <div class="feature-card-premium">
+            <div class="feature-image-premium">
+                <img src="{% static 'images/feature_transfer.jpg' %}" alt="Transferts Instantanés">
+                <div class="feature-img-overlay">
+                    <span class="feature-tag">Transfert</span>
+                </div>
+            </div>
+            <div class="feature-body-premium">
+                <div class="feature-icon-line">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    Transferts Instantanés
+                </div>
+                <p>Envoyez votre argent en quelques secondes via l'ID unique Djib. Simple, rapide, sécurisé.</p>
+                <a href="{% url 'register' %}" class="feature-link-premium">
+                    Commencer
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
         </div>
-        <div class="float-indicator ind-2" style="animation: floatUp 5s ease-in-out infinite 1s;">
-            <img src="https://images.pexels.com/photos/3194519/pexels-photo-3194519.jpeg?auto=compress&cs=tinysrgb&w=60&h=60&fit=crop"
-                 alt="" class="float-indicator-img">
-            <span>IA Active</span>
+
+        <div class="feature-card-premium">
+            <div class="feature-image-premium">
+                <img src="{% static 'images/feature_ai_fraud.jpg' %}" alt="Detection IA des Fraudes">
+                <div class="feature-img-overlay">
+                    <span class="feature-tag">Intelligence Artificielle</span>
+                </div>
+            </div>
+            <div class="feature-body-premium">
+                <div class="feature-icon-line">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                    Détection IA des Fraudes
+                </div>
+                <p>Notre algorithme IA analyse chaque transaction en temps réel pour bloquer les activites suspectes.</p>
+                <a href="{% url 'register' %}" class="feature-link-premium">
+                    Commencer
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
         </div>
-        <div class="float-indicator ind-3">
-            <div class="float-dot"></div>
-            <span>Instantané</span>
+
+        <div class="feature-card-premium">
+            <div class="feature-image-premium">
+                <img src="{% static 'images/feature_multiapp.jpg' %}" alt="Multi-Plateformes">
+                <div class="feature-img-overlay">
+                    <span class="feature-tag">Multi-Apps</span>
+                </div>
+            </div>
+            <div class="feature-body-premium">
+                <div class="feature-icon-line">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    Multi-Plateformes
+                </div>
+                <p>Compatibles Waafi, Saba, CAC Bank et D-Money pour tous vos dépôts et retraits facilement.</p>
+                <a href="{% url 'register' %}" class="feature-link-premium">
+                    Commencer
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="feature-card-premium">
+            <div class="feature-image-premium">
+                <img src="{% static 'images/feature_lock.jpg' %}" alt="Securite Maximale">
+                <div class="feature-img-overlay">
+                    <span class="feature-tag">Sécurité</span>
+                </div>
+            </div>
+            <div class="feature-body-premium">
+                <div class="feature-icon-line">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Sécurité Maximale
+                </div>
+                <p>Chiffrement AES-256 de bout en bout et authentification multi-facteurs pour proteger votre compte.</p>
+                <a href="{% url 'register' %}" class="feature-link-premium">
+                    Commencer
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="feature-card-premium">
+            <div class="feature-image-premium">
+                <img src="{% static 'images/feature_analytics.jpg' %}" alt="Tableau de Bord Analytics">
+                <div class="feature-img-overlay">
+                    <span class="feature-tag">Analytics</span>
+                </div>
+            </div>
+            <div class="feature-body-premium">
+                <div class="feature-icon-line">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Tableau de bord
+                </div>
+                <p>Suivez vos transactions, soldes et statistiques financieres en temps réel depuis votre dashboard.</p>
+                <a href="{% url 'register' %}" class="feature-link-premium">
+                    Commencer
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="feature-card-premium">
+            <div class="feature-image-premium">
+                <img src="{% static 'images/feature_qr.jpg' %}" alt="ID Unique Djib QR Code">
+                <div class="feature-img-overlay">
+                    <span class="feature-tag">Identite Digitale</span>
+                </div>
+            </div>
+            <div class="feature-body-premium">
+                <div class="feature-icon-line">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h.01M17 14h.01M20 14h.01M14 17h.01M17 17h.01M20 17h.01M14 20h.01M17 20h.01M20 20h.01"/></svg>
+                    ID Unique Djib
+                </div>
+                <p>Votre QR code et identifiant universel sécurisé pour toutes vos transactions bancaires chez DJIB.</p>
+                <a href="{% url 'register' %}" class="feature-link-premium">
+                    Commencer
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section-premium" id="stats">
+    <div class="stats-bg-image" style="background-image: url('{% static "images/bg_finance.jpg" %}')"></div>
+    <div class="stats-overlay"></div>
+    <div class="stats-content-premium">
+        <h2 class="stats-heading">DJIB Express en chiffres</h2>
+        <div class="stats-grid-premium">
+            <div class="stat-card-premium">
+                <div class="stat-number-premium" data-target="10000">0</div>
+                <div class="stat-suffix">+</div>
+                <div class="stat-label-premium">Utilisateurs Actifs</div>
+            </div>
+            <div class="stat-card-premium">
+                <div class="stat-number-premium" data-target="500">0</div>
+                <div class="stat-suffix">M FDJ</div>
+                <div class="stat-label-premium">Transférés</div>
+            </div>
+            <div class="stat-card-premium">
+                <div class="stat-number-premium" data-target="2">0</div>
+                <div class="stat-suffix">sec</div>
+                <div class="stat-label-premium">Transfert Moyen</div>
+            </div>
+            <div class="stat-card-premium">
+                <div class="stat-number-premium" data-target="99">0</div>
+                <div class="stat-suffix">%</div>
+                <div class="stat-label-premium">Taux Sécurité IA</div>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- Features Section -->
-<section class="features-section">
-    <div class="section-header">
-        <div class="section-tag">FONCTIONNALITÉS</div>
-        <h2 class="section-title">Une banque du futur, <span class="text-accent">aujourd'hui</span></h2>
+<!-- A PROPOS -->
+<section class="about-section-premium" id="about">
+    <div class="about-grid-premium">
+        <div class="about-image-premium">
+            <img src="{% static 'images/about_fintech.jpg' %}" alt="Equipe Djib Fintech">
+            <div class="about-img-badge">
+                <div class="about-badge-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </div>
+                <div>
+                    <strong>N°1</strong>
+                    <small>Fintech Djibouti</small>
+                </div>
+            </div>
+        </div>
+        <div class="about-content-premium">
+            <span class="section-badge">A Propos</span>
+            <h2>Pourquoi Choisir <span class="title-highlight">DJIB ?</span></h2>
+            <p class="about-lead">DJIB est la première banque de transfert à Djibouti propulsée par l'Intelligence Artificielle. Nous revolutionnons la facon dont vous gérez votre argent.</p>
+            <ul class="features-list-premium">
+                <li>
+                    <span class="list-icon-svg">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </span>
+                    <div>
+                        <strong>Transferts en moins de 2 secondes</strong>
+                        <p>Vitesse inegalee pour tous vos envois d'argent</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="list-icon-svg">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                    </span>
+                    <div>
+                        <strong>Détection des fraudes en temps réel</strong>
+                        <p>IA qui surveille chaque transaction 24h/24</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="list-icon-svg">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <div>
+                        <strong>Chiffrement militaire AES-256</strong>
+                        <p>La sécurité bancaire la plus avancee du marche</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="list-icon-svg">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>
+                    </span>
+                    <div>
+                        <strong>Compatibilite tous portefeuilles</strong>
+                        <p>Waafi, Saba, CAC Bank, D-Money et plus</p>
+                    </div>
+                </li>
+            </ul>
+            <a href="{% url 'register' %}" class="btn-hero-primary-premium" style="margin-top:2rem; display:inline-flex;">
+                Rejoindre maintenant
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section-premium" id="faq">
+    <div class="section-header-premium">
+        <span class="section-badge">FAQ</span>
+        <h2 class="section-title-premium">Questions Fréquentes</h2>
+        <p class="section-subtitle-premium">Tout ce que vous devez savoir sur Djib Express</p>
     </div>
 
-    <div class="features-grid">
-        <div class="feature-card" data-delay="0" style="animation: fadeInUp 0.8s var(--ease);">
-            <img src="https://images.pexels.com/photos/3962284/pexels-photo-3962284.jpeg?auto=compress&cs=tinysrgb&w=600&h=320&fit=crop"
-                 alt="Transferts Instantanés" class="feature-img">
-            <div class="feature-body">
-                <h3>Transferts Instantanés</h3>
-                <p>Envoyez de l'argent en secondes via l'ID unique Djib. Simple, rapide, sécurisé.</p>
-                <div class="feature-glow"></div>
+    <div class="faq-grid-premium">
+        <div class="faq-item-premium">
+            <div class="faq-question-premium">
+                <span>Comment ouvrir un compte DJIB ?</span>
+                <span class="faq-toggle-premium">+</span>
+            </div>
+            <div class="faq-answer-premium">
+                <p>C'est simple. Cliquez sur "Ouvrir un compte", remplissez vos informations personnelles et suivez les etapes de verification. Votre compte sera active en moins de 5 minutes.</p>
             </div>
         </div>
-
-        <div class="feature-card" data-delay="100" style="animation: fadeInUp 0.8s var(--ease) 0.1s both;">
-            <img src="https://images.pexels.com/photos/3194519/pexels-photo-3194519.jpeg?auto=compress&cs=tinysrgb&w=600&h=320&fit=crop"
-                 alt="Détection IA" class="feature-img">
-            <div class="feature-body">
-                <h3>Détection IA des Fraudes</h3>
-                <p>Notre algorithme analyse chaque transaction en temps réel et bloque automatiquement les activités suspectes.</p>
-                <div class="feature-glow"></div>
+        <div class="faq-item-premium">
+            <div class="faq-question-premium">
+                <span>Quels wallets sont acceptes pour les dépôts et retraits ?</span>
+                <span class="faq-toggle-premium">+</span>
+            </div>
+            <div class="faq-answer-premium">
+                <p>Djib Express est compatible avec Waafi, Saba Money, CAC Bank et D-Money. Vous pouvez deposer et retirer depuis n'importe lequel de ces wallets directement depuis votre tableau de bord.</p>
             </div>
         </div>
-
-        <div class="feature-card" data-delay="200" style="animation: fadeInUp 0.8s var(--ease) 0.2s both;">
-            <img src="https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg?auto=compress&cs=tinysrgb&w=600&h=320&fit=crop"
-                 alt="Multi-Plateformes" class="feature-img">
-            <div class="feature-body">
-                <h3>Multi-Plateformes</h3>
-                <p>Compatibles Waafi, Saba, CAC Bank et D-Money pour vos dépôts et retraits.</p>
-                <div class="feature-glow"></div>
+        <div class="faq-item-premium">
+            <div class="faq-question-premium">
+                <span>Vos transactions sont-elles sécurisées ?</span>
+                <span class="faq-toggle-premium">+</span>
+            </div>
+            <div class="faq-answer-premium">
+                <p>Oui. Nous utilisons le chiffrement militaire AES-256 et notre système IA détecte les fraudes en temps réel. Vos données sont protégées par les protocoles de sécurité les plus avances.</p>
             </div>
         </div>
-
-        <div class="feature-card" data-delay="300" style="animation: fadeInUp 0.8s var(--ease) 0.3s both;">
-            <img src="https://images.pexels.com/photos/3863793/pexels-photo-3863793.jpeg?auto=compress&cs=tinysrgb&w=600&h=320&fit=crop"
-                 alt="Sécurité" class="feature-img">
-            <div class="feature-body">
-                <h3>Sécurité Maximale</h3>
-                <p>Compte bloqué instantanément en cas d'activité anormale. Vos fonds sont toujours protégés.</p>
-                <div class="feature-glow"></div>
+        <div class="faq-item-premium">
+            <div class="faq-question-premium">
+                <span>Quels sont les frais de transaction ?</span>
+                <span class="faq-toggle-premium">+</span>
+            </div>
+            <div class="faq-answer-premium">
+                <p>Les frais dependent du montant et du type de transaction. Pour la plupart des transferts, nos frais sont parmi les plus bas du marche (a partir de 50 FDj). Les virements internes sont gratuits.</p>
             </div>
         </div>
-
-        <div class="feature-card" data-delay="400" style="animation: fadeInUp 0.8s var(--ease) 0.4s both;">
-            <img src="https://images.pexels.com/photos/3879465/pexels-photo-3879465.jpeg?auto=compress&cs=tinysrgb&w=600&h=320&fit=crop"
-                 alt="Tableau de Bord" class="feature-img">
-            <div class="feature-body">
-                <h3>Tableau de Bord</h3>
-                <p>Suivez vos transactions, solde et historique en temps réel depuis votre espace personnel.</p>
-                <div class="feature-glow"></div>
+        <div class="faq-item-premium">
+            <div class="faq-question-premium">
+                <span>Puis-je retirer mon argent a tout moment ?</span>
+                <span class="faq-toggle-premium">+</span>
             </div>
-        </div>
-
-        <div class="feature-card" data-delay="500" style="animation: fadeInUp 0.8s var(--ease) 0.5s both;">
-            <img src="https://images.pexels.com/photos/4475523/pexels-photo-4475523.jpeg?auto=compress&cs=tinysrgb&w=600&h=320&fit=crop"
-                 alt="ID Unique" class="feature-img">
-            <div class="feature-body">
-                <h3>ID Unique Djib</h3>
-                <p>Chaque compte reçoit un identifiant unique (DjibXXXXX) pour recevoir des transferts facilement.</p>
-                <div class="feature-glow"></div>
+            <div class="faq-answer-premium">
+                <p>Bien sur. Vous pouvez retirer votre argent 24h/24 via nos partenaires (Waafi, Saba, D-Money, CAC Bank). Les retraits sont generalement traites en moins d'une minute.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Wallets Section -->
-<section class="wallets-section">
-    <div class="section-header">
-        <div class="section-tag">COMPATIBILITÉ</div>
-        <h2 class="section-title">Plateformes <span class="text-accent">supportées</span></h2>
-    </div>
-    <div class="wallets-grid">
-        <div class="wallet-badge">
-            <img src="{% static 'images/waafi.webp' %}" alt="Waafi" onerror="this.style.display='none'">
-            <span>Waafi</span>
-        </div>
-        <div class="wallet-badge">
-            <img src="{% static 'images/saba.webp' %}" alt="Saba" onerror="this.style.display='none'">
-            <span>Saba</span>
-        </div>
-        <div class="wallet-badge">
-            <img src="{% static 'images/cac.webp' %}" alt="CAC" onerror="this.style.display='none'">
-            <span>CAC Bank</span>
-        </div>
-        <div class="wallet-badge">
-            <img src="{% static 'images/d-money.webp' %}" alt="D-Money" onerror="this.style.display='none'">
-            <span>D-Money</span>
+<!-- CTA -->
+<section class="cta-section-premium">
+    <div class="cta-bg-overlay"></div>
+    <div class="cta-content-premium">
+        <h2>Pret a rejoindre <span class="cta-highlight">Djib Express</span> ?</h2>
+        <p>Creez votre compte en moins de 2 minutes et commencez a transferer en toute sécurité.</p>
+        <div class="cta-actions">
+            <a href="{% url 'register' %}" class="btn-cta-premium">Commencer maintenant</a>
+            <a href="{% url 'login' %}" class="btn-cta-secondary">J'ai déjà un compte</a>
         </div>
     </div>
 </section>
 
-<!-- CTA Section -->
-<section class="cta-section">
-    <div class="cta-photo-bg">
-        <img src="https://images.pexels.com/photos/3962289/pexels-photo-3962289.jpeg?auto=compress&cs=tinysrgb&w=1600&h=600&fit=crop"
-             alt="">
+<!-- FOOTER -->
+<footer class="djib-footer-premium">
+    <div class="footer-top">
+        <div class="footer-brand-col">
+            <div class="footer-logo">
+                <img src="{% static 'images/logo.svg' %}" alt="Djib Express" style="width:34px;height:34px;border-radius:8px;padding:5px;background:rgba(212,175,55,0.15);">
+                <span>DJIB <strong>EXPRESS</strong></span>
+            </div>
+            <p class="footer-desc">La première banque digitale propulsée par l'IA à Djibouti. Sécurité, rapidité et confiance.</p>
+            <div class="footer-wallets-mini">
+                <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi">
+                <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba">
+                <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC">
+                <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money">
+            </div>
+        </div>
+        <div class="footer-links-col">
+            <h4>Navigation</h4>
+            <a href="#services">Services</a>
+            <a href="#wallets">Wallets</a>
+            <a href="#about">A Propos</a>
+            <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-links-col">
+            <h4>Compte</h4>
+            <a href="{% url 'login' %}">Se connecter</a>
+            <a href="{% url 'register' %}">Ouvrir un compte</a>
+        </div>
+        <div class="footer-links-col">
+            <h4>Support 24/7</h4>
+            <span>Waafi : 77 28 05 97</span>
+            <span>D-Money : 77 28 05 97</span>
+            <span>CAC : 77 28 05 97</span>
+        </div>
     </div>
-    <div class="cta-content" style="animation: slideInUp 1s var(--ease);">
-        <h2 class="cta-title">Prêt à rejoindre <span class="text-accent">Djib Express</span> ?</h2>
-        <p class="cta-subtitle">Créez votre compte en moins de 2 minutes et commencez à transférer.</p>
-        <a href="{% url 'register' %}" class="btn-cta" style="animation: scaleIn 0.8s var(--ease) 0.3s both;">
-            <img src="{% static 'images/logo.svg' %}" alt="" class="btn-cta-img">
-            Commencer maintenant
-        </a>
+    <div class="footer-bottom">
+        <span>&copy; 2025 Djib Express Bank. Tous droits reserves.</span>
+        <span>Transferts sécurisés par Intelligence Artificielle</span>
     </div>
-    <div class="cta-decoration">
-        <div class="deco-ring ring-1"></div>
-        <div class="deco-ring ring-2"></div>
-        <div class="deco-ring ring-3"></div>
-    </div>
-</section>
-
-<!-- Footer -->
-<footer class="djib-footer">
-    <div class="footer-content">
-        <span class="footer-brand">DJIB EXPRESS</span>
-        <span class="footer-sep">|</span>
-        <span class="footer-tagline">Transferts sécurisés avec IA</span>
-        <span class="footer-sep">|</span>
-        <span class="footer-copy">&copy; 2024 Djib Express Bank</span>
-    </div>
-    <div class="footer-contact" style="margin-top: 0.8rem; margin-bottom: 0;">
-        <span class="footer-contact-label">Support:</span>
-        <span class="footer-contact-num">Waafi • D-Money • CAC: <strong>77280597</strong></span>
-    </div>
-    <div class="footer-scan-line"></div>
 </footer>
 
-<script src="{% static 'js/main.js' %}"></script>
-<script src="{% static 'js/landing.js' %}"></script>
+<script>
+// FAQ
+document.querySelectorAll('.faq-question-premium').forEach(q => {
+    q.addEventListener('click', function() {
+        const item = this.closest('.faq-item-premium');
+        const isOpen = item.classList.contains('active');
+        document.querySelectorAll('.faq-item-premium').forEach(i => {
+            i.classList.remove('active');
+            i.querySelector('.faq-toggle-premium').textContent = '+';
+        });
+        if (!isOpen) {
+            item.classList.add('active');
+            this.querySelector('.faq-toggle-premium').textContent = '-';
+        }
+    });
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+});
+
+// Hamburger
+const ham = document.getElementById('navHamburger');
+const mob = document.getElementById('mobileMenu');
+if (ham) {
+    ham.addEventListener('click', () => {
+        mob.classList.toggle('open');
+        ham.classList.toggle('open');
+    });
+    document.querySelectorAll('.mobile-link, .mobile-actions a').forEach(l => {
+        l.addEventListener('click', () => { mob.classList.remove('open'); ham.classList.remove('open'); });
+    });
+}
+
+// Nav sticky
+window.addEventListener('scroll', () => {
+    document.getElementById('landingNav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Counter
+const counters = document.querySelectorAll('.stat-number-premium[data-target]');
+const animateCounters = () => {
+    counters.forEach(c => {
+        const target = +c.getAttribute('data-target');
+        let current = 0;
+        const step = target / 80;
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { current = target; clearInterval(timer); }
+            c.textContent = Math.floor(current).toLocaleString('fr-FR');
+        }, 20);
+    });
+};
+const statsEl = document.querySelector('.stats-section-premium');
+if (statsEl) {
+    new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { animateCounters(); } });
+    }, { threshold: 0.3 }).observe(statsEl);
+}
+</script>
 </body>
 </html>

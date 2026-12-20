@@ -38,7 +38,7 @@ from fraudml.rules import RuleEngine
 from fraudml.scoring import FraudScorer, RiskResult
 
 if TYPE_CHECKING:
-    from .models import FraudCase
+    from transactions.models import AnomalyAlert
 
 log = logging.getLogger("fraud")
 _lock = threading.Lock()
@@ -88,26 +88,26 @@ def reset_cache():
 # ------------------------------------------------------------------ contexte
 def _events_for(user, since, until):
     """Historique de l'utilisateur au format `fraudml` (in/out)."""
-    from wallet.models import Transaction
+    from transactions.models import Transaction
     qs = (Transaction.objects.filter(Q(sender=user) | Q(receiver=user), created_at__gte=since, created_at__lt=until)
-          .exclude(status__in=["rejected"]).select_related("sender", "receiver").order_by("created_at"))
+          .exclude(status__in=["rejected", "reversed"]).select_related("sender", "receiver").order_by("created_at"))
     out = []
     for t in qs:
-        if t.tx_type == "deposit" and t.receiver_id == user.id:
+        if t.transaction_type == "deposit" and t.receiver_id == user.id:
             out.append({"timestamp": t.created_at, "amount": float(t.amount), "direction": "in",
                         "counterparty": "WALLET", "tx_type": "deposit"})
         elif t.sender_id == user.id:
             out.append({"timestamp": t.created_at, "amount": float(t.amount), "direction": "out",
-                        "counterparty": t.receiver.djib_id if t.receiver else None, "tx_type": t.tx_type})
+                        "counterparty": t.receiver.djib_id if t.receiver else None, "tx_type": t.transaction_type})
         else:
             out.append({"timestamp": t.created_at, "amount": float(t.amount), "direction": "in",
-                        "counterparty": t.sender.djib_id if t.sender else "WALLET", "tx_type": t.tx_type})
+                        "counterparty": t.sender.djib_id if t.sender else "WALLET", "tx_type": t.transaction_type})
     return out
 
 
 def build_context(user, receiver, device_id: str, country: str, now=None) -> tuple[list, list, dict]:
     from accounts.models import Device, LoginEvent
-    from wallet.models import Transaction
+    from transactions.models import Transaction
 
     from .models import Watchlist
 
@@ -117,10 +117,10 @@ def build_context(user, receiver, device_id: str, country: str, now=None) -> tup
     receiver_sent_back = False
     if receiver is not None:
         rcv_in = [{"timestamp": t.created_at, "amount": float(t.amount), "counterparty": t.sender.djib_id}
-                  for t in Transaction.objects.filter(receiver=receiver, tx_type="transfer",
+                  for t in Transaction.objects.filter(receiver=receiver, transaction_type="transfer",
                                                       created_at__gte=now - timedelta(hours=1), created_at__lt=now)
                   .exclude(sender=user).select_related("sender")]
-        receiver_sent_back = Transaction.objects.filter(sender=receiver, receiver=user, tx_type="transfer",
+        receiver_sent_back = Transaction.objects.filter(sender=receiver, receiver=user, transaction_type="transfer",
                                                         created_at__gte=now - timedelta(hours=24), created_at__lt=now).exists()
     known_device = Device.objects.filter(user=user, device_id=device_id, first_seen__lt=now - timedelta(minutes=1)).exists()
     had_devices = Device.objects.filter(user=user, first_seen__lt=now).exists()
@@ -196,9 +196,21 @@ def score_operation(user, *, amount: Decimal, tx_type: str, receiver=None, descr
     return res, ra, features
 
 
-def open_case_if_needed(ra) -> FraudCase | None:
-    from .models import FraudCase
+def open_case_if_needed(ra) -> AnomalyAlert | None:
+    """
+    Toute décision autre que « allow » ouvre une alerte IA dans le Centre de
+    Contrôle. La transaction est marquée suspecte, avec les raisons lisibles
+    (mêmes champs is_anomaly / anomaly_score / anomaly_reason qu'à l'origine).
+    """
+    from transactions.models import AnomalyAlert
     if ra.decision == "allow":
         return None
+    reasons = " | ".join(h["name"] for h in ra.hits) or "Comportement inhabituel détecté par le modèle"
+    tx = ra.transaction
+    if tx is not None:
+        tx.is_anomaly, tx.anomaly_score, tx.anomaly_reason = True, round(ra.score, 4), reasons
+        tx.save(update_fields=["is_anomaly", "anomaly_score", "anomaly_reason"])
     priority = {"review": 2, "hold": 3, "block": 4}[ra.decision]
-    return FraudCase.objects.create(assessment=ra, user=ra.user, priority=priority)
+    return AnomalyAlert.objects.create(user=ra.user, transaction=tx, reason=reasons, score=round(ra.score, 4),
+                                       assessment=ra, decision=ra.decision, priority=priority,
+                                       created_at=ra.created_at)

@@ -1,0 +1,6 @@
+<nav class="tabs" aria-label="Filtrer par statut">
+  <a href="?status=" {% if not status_filter %}aria-current="true"{% endif %}>Tous</a>
+  <a href="?status=pending" {% if status_filter == 'pending' %}aria-current="true"{% endif %}>En attente</a>
+  <a href="?status=approved" {% if status_filter == 'approved' %}aria-current="true"{% endif %}>Approuvés</a>
+  <a href="?status=rejected" {% if status_filter == 'rejected' %}aria-current="true"{% endif %}>Refusés</a>
+</nav>

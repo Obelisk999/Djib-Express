@@ -1,159 +1,146 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0F0A05">
     <title>{% block title %}Djib Express{% endblock %} | Banque de Transfert Intelligente</title>
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
     <link rel="icon" type="image/svg+xml" href="{% static 'images/logo.svg' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<body class="djib-body">
+<body class="djib-body {% block body_class %}{% endblock %}">
+<a class="sr-only" href="#contenu">Aller au contenu</a>
 
-<!-- NAVIGATION -->
-<nav class="djib-nav" id="mainNav">
-    <div class="nav-brand">
-        <div class="brand-icon-box">
-            <img src="{% static 'images/logo.svg' %}" alt="Djib" style="width:26px;height:26px;object-fit:contain;">
-        </div>
-        <span class="brand-name">DJIB <span class="brand-accent">EXPRESS</span></span>
-    </div>
+{# Icônes partagées (une seule définition, réutilisées par <use>) #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+</svg>
 
-    {% if user.is_authenticated %}
-    <div class="nav-links" id="navLinks">
-        {% if user.is_admin or user.is_staff %}
+{% with u=request.user %}
+<nav class="djib-nav" aria-label="Navigation principale">
+    <a class="nav-brand" href="{% if u.is_authenticated %}{% if u.is_controller %}{% url 'admin_dashboard' %}{% else %}{% url 'user_dashboard' %}{% endif %}{% else %}{% url 'landing' %}{% endif %}">
+        <img src="{% static 'images/logo.svg' %}" alt="">
+        <span class="brand-name">DJIB <span>EXPRESS</span></span>
+    </a>
+
+    {% if u.is_authenticated %}
+    <div class="nav-links">
+        {% if u.is_controller %}
             <a href="{% url 'admin_dashboard' %}" class="nav-link {% block nav_admin %}{% endblock %}">Dashboard</a>
-            <a href="{% url 'manage_deposits' %}" class="nav-link {% block nav_deposits %}{% endblock %}">Depots</a>
+            <a href="{% url 'manage_deposits' %}" class="nav-link {% block nav_deposits %}{% endblock %}">Dépôts</a>
             <a href="{% url 'manage_withdrawals' %}" class="nav-link {% block nav_withdrawals %}{% endblock %}">Retraits</a>
             <a href="{% url 'manage_users' %}" class="nav-link {% block nav_users %}{% endblock %}">Utilisateurs</a>
-            <a href="{% url 'manage_alerts' %}" class="nav-link {% block nav_alerts %}{% endblock %}">Alertes</a>
+            <a href="{% url 'manage_alerts' %}" class="nav-link {% block nav_alerts %}{% endblock %}">Alertes{% if nav_open_alerts %}<span class="nav-count" aria-label="{{ nav_open_alerts }} à traiter">{{ nav_open_alerts }}</span>{% endif %}</a>
             <a href="{% url 'all_transactions' %}" class="nav-link {% block nav_tx %}{% endblock %}">Transactions</a>
+            <details class="nav-menu {% block nav_mlops %}{% endblock %}">
+                <summary>MLOps{% if nav_new_intel %}<span class="nav-count">{{ nav_new_intel }}</span>{% endif %}</summary>
+                <div class="nav-menu-panel">
+                    <a href="{% url 'rules' %}">Règles anti-fraude<small>21 règles versionnées, retour arrière</small></a>
+                    <a href="{% url 'models' %}">Modèles<small>Registre, promotion, rollback</small></a>
+                    <a href="{% url 'monitoring' %}">Monitoring<small>Dérive des données, latence</small></a>
+                    <a href="{% url 'intel' %}">Veille IA<small>Nouvelles méthodes de fraude</small></a>
+                </div>
+            </details>
         {% else %}
             <a href="{% url 'user_dashboard' %}" class="nav-link {% block nav_dash %}{% endblock %}">Dashboard</a>
             <a href="{% url 'transfer' %}" class="nav-link {% block nav_transfer %}{% endblock %}">Transfert</a>
-            <a href="{% url 'deposit' %}" class="nav-link {% block nav_dep %}{% endblock %}">Depot</a>
+            <a href="{% url 'deposit' %}" class="nav-link {% block nav_dep %}{% endblock %}">Dépôt</a>
             <a href="{% url 'withdraw' %}" class="nav-link {% block nav_with %}{% endblock %}">Retrait</a>
             <a href="{% url 'transaction_history' %}" class="nav-link {% block nav_hist %}{% endblock %}">Historique</a>
+            <a href="{% url 'my_alerts' %}" class="nav-link {% block nav_sec %}{% endblock %}">Sécurité</a>
         {% endif %}
     </div>
 
     <div class="nav-user">
-        {% if user.is_blocked %}
-        <span class="blocked-badge">BLOQUE</span>
-        {% endif %}
-        <div class="user-info">
-            <div class="user-avatar">{{ user.full_name|first|upper }}</div>
-            <div class="user-details">
-                <span class="user-name">{{ user.full_name }}</span>
-                <span class="user-id">{{ user.djib_id }}</span>
-            </div>
-        </div>
-        <a href="{% url 'logout' %}" class="btn-logout" title="Deconnexion">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
+        {% if u.is_blocked %}<span class="badge-blocked">BLOQUÉ</span>{% endif %}
+        <a class="user-chip" href="{% url 'profile' %}" title="Mon profil">
+            <span class="avatar">{{ u.full_name|slice:":1"|upper }}</span>
+            <div><b>{{ u.full_name }}</b><span class="mono">{{ u.djib_id }}</span></div>
         </a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button class="icon-btn" title="Déconnexion" aria-label="Déconnexion"><svg width="18" height="18"><use href="#i-logout"/></svg></button>
+        </form>
     </div>
-
     {% else %}
-    <div class="nav-links" id="navLinks">
-        <a href="{% url 'login' %}" class="nav-link">Se connecter</a>
-    </div>
+    <div class="nav-links"></div>
     <div class="nav-user">
-        <a href="{% url 'register' %}" class="btn-nav-register">Ouvrir un compte</a>
+        <a href="{% url 'login' %}" class="nav-link">Se connecter</a>
+        <a href="{% url 'register' %}" class="btn sm">Ouvrir un compte</a>
     </div>
     {% endif %}
 
-    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
+    {% if u.is_authenticated %}
+    <button class="icon-btn nav-burger" id="navBurger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navDrawer">
+        <svg width="20" height="20"><use href="#i-menu"/></svg>
     </button>
+    {% endif %}
 </nav>
 
-<!-- Menu mobile -->
-<div class="nav-mobile-drawer" id="navDrawer">
-    {% if user.is_authenticated %}
-        {% if user.is_admin or user.is_staff %}
-            <a href="{% url 'admin_dashboard' %}" class="drawer-link">Dashboard</a>
-            <a href="{% url 'manage_deposits' %}" class="drawer-link">Depots</a>
-            <a href="{% url 'manage_withdrawals' %}" class="drawer-link">Retraits</a>
-            <a href="{% url 'manage_users' %}" class="drawer-link">Utilisateurs</a>
-            <a href="{% url 'manage_alerts' %}" class="drawer-link">Alertes</a>
-            <a href="{% url 'all_transactions' %}" class="drawer-link">Transactions</a>
-        {% else %}
-            <a href="{% url 'user_dashboard' %}" class="drawer-link">Dashboard</a>
-            <a href="{% url 'transfer' %}" class="drawer-link">Transfert</a>
-            <a href="{% url 'deposit' %}" class="drawer-link">Depot</a>
-            <a href="{% url 'withdraw' %}" class="drawer-link">Retrait</a>
-            <a href="{% url 'transaction_history' %}" class="drawer-link">Historique</a>
-        {% endif %}
-        <a href="{% url 'logout' %}" class="drawer-link drawer-logout">Deconnexion</a>
+{% if u.is_authenticated %}
+<div class="nav-drawer" id="navDrawer">
+    {% if u.is_controller %}
+        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+        <a href="{% url 'manage_deposits' %}">Dépôts</a>
+        <a href="{% url 'manage_withdrawals' %}">Retraits</a>
+        <a href="{% url 'manage_users' %}">Utilisateurs</a>
+        <a href="{% url 'manage_alerts' %}">Alertes{% if nav_open_alerts %} ({{ nav_open_alerts }}){% endif %}</a>
+        <a href="{% url 'all_transactions' %}">Transactions</a>
+        <hr><span class="drawer-label">MLOps</span>
+        <a href="{% url 'rules' %}">Règles anti-fraude</a>
+        <a href="{% url 'models' %}">Modèles</a>
+        <a href="{% url 'monitoring' %}">Monitoring</a>
+        <a href="{% url 'intel' %}">Veille IA</a>
     {% else %}
-        <a href="{% url 'login' %}" class="drawer-link">Se connecter</a>
-        <a href="{% url 'register' %}" class="drawer-link drawer-register">Ouvrir un compte</a>
+        <a href="{% url 'user_dashboard' %}">Dashboard</a>
+        <a href="{% url 'transfer' %}">Transfert</a>
+        <a href="{% url 'deposit' %}">Dépôt</a>
+        <a href="{% url 'withdraw' %}">Retrait</a>
+        <a href="{% url 'transaction_history' %}">Historique</a>
+        <a href="{% url 'my_alerts' %}">Sécurité</a>
     {% endif %}
+    <hr>
+    <a href="{% url 'profile' %}">Mon profil · <span class="mono">{{ u.djib_id }}</span></a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-danger">Déconnexion</button></form>
 </div>
+{% endif %}
+{% endwith %}
 
-<!-- Messages -->
 {% if messages %}
-<div class="messages-container">
+<div class="flashes" role="status">
     {% for message in messages %}
-    <div class="alert alert-{{ message.tags }}">
-        <div class="alert-bar {% if 'error' in message.tags %}bar-danger{% elif 'warning' in message.tags %}bar-warning{% elif 'success' in message.tags %}bar-success{% else %}bar-info{% endif %}"></div>
-        <span>{{ message }}</span>
-        <button class="alert-close" onclick="this.parentElement.remove()">x</button>
-    </div>
+    <div class="flash {{ message.tags }}"><span class="dot"></span><span class="grow">{{ message }}</span>
+        <button type="button" aria-label="Fermer" onclick="this.parentElement.remove()">×</button></div>
     {% endfor %}
 </div>
 {% endif %}
 
-<!-- Contenu principal -->
-<main class="djib-main">
+<main class="djib-main" id="contenu">
     {% block content %}{% endblock %}
 </main>
 
-<!-- Footer -->
 <footer class="djib-footer">
-    <div class="footer-content">
-        <span class="footer-brand">DJIB EXPRESS</span>
-        <span class="footer-sep">·</span>
-        <span class="footer-tagline">Transferts securises avec IA</span>
-        <span class="footer-sep">·</span>
-        <span class="footer-copy">&copy; 2025 Djib Express Bank</span>
-    </div>
-    <div class="footer-contact">
-        <span class="footer-contact-label">Support 24/7 :</span>
-        <span class="footer-contact-num">Waafi &bull; D-Money &bull; CAC : <strong>77280597</strong></span>
+    <div class="in">
+        <span><b>DJIB EXPRESS</b> · Transferts sécurisés avec IA · &copy; {% now "Y" %} Djib Express Bank</span>
+        <span>Support 24/7 : Waafi • D-Money • CAC : <b>{{ support_number|default:"77280597" }}</b></span>
     </div>
 </footer>
 
-<script src="{% static 'js/main.js' %}"></script>
-<script>
-const ham = document.getElementById('navHamburger');
-const drawer = document.getElementById('navDrawer');
-if (ham && drawer) {
-    ham.addEventListener('click', () => {
-        drawer.classList.toggle('open');
-        ham.classList.toggle('open');
-    });
-    drawer.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', () => {
-            drawer.classList.remove('open');
-            ham.classList.remove('open');
-        });
-    });
-    document.addEventListener('click', (e) => {
-        if (!ham.contains(e.target) && !drawer.contains(e.target)) {
-            drawer.classList.remove('open');
-            ham.classList.remove('open');
-        }
-    });
-}
-</script>
+<script src="{% static 'js/main.js' %}" defer></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,47 +1,24 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load djib %}
 {% block title %}Mes retraits{% endblock %}
-
+{% block nav_with %}active{% endblock %}
 {% block content %}
-<div class="dashboard-container">
-    <div class="page-header">
-        <h1>Mes demandes de retrait</h1>
-        <a href="{% url 'withdraw' %}" class="btn-primary-sm">+ Nouveau retrait</a>
-    </div>
-
-    {% if withdrawals %}
-    <div class="tx-table-wrapper">
-        <table class="djib-table">
-            <thead>
-                <tr><th>Date</th><th>Montant</th><th>Plateforme</th><th>Numéro</th><th>Statut</th><th>Note admin</th></tr>
-            </thead>
-            <tbody>
-                {% for w in withdrawals %}
-                <tr>
-                    <td>{{ w.created_at|date:"d/m/Y H:i" }}</td>
-                    <td class="amount-neg">-{{ w.amount|floatformat:0 }} Fdj</td>
-                    <td>{{ w.get_platform_display }}</td>
-                    <td>{{ w.receiver_number }}</td>
-                    <td>
-                        {% if w.status == 'pending' %}<span class="status-badge pending">En attente</span>
-                        {% elif w.status == 'approved' %}<span class="status-badge success">&#10003; Approuvé</span>
-                        {% else %}<span class="status-badge danger">&#10005; Refusé</span>{% endif %}
-                    </td>
-                    <td>{{ w.admin_note|default:"—" }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
-            </svg>
-        </div>
-        <p>Aucune demande de retrait</p>
-    </div>
-    {% endif %}
+<div class="page-head">
+  <div><h1>Mes demandes de retrait</h1></div>
+  <a href="{% url 'withdraw' %}" class="btn sm">Nouveau retrait</a>
 </div>
+<section class="card flush">
+  {% if withdrawals %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Date</th><th>Plateforme</th><th>Numéro de réception</th><th class="num">Montant</th><th>Statut</th><th>Note de l'administrateur</th></tr></thead>
+    <tbody>{% for w in withdrawals %}<tr>
+      <td>{{ w.created_at|date:"d/m/Y H:i" }}</td><td>{{ w.get_platform_display }}</td><td class="mono">{{ w.receiver_number }}</td>
+      <td class="num"><b>{{ w.amount|fdj }} Fdj</b></td>
+      <td><span class="badge {{ w.status }}">{{ w.get_status_display }}</span></td>
+      <td class="muted">{{ w.admin_note|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="empty"><p>Aucune demande de retrait.</p></div>
+  {% endif %}
+</section>
 {% endblock %}
