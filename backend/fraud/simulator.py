@@ -2,7 +2,7 @@
 Simulateur d'attaques EN CONDITIONS RÉELLES (démo de soutenance + tests).
 
 Chaque scénario rejoue une vraie fraude à travers le VRAI flux de paiement
-(`wallet.services.transfer`) : aucune décision n'est truquée, on observe ce
+(`transactions.services.transfer`) : aucune décision n'est truquée, on observe ce
 que le moteur règles + ML décide réellement.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from decimal import Decimal
 from django.utils import timezone
 
 from accounts.models import Device, LoginEvent, User
-from wallet import services
+from transactions import services
 
 SCENARIOS = {
     "ato_drain": "Prise de contrôle de compte puis vidage",
@@ -29,14 +29,15 @@ SCENARIOS = {
 
 
 def _clients():
-    return list(User.objects.filter(is_analyst=False, is_staff=False, is_blocked=False))
+    return list(User.objects.filter(is_admin=False, is_staff=False, is_blocked=False))
 
 
 def _mule() -> User:
     """Compte mule fraîchement créé (identifiant différent à chaque fois)."""
     tag = uuid.uuid4().hex[:6]
     return User.objects.create_user(email=f"mule-{tag}@exemple.dj", password=uuid.uuid4().hex,
-                                    full_name=f"Compte {tag.upper()}", phone=f"7{random.randint(1000000, 9999999)}")
+                                    full_name=f"Compte {tag.upper()}", phone=f"7{random.randint(1000000, 9999999)}",
+                                    address="Djibouti")
 
 
 def _send(user, to, amount, desc="", device=None, country="DJ"):

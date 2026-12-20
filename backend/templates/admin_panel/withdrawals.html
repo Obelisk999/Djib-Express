@@ -1,63 +1,24 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load djib %}
 {% block title %}Gestion des retraits{% endblock %}
 {% block nav_withdrawals %}active{% endblock %}
-
 {% block content %}
-<div class="admin-container">
-    <div class="page-header">
-        <h1>Gestion des retraits</h1>
-        <div class="filter-tabs">
-            <a href="?status=" class="tab {% if not status_filter %}active{% endif %}">Tous</a>
-            <a href="?status=pending" class="tab {% if status_filter == 'pending' %}active{% endif %}">En attente</a>
-            <a href="?status=approved" class="tab {% if status_filter == 'approved' %}active{% endif %}">Approuvés</a>
-            <a href="?status=rejected" class="tab {% if status_filter == 'rejected' %}active{% endif %}">Refusés</a>
-        </div>
-    </div>
-
-    {% if withdrawals %}
-    <div class="tx-table-wrapper">
-        <table class="djib-table">
-            <thead>
-                <tr><th>Utilisateur</th><th>Montant</th><th>Plateforme</th><th>Numéro</th><th>Date</th><th>Statut</th><th>Action</th></tr>
-            </thead>
-            <tbody>
-                {% for w in withdrawals %}
-                <tr>
-                    <td>
-                        <div class="table-user">
-                            <div class="avatar-sm">{{ w.user.full_name|first|upper }}</div>
-                            <div><strong>{{ w.user.djib_id }}</strong><span>{{ w.user.full_name }}</span></div>
-                        </div>
-                    </td>
-                    <td class="amount-neg">-{{ w.amount|floatformat:0 }} Fdj</td>
-                    <td>{{ w.get_platform_display }}</td>
-                    <td>{{ w.receiver_number }}</td>
-                    <td>{{ w.created_at|date:"d/m/Y H:i" }}</td>
-                    <td>
-                        {% if w.status == 'pending' %}<span class="status-badge pending">En attente</span>
-                        {% elif w.status == 'approved' %}<span class="status-badge success">&#10003; Approuvé</span>
-                        {% else %}<span class="status-badge danger">&#10005; Refusé</span>{% endif %}
-                    </td>
-                    <td>
-                        {% if w.status == 'pending' %}
-                        <a href="{% url 'process_withdrawal' w.pk %}" class="btn-action">Traiter</a>
-                        {% else %}<span class="text-muted">Traité</span>{% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
-            </svg>
-        </div>
-        <p>Aucun retrait trouvé</p>
-    </div>
-    {% endif %}
-</div>
+<div class="page-head"><div><h1>Gestion des retraits</h1><p>Le montant est déjà mis de côté sur le compte du client. Approuver l'envoie sur son wallet ; refuser le lui rend.</p></div></div>
+{% include "admin_panel/_status_tabs.html" %}
+<section class="card flush">
+  {% if withdrawals %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Client</th><th>Plateforme</th><th>Numéro de réception</th><th class="num">Montant</th><th>Risque</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+    <tbody>{% for w in withdrawals %}<tr class="{% if w.transaction.risk.decision == 'hold' or w.transaction.risk.decision == 'block' %}flag{% endif %}">
+      <td class="cell-user"><b>{{ w.user.full_name }}</b><span class="mono">{{ w.user.djib_id }}</span></td>
+      <td>{{ w.get_platform_display }}</td><td class="mono">{{ w.receiver_number }}</td>
+      <td class="num"><b>{{ w.amount|fdj }} Fdj</b></td>
+      <td>{% if w.transaction.risk %}{{ w.transaction.risk.score|score }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{{ w.created_at|date:"d/m/Y H:i" }}</td>
+      <td><span class="badge {{ w.status }}">{{ w.get_status_display }}</span></td>
+      <td class="num"><a href="{% url 'process_withdrawal' w.pk %}" class="btn sm {% if w.status != 'pending' %}ghost{% endif %}">{% if w.status == 'pending' %}Traiter{% else %}Voir{% endif %}</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><p>Aucun retrait trouvé.</p></div>{% endif %}
+</section>
 {% endblock %}

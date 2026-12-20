@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Sécurité{% endblock %}
+{% block nav_sec %}active{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Sécurité de votre compte</h1>
+    <p>Les opérations que notre protection a vérifiées, et pourquoi. Vos appareils et connexions sont dans <a href="{% url 'profile' %}">votre profil</a>.</p></div>
+</div>
+<section class="card">
+  {% for a in alerts %}
+  <div class="notice {% if a.status == 'open' %}warn{% elif a.status == 'confirmed' %}danger{% else %}ok{% endif %}" style="margin-bottom:.7rem">
+    <svg width="22" height="22"><use href="#i-shield"/></svg>
+    <div class="grow">
+      <strong>{% if a.transaction %}{{ a.transaction.get_transaction_type_display }} de {{ a.transaction.amount|fdj }} Fdj{% else %}Activité inhabituelle{% endif %} · {{ a.created_at|date:"d/m/Y H:i" }}</strong>
+      <span class="fine">{{ a.reason }}</span>
+      <div class="mt-1">
+        {% if a.status == 'open' %}<span class="badge warn">En cours de vérification</span>
+        {% elif a.status == 'confirmed' %}<span class="badge danger">Fraude confirmée : montant rendu</span>
+        {% elif a.status == 'false_positive' %}<span class="badge ok">Opération légitime, validée</span>
+        {% else %}<span class="badge">{{ a.get_status_display }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty"><svg width="40" height="40" class="text-ok" style="margin:0 auto .8rem;display:block"><use href="#i-shield"/></svg>
+    <p>Aucune alerte de sécurité sur votre compte.</p></div>
+  {% endfor %}
+  <p class="fine mt-2">Une opération que vous ne reconnaissez pas ? Appelez le {{ support_number }} et changez votre mot de passe depuis votre profil.</p>
+</section>
+{% endblock %}

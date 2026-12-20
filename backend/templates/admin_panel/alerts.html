@@ -1,76 +1,34 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load djib %}
 {% block title %}Alertes IA{% endblock %}
 {% block nav_alerts %}active{% endblock %}
-
 {% block content %}
-<div class="admin-container">
-    <div class="page-header">
-        <h1>Alertes IA — Anomalies détectées</h1>
-        <div class="ai-badge-header">
-            <div class="ai-dot"></div>
-            <span>Moteur IA actif</span>
-        </div>
-    </div>
-
-    {% if alerts %}
-    <div class="alerts-full-list">
-        {% for alert in alerts %}
-        <div class="alert-full-card {% if alert.is_resolved %}resolved-card{% endif %}">
-            <div class="alert-card-strip"></div>
-            <div class="alert-card-header">
-                <div class="alert-user">
-                    <div class="avatar-sm {% if not alert.is_resolved %}danger-avatar{% endif %}">{{ alert.user.full_name|first|upper }}</div>
-                    <div>
-                        <a href="{% url 'user_detail' alert.user.pk %}" class="user-link">{{ alert.user.djib_id }}</a>
-                        <span>{{ alert.user.full_name }}</span>
-                    </div>
-                </div>
-                <div class="alert-meta">
-                    <div class="score-display">
-                        <span>Score anomalie</span>
-                        <div class="score-bar">
-                            <div class="score-fill-bar" style="width:{% widthratio alert.score 1 100 %}%"></div>
-                        </div>
-                        <strong>{{ alert.score|floatformat:3 }}</strong>
-                    </div>
-                    <span class="alert-time">{{ alert.created_at|date:"d/m/Y à H:i" }}</span>
-                </div>
-            </div>
-
-            <div class="alert-reasons">
-                <div class="alert-reasons-dot"></div>
-                <p>{{ alert.reason }}</p>
-            </div>
-
-            <div class="alert-card-footer">
-                <a href="{% url 'user_detail' alert.user.pk %}" class="btn-investigate">
-                    Voir le profil
-                </a>
-                {% if not alert.is_resolved %}
-                <form method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <input type="hidden" name="alert_id" value="{{ alert.pk }}">
-                    <button type="submit" class="btn-resolve">
-                        Marquer comme résolu
-                    </button>
-                </form>
-                {% else %}
-                <span class="resolved-tag">&#10003; Résolu</span>
-                {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state success-empty">
-        <div class="empty-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
-            </svg>
-        </div>
-        <p>Aucune alerte. Toutes les transactions semblent normales.</p>
-    </div>
-    {% endif %}
+<div class="page-head">
+  <div><h1>Alertes IA · Anomalies détectées</h1>
+    <p>Chaque alerte est une opération que le moteur a vérifiée, réservée ou refusée. Votre décision déplace l'argent et sert d'étiquette au prochain entraînement du modèle.</p></div>
 </div>
+<nav class="tabs" aria-label="Filtrer par statut">
+  <a href="?status=open" {% if status == 'open' %}aria-current="true"{% endif %}>À traiter<span>{{ counts.open|default:0 }}</span></a>
+  <a href="?status=escalated" {% if status == 'escalated' %}aria-current="true"{% endif %}>Escaladées<span>{{ counts.escalated|default:0 }}</span></a>
+  <a href="?status=confirmed" {% if status == 'confirmed' %}aria-current="true"{% endif %}>Fraudes confirmées<span>{{ counts.confirmed|default:0 }}</span></a>
+  <a href="?status=false_positive" {% if status == 'false_positive' %}aria-current="true"{% endif %}>Faux positifs<span>{{ counts.false_positive|default:0 }}</span></a>
+  <a href="?status=all" {% if status == 'all' %}aria-current="true"{% endif %}>Toutes</a>
+</nav>
+<section class="card flush">
+  {% if alerts %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Priorité</th><th>Client</th><th>Opération</th><th>Raisons</th><th>Score</th><th>Décision</th><th>Date</th><th></th></tr></thead>
+    <tbody>{% for a in alerts %}<tr>
+      <td><span class="badge {% if a.priority >= 4 %}critical{% elif a.priority == 3 %}high{% else %}medium{% endif %}">{{ a.get_priority_display }}</span></td>
+      <td class="cell-user"><a href="{% url 'user_detail' a.user.pk %}"><b>{{ a.user.full_name }}</b></a><span class="mono">{{ a.user.djib_id }}</span></td>
+      <td>{% if a.transaction %}<b>{{ a.transaction.amount|fdj }} Fdj</b><br><small>{{ a.transaction.get_transaction_type_display }}{% if a.transaction.receiver %} → {{ a.transaction.receiver.djib_id }}{% endif %}</small>{% else %}—{% endif %}</td>
+      <td style="max-width:320px"><small>{{ a.reason|truncatechars:110 }}</small></td>
+      <td>{{ a.score|score }}</td>
+      <td><span class="badge {{ a.decision }}">{{ a.get_decision_display }}</span></td>
+      <td>{{ a.created_at|date:"d/m H:i" }}</td>
+      <td class="num"><a href="{% url 'alert_detail' a.pk %}" class="btn sm {% if a.status != 'open' %}ghost{% endif %}">{% if a.status == 'open' %}Enquêter{% else %}Voir{% endif %}</a></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><p>Aucune alerte dans cette liste. Toutes les transactions semblent normales.</p></div>{% endif %}
+</section>
 {% endblock %}

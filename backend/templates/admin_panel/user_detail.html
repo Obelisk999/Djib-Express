@@ -1,101 +1,82 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Profil {{ target_user.djib_id }}{% endblock %}
-
+{% load djib %}
+{% block title %}{{ target_user.full_name }}{% endblock %}
+{% block nav_users %}active{% endblock %}
 {% block content %}
-<div class="admin-container">
-    <div class="page-header">
-        <h1>Profil utilisateur</h1>
-        <a href="{% url 'manage_users' %}" class="btn-back">&#8592; Retour</a>
-    </div>
+<div class="page-head">
+  <div class="row" style="flex-wrap:nowrap;gap:1rem"><span class="avatar" style="width:56px;height:56px;font-size:1.1rem">{{ target_user.full_name|initials }}</span>
+    <div><h1>{{ target_user.full_name }}</h1><p><span class="mono text-gold">{{ target_user.djib_id }}</span> · {{ target_user.email }} · {{ target_user.phone }}</p></div></div>
+  <a href="{% url 'manage_users' %}" class="btn ghost sm">Retour</a>
+</div>
 
-    <div class="user-detail-grid">
-        <!-- Profile Card -->
-        <div class="profile-card">
-            <div class="profile-card-banner">
-                <img src="{% static 'images/about_fintech.jpg' %}" alt="">
-            </div>
-            <div class="profile-card-body">
-                <div class="profile-avatar {% if target_user.is_blocked %}blocked-avatar{% endif %}">
-                    {{ target_user.full_name|first|upper }}
-                    {% if target_user.is_blocked %}<div class="block-overlay">B</div>{% endif %}
-                </div>
-                <h2>{{ target_user.full_name }}</h2>
-                <code class="djib-code large">{{ target_user.djib_id }}</code>
+{% if target_user.is_blocked %}
+<div class="notice danger" style="margin-bottom:1.2rem"><svg width="22" height="22" class="text-danger"><use href="#i-shield"/></svg>
+  <div class="grow"><strong>Compte bloqué</strong>{{ target_user.blocked_reason }}{% if target_user.blocked_by %} · par {{ target_user.blocked_by.full_name }}{% endif %}</div></div>
+{% endif %}
+{% if on_watchlist %}<div class="notice warn" style="margin-bottom:1.2rem"><div class="grow"><strong>Sous surveillance</strong>{{ on_watchlist.reason }} : les transferts vers ce compte sont vérifiés.</div></div>{% endif %}
 
-                <div class="profile-info">
-                    <div class="info-row">{{ target_user.email }}</div>
-                    <div class="info-row">{{ target_user.phone }}</div>
-                    <div class="info-row">{{ target_user.address }}</div>
-                    <div class="info-row balance-row"><strong>{{ target_user.balance|floatformat:0 }} Fdj</strong></div>
-                    <div class="info-row">Inscrit le {{ target_user.created_at|date:"d/m/Y" }}</div>
-                </div>
+<div class="grid g-4" style="margin-bottom:1.2rem">
+  <div class="stat"><span class="label">Solde</span><span class="value">{{ target_user.balance|fdj }} <small>Fdj</small></span></div>
+  <div class="stat"><span class="label">Réservé (contrôle)</span><span class="value">{{ target_user.held_balance|fdj }} <small>Fdj</small></span></div>
+  <div class="stat"><span class="label">Ancienneté</span><span class="value">{{ target_user.account_age_days|floatformat:0 }} <small>jours</small></span></div>
+  <div class="stat {% if alerts %}alert{% endif %}"><span class="label">Alertes IA</span><span class="value">{{ alerts|length }}</span></div>
+</div>
 
-                {% if target_user.is_blocked %}
-                <div class="blocked-info">
-                    <p>{{ target_user.blocked_reason }}</p>
-                </div>
-                {% endif %}
-
-                <div class="profile-actions">
-                    {% if target_user.is_blocked %}
-                    <form method="post">
-                        {% csrf_token %}
-                        <button type="submit" name="action" value="unblock" class="btn-approve full-width">
-                            Débloquer le compte
-                        </button>
-                    </form>
-                    {% else %}
-                    <form method="post">
-                        {% csrf_token %}
-                        <input type="text" name="reason" class="djib-input" placeholder="Raison du blocage" required>
-                        <button type="submit" name="action" value="block" class="btn-reject full-width">
-                            Bloquer le compte
-                        </button>
-                    </form>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <!-- Activity -->
-        <div class="activity-section">
-            {% if alerts %}
-            <div class="section-block">
-                <h3>Alertes IA ({{ alerts.count }})</h3>
-                {% for alert in alerts %}
-                <div class="alert-item {% if alert.is_resolved %}resolved{% endif %}">
-                    <div class="alert-header">
-                        <span class="alert-score">Score: {{ alert.score|floatformat:3 }}</span>
-                        <span>{{ alert.created_at|date:"d/m/Y H:i" }}</span>
-                        {% if alert.is_resolved %}<span class="resolved-tag">Résolu</span>{% endif %}
-                    </div>
-                    <p>{{ alert.reason }}</p>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <div class="section-block">
-                <h3>Transactions récentes</h3>
-                {% if transactions %}
-                <div class="tx-list compact">
-                    {% for tx in transactions %}
-                    <div class="tx-item {% if tx.is_anomaly %}tx-anomaly{% endif %}">
-                        <span class="tx-type">{{ tx.get_transaction_type_display }}</span>
-                        <span class="tx-date">{{ tx.created_at|date:"d/m H:i" }}</span>
-                        <span class="tx-amount {% if tx.sender == target_user %}amount-negative{% else %}amount-positive{% endif %}">
-                            {{ tx.amount|floatformat:0 }} Fdj
-                        </span>
-                        {% if tx.is_anomaly %}<span class="anomaly-dot" title="{{ tx.anomaly_reason }}"></span>{% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted">Aucune transaction</p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+<div class="grid g-main">
+  <div class="stack">
+    <section class="card flush">
+      <div class="card-head"><h3>Transactions</h3></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Type</th><th>Contrepartie</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+        <tbody>{% for t in transactions %}<tr class="{% if t.is_anomaly %}flag{% endif %}">
+          <td>{{ t.created_at|date:"d/m H:i" }}</td><td>{{ t.get_transaction_type_display }}</td>
+          <td>{% if t.sender_id == target_user.id %}→ {{ t.receiver.full_name|default:"Djib Express" }}{% else %}← {{ t.sender.full_name|default:"Djib Express" }}{% endif %}</td>
+          <td class="num">{{ t.amount|fdj }}</td><td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td></tr>
+        {% empty %}<tr><td colspan="5" class="muted">Aucune transaction.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    {% if alerts %}
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Alertes IA ({{ alerts|length }})</h3>
+      {% for a in alerts %}<div class="tx"><span class="ic"><svg><use href="#i-alert"/></svg></span>
+        <span><b>{{ a.reason|truncatechars:80 }}</b><small>{{ a.created_at|date:"d/m/Y H:i" }} · <span class="badge {{ a.status }}">{{ a.get_status_display }}</span></small></span>
+        <span class="row">{{ a.score|score }}<a class="btn sm ghost" href="{% url 'alert_detail' a.pk %}">Ouvrir</a></span></div>{% endfor %}
+    </section>
+    {% endif %}
+  </div>
+  <div class="stack">
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Actions</h3>
+      {% if target_user.is_blocked %}
+      <form method="post">{% csrf_token %}<button name="action" value="unblock" class="btn safe block">Débloquer le compte</button></form>
+      {% else %}
+      <form method="post" class="form">{% csrf_token %}
+        <div class="field"><label for="reason">Raison du blocage</label><input type="text" id="reason" name="reason" required></div>
+        <button name="action" value="block" class="btn danger block">Bloquer le compte</button></form>
+      {% endif %}
+      <form method="post" class="mt-2">{% csrf_token %}
+        <button name="action" value="sim_swap" class="btn ghost block">Signaler un SIM-swap (opérateur)</button>
+        <p class="fine mt-1">Démo : simule l'alerte de l'opérateur télécom. Les gros transferts de ce compte sont vérifiés pendant 72 h (règle R15).{% if target_user.sim_swap_at %} Dernier signal : {{ target_user.sim_swap_at|date:"d/m H:i" }}.{% endif %}</p>
+      </form>
+    </section>
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Informations</h3>
+      <dl class="kv"><dt>Adresse</dt><dd>{{ target_user.address }}</dd><dt>Inscrit le</dt><dd>{{ target_user.created_at|date:"d/m/Y" }}</dd>
+        <dt>Mot de passe changé</dt><dd>{{ target_user.password_changed_at|date:"d/m H:i"|default:"—" }}</dd></dl>
+    </section>
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Appareils et connexions</h3>
+      {% for d in devices %}<div class="fine" style="padding:.3rem 0"><span class="mono">{{ d.device_id|truncatechars:20 }}</span> · vu le {{ d.last_seen|date:"d/m H:i" }}</div>{% empty %}<p class="muted">Aucun appareil.</p>{% endfor %}
+      <hr style="border:0;border-top:1px solid var(--border);margin:.7rem 0">
+      {% for l in logins %}<div class="fine" style="padding:.25rem 0">{% if l.success %}<span class="badge ok">ok</span>{% else %}<span class="badge danger">échec</span>{% endif %} {{ l.created_at|date:"d/m H:i" }} · {{ l.ip|default:"—" }}</div>{% empty %}<p class="muted">Aucune connexion.</p>{% endfor %}
+    </section>
+    {% if deposits or withdrawals %}
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Dépôts et retraits</h3>
+      {% for d in deposits %}<div class="fine" style="padding:.25rem 0">Dépôt {{ d.amount|fdj }} Fdj · {{ d.get_platform_display }} · <span class="badge {{ d.status }}">{{ d.get_status_display }}</span></div>{% endfor %}
+      {% for w in withdrawals %}<div class="fine" style="padding:.25rem 0">Retrait {{ w.amount|fdj }} Fdj · {{ w.get_platform_display }} · <span class="badge {{ w.status }}">{{ w.get_status_display }}</span></div>{% endfor %}
+    </section>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

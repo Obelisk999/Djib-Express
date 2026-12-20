@@ -4,9 +4,8 @@ Traçabilité des décisions de risque (principe CACE + IA à haut risque).
   RiskAssessment : UNE ligne par décision, avec les features, les scores, les
                    règles déclenchées, les versions de règles et de modèle,
                    le score SHADOW du challenger et la latence → audit complet.
-  FraudCase      : file de revue des analystes (humain dans la boucle).
-                   Leur verdict (fraude / faux positif) sert de LABEL pour
-                   le ré-entraînement (boucle de feedback, slide 32).
+  (le dossier d'enquête est l'AnomalyAlert d'origine, dans transactions/ :
+   le verdict de l'administrateur sert d'étiquette pour le ré-entraînement)
   Watchlist      : comptes confirmés frauduleux (règle R13).
   RuleSetVersion : historique versionné des règles actives (rollback possible).
 """
@@ -17,7 +16,7 @@ from django.utils import timezone
 
 class RiskAssessment(models.Model):
     DECISIONS = [("allow", "Autorisée"), ("review", "Revue"), ("hold", "Gelée"), ("block", "Refusée")]
-    transaction = models.OneToOneField("wallet.Transaction", null=True, blank=True, on_delete=models.CASCADE,
+    transaction = models.OneToOneField("transactions.Transaction", null=True, blank=True, on_delete=models.CASCADE,
                                        related_name="risk")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="risk_assessments")
     tx_type = models.CharField(max_length=12)
@@ -44,23 +43,6 @@ class RiskAssessment(models.Model):
     def score_pct(self):
         return round(self.score * 100)
 
-
-class FraudCase(models.Model):
-    STATUS = [("open", "À traiter"), ("confirmed", "Fraude confirmée"), ("false_positive", "Faux positif"),
-              ("escalated", "Escaladé")]
-    PRIORITY = [(1, "Basse"), (2, "Moyenne"), (3, "Haute"), (4, "Critique")]
-    assessment = models.OneToOneField(RiskAssessment, on_delete=models.CASCADE, related_name="case")
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="fraud_cases")
-    status = models.CharField(max_length=16, choices=STATUS, default="open", db_index=True)
-    priority = models.PositiveSmallIntegerField(choices=PRIORITY, default=2)
-    analyst = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
-                                related_name="handled_cases")
-    notes = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    resolved_at = models.DateTimeField(null=True, blank=True)
-
-    class Meta:
-        ordering = ["status", "-priority", "-created_at"]
 
 
 class Watchlist(models.Model):

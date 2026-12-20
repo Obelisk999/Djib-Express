@@ -1,64 +1,42 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Traiter le dépôt{% endblock %}
-
+{% load djib %}
+{% block title %}Traiter un dépôt{% endblock %}
+{% block nav_deposits %}active{% endblock %}
 {% block content %}
-<div class="admin-container">
-    <div class="process-card">
-        <div class="form-card-banner">
-            <img src="{% static 'images/feature_transfer.jpg' %}" alt="">
-            <div class="form-card-banner-text">
-                <h1>Traiter la demande de dépôt</h1>
-            </div>
-        </div>
-
-        <div class="form-card-body">
-            <div class="deposit-detail-grid">
-                <div class="detail-section">
-                    <h3>Informations de la demande</h3>
-                    <div class="detail-row"><span>Utilisateur:</span><strong>{{ deposit.user.full_name }} ({{ deposit.user.djib_id }})</strong></div>
-                    <div class="detail-row"><span>Montant:</span><strong class="amount-pos">{{ deposit.amount|floatformat:0 }} Fdj</strong></div>
-                    <div class="detail-row"><span>Plateforme:</span><strong>{{ deposit.get_platform_display }}</strong></div>
-                    <div class="detail-row"><span>Numéro expéditeur:</span><strong>{{ deposit.sender_number }}</strong></div>
-                    <div class="detail-row"><span>Date de demande:</span><strong>{{ deposit.created_at|date:"d/m/Y à H:i" }}</strong></div>
-                    <div class="detail-row"><span>Solde actuel:</span><strong>{{ deposit.user.balance|floatformat:0 }} Fdj</strong></div>
-                </div>
-
-                <div class="detail-section">
-                    <h3>Capture d'écran</h3>
-                    {% if deposit.screenshot %}
-                    <div class="screenshot-container">
-                        <img src="{{ deposit.screenshot.url }}" alt="Capture d'écran" class="screenshot-img">
-                        <a href="{{ deposit.screenshot.url }}" target="_blank" class="btn-view-full">
-                            Voir en grand
-                        </a>
-                    </div>
-                    {% else %}
-                    <p class="no-screenshot">Aucune capture fournie</p>
-                    {% endif %}
-                </div>
-            </div>
-
-            <form method="post" class="process-form">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label class="form-label">Note administrative (optionnelle)</label>
-                    <textarea name="admin_note" class="djib-input" rows="3" placeholder="Ex: Transfert vérifié, approuvé. Ou: Capture non conforme."></textarea>
-                </div>
-
-                <div class="process-actions">
-                    <button type="submit" name="action" value="approve" class="btn-approve">
-                        Approuver et créditer {{ deposit.amount|floatformat:0 }} Fdj
-                    </button>
-                    <button type="submit" name="action" value="reject" class="btn-reject">
-                        Refuser la demande
-                    </button>
-                    <a href="{% url 'manage_deposits' %}" class="btn-cancel">
-                        &#8592; Annuler
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
+<div class="page-head"><div><h1>Traiter la demande de dépôt</h1><p>{{ deposit.user.full_name }} · <span class="mono text-gold">{{ deposit.user.djib_id }}</span></p></div>
+  <a href="{% url 'manage_deposits' %}" class="btn ghost sm">Retour</a></div>
+<div class="grid g-main">
+  <section class="card">
+    <h3 style="margin-bottom:.8rem">Capture d'écran</h3>
+    {% if deposit.screenshot %}
+      <a href="{{ deposit.screenshot.url }}" target="_blank" rel="noopener"><img src="{{ deposit.screenshot.url }}" alt="Capture du transfert mobile money" class="proof"></a>
+      <p class="fine mt-1">Cliquez sur l'image pour la voir en grand.</p>
+    {% else %}<div class="notice warn"><div class="grow"><strong>Aucune capture fournie</strong>Ne créditez pas sans preuve vérifiable.</div></div>{% endif %}
+  </section>
+  <div class="stack">
+    <section class="card">
+      <h3 style="margin-bottom:.8rem">Informations de la demande</h3>
+      <dl class="kv">
+        <dt>Montant</dt><dd class="text-gold">{{ deposit.amount|fdj }} Fdj</dd>
+        <dt>Plateforme</dt><dd>{{ deposit.get_platform_display }}</dd>
+        <dt>Numéro expéditeur</dt><dd class="mono">{{ deposit.sender_number }}</dd>
+        <dt>Date</dt><dd>{{ deposit.created_at|date:"d/m/Y H:i" }}</dd>
+        <dt>Solde actuel</dt><dd>{{ deposit.user.balance|fdj }} Fdj</dd>
+        <dt>Statut</dt><dd><span class="badge {{ deposit.status }}">{{ deposit.get_status_display }}</span></dd>
+      </dl>
+      {% if others %}<p class="fine mt-2">Autres dépôts de ce client : {% for o in others %}{{ o.amount|fdj }} ({{ o.get_status_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    </section>
+    {% if deposit.status == 'pending' %}
+    <form method="post" class="card form">
+      {% csrf_token %}
+      <div class="field"><label for="note">Note administrative (optionnelle)</label>
+        <textarea id="note" name="admin_note" rows="3" placeholder="Ex : transfert vérifié, approuvé. Ou : capture non conforme."></textarea></div>
+      <button name="action" value="approve" class="btn safe block"><svg><use href="#i-check"/></svg>Approuver et créditer {{ deposit.amount|fdj }} Fdj</button>
+      <button name="action" value="reject" class="btn ghost block">Refuser la demande</button>
+    </form>
+    {% else %}
+    <section class="card"><p>Demande traitée le {{ deposit.processed_at|date:"d/m/Y H:i" }}.</p>{% if deposit.admin_note %}<p class="muted mt-1">{{ deposit.admin_note }}</p>{% endif %}</section>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

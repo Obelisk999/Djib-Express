@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Mon profil</h1><p>Vos informations, vos appareils et vos dernières connexions : repérez vous-même un accès que vous ne reconnaissez pas.</p></div>
+</div>
+<div class="grid g-main">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Informations</h2></div>
+      <dl class="kv">
+        <dt>Nom complet</dt><dd>{{ user.full_name }}</dd>
+        <dt>ID Djib</dt><dd class="mono text-gold">{{ user.djib_id }}</dd>
+        <dt>Email</dt><dd>{{ user.email }}</dd>
+        <dt>Téléphone</dt><dd>{{ user.phone }}</dd>
+        <dt>Adresse</dt><dd>{{ user.address }}</dd>
+        <dt>Membre depuis</dt><dd>{{ user.created_at|date:"d/m/Y" }}</dd>
+      </dl>
+    </section>
+    <section class="card flush">
+      <div class="card-head"><h2>Appareils connus</h2></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Appareil</th><th>Première visite</th><th>Dernière visite</th><th></th></tr></thead>
+        <tbody>{% for d in devices %}<tr>
+          <td class="mono">{{ d.label|default:d.device_id|truncatechars:22 }}</td><td>{{ d.first_seen|date:"d/m/Y H:i" }}</td><td>{{ d.last_seen|date:"d/m/Y H:i" }}</td>
+          <td>{% if d.device_id == current_device %}<span class="badge ok">Cet appareil</span>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="4" class="muted">Aucun appareil enregistré.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+    <section class="card flush">
+      <div class="card-head"><h2>Dernières connexions</h2></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Résultat</th><th>Canal</th><th>Adresse IP</th></tr></thead>
+        <tbody>{% for l in logins %}<tr>
+          <td>{{ l.created_at|date:"d/m/Y H:i" }}</td>
+          <td>{% if l.success %}<span class="badge ok">Réussie</span>{% else %}<span class="badge danger">Échec</span>{% endif %}</td>
+          <td>{{ l.channel|default:"web" }}</td><td class="mono">{{ l.ip|default:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="muted">Aucune connexion enregistrée.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2 style="margin-bottom:.4rem">Changer de mot de passe</h2>
+    <p class="fine" style="margin-bottom:1rem">Par sécurité, pendant 24 h après un changement, les gros transferts vers de nouveaux destinataires sont vérifiés (protection contre la prise de contrôle de compte).</p>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with f=form.old_password label="Mot de passe actuel" %}
+      {% include "partials/field.html" with f=form.new_password1 label="Nouveau mot de passe" %}
+      {% include "partials/field.html" with f=form.new_password2 label="Confirmer le nouveau mot de passe" %}
+      <button class="btn block">Modifier le mot de passe</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

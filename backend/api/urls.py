@@ -18,10 +18,18 @@ urlpatterns = [
     path("withdrawals/", views.withdrawals),
     path("alerts/", views.my_alerts),
     path("rules/version/", views.rules_version),
-    # Analystes
+    path("wallets/", views.wallets),
+    # Centre de Contrôle (administrateurs)
     path("risk/overview/", views.risk_overview),
-    path("risk/cases/", views.cases),
-    path("risk/cases/<int:pk>/resolve/", views.case_resolve),
+    path("risk/alerts/", views.alerts),
+    path("risk/alerts/<int:pk>/resolve/", views.alert_resolve),
+    path("admin/deposits/", views.admin_deposits),
+    path("admin/deposits/<int:pk>/process/", views.admin_deposit_process),
+    path("admin/withdrawals/", views.admin_withdrawals),
+    path("admin/withdrawals/<int:pk>/process/", views.admin_withdrawal_process),
+    path("admin/users/", views.admin_users),
+    path("admin/users/<int:pk>/", views.admin_user),
+    path("admin/transactions/", views.admin_transactions),
     path("risk/intel/", views.intel_feed),
     path("risk/intel/<int:pk>/decision/", views.intel_decision),
     # Agent de veille (jeton de service)

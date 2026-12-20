@@ -1,9 +1,9 @@
 from rest_framework import serializers
 
 from accounts.models import User
-from fraud.models import FraudCase, RiskAssessment
+from fraud.models import RiskAssessment
 from intel.models import ThreatIntel
-from wallet.models import DepositRequest, Transaction, WithdrawalRequest
+from transactions.models import AnomalyAlert, DepositRequest, Transaction, WithdrawalRequest
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -11,11 +11,11 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "djib_id", "full_name", "email", "phone", "balance", "held_balance", "is_blocked", "role",
-                  "created_at"]
+        fields = ["id", "djib_id", "full_name", "email", "phone", "address", "balance", "held_balance", "is_blocked",
+                  "blocked_reason", "role", "created_at"]
 
     def get_role(self, u):
-        return "analyst" if (u.is_analyst or u.is_staff) else "client"
+        return "admin" if u.is_controller else "client"
 
 
 class RiskSerializer(serializers.ModelSerializer):
@@ -28,59 +28,87 @@ class RiskSerializer(serializers.ModelSerializer):
 class TransactionSerializer(serializers.ModelSerializer):
     direction = serializers.SerializerMethodField()
     counterparty = serializers.SerializerMethodField()
-    type_label = serializers.CharField(source="get_tx_type_display")
+    type_label = serializers.CharField(source="get_transaction_type_display")
     status_label = serializers.CharField(source="get_status_display")
 
     class Meta:
         model = Transaction
-        fields = ["reference", "tx_type", "type_label", "amount", "description", "status", "status_label",
-                  "direction", "counterparty", "created_at"]
+        fields = ["id", "reference", "transaction_type", "type_label", "amount", "description", "status",
+                  "status_label", "is_anomaly", "anomaly_score", "direction", "counterparty", "created_at"]
 
     def _me(self):
-        return self.context["request"].user
+        req = self.context.get("request")
+        return req.user if req else None
 
     def get_direction(self, t):
-        return "out" if t.sender_id == self._me().id else "in"
+        me = self._me()
+        if me is None or me.is_controller:
+            return "out" if t.sender_id else "in"
+        return "out" if t.sender_id == me.id else "in"
 
     def get_counterparty(self, t):
-        other = t.receiver if t.sender_id == self._me().id else t.sender
+        me = self._me()
+        other = t.receiver if (me and t.sender_id == me.id) else (t.sender or t.receiver)
         if other is None:
             return {"name": "Djib Express", "djib_id": None}
         return {"name": other.full_name, "djib_id": other.djib_id}
 
 
 class DepositSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField()
+
     class Meta:
         model = DepositRequest
-        fields = ["id", "amount", "platform", "sender_number", "proof", "status", "admin_note", "created_at"]
-        read_only_fields = ["status", "admin_note", "created_at"]
+        fields = ["id", "user", "amount", "platform", "sender_number", "screenshot", "status", "admin_note",
+                  "created_at", "processed_at"]
+        read_only_fields = ["status", "admin_note", "created_at", "processed_at"]
+        extra_kwargs = {"screenshot": {"required": True}}
+
+    def get_user(self, d):
+        return {"id": d.user_id, "name": d.user.full_name, "djib_id": d.user.djib_id}
+
+    def validate_amount(self, v):
+        if v <= 0:
+            raise serializers.ValidationError("Le montant doit être positif.")
+        return v
 
 
 class WithdrawalSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField()
+    risk = serializers.SerializerMethodField()
+
     class Meta:
         model = WithdrawalRequest
-        fields = ["id", "amount", "platform", "receiver_number", "status", "admin_note", "created_at"]
+        fields = ["id", "user", "amount", "platform", "receiver_number", "status", "admin_note", "created_at",
+                  "processed_at", "risk"]
+
+    def get_user(self, w):
+        return {"id": w.user_id, "name": w.user.full_name, "djib_id": w.user.djib_id}
+
+    def get_risk(self, w):
+        ra = getattr(w.transaction, "risk", None) if w.transaction_id else None
+        return {"score": ra.score, "decision": ra.decision} if ra else None
 
 
-class CaseSerializer(serializers.ModelSerializer):
+class AlertSerializer(serializers.ModelSerializer):
     risk = RiskSerializer(source="assessment")
     client = serializers.SerializerMethodField()
     transaction = serializers.SerializerMethodField()
     status_label = serializers.CharField(source="get_status_display")
 
     class Meta:
-        model = FraudCase
-        fields = ["id", "status", "status_label", "priority", "notes", "created_at", "resolved_at", "risk", "client",
-                  "transaction"]
+        model = AnomalyAlert
+        fields = ["id", "status", "status_label", "decision", "priority", "score", "reason", "notes",
+                  "created_at", "resolved_at", "risk", "client", "transaction"]
 
-    def get_client(self, c):
-        return {"id": c.user_id, "name": c.user.full_name, "djib_id": c.user.djib_id}
+    def get_client(self, a):
+        return {"id": a.user_id, "name": a.user.full_name, "djib_id": a.user.djib_id}
 
-    def get_transaction(self, c):
-        t = c.assessment.transaction
+    def get_transaction(self, a):
+        t = a.transaction
         if not t:
             return None
-        return {"reference": t.reference, "amount": t.amount, "status": t.status, "type": t.tx_type,
+        return {"reference": t.reference, "amount": t.amount, "status": t.status, "type": t.transaction_type,
                 "receiver": t.receiver.djib_id if t.receiver else None, "description": t.description}
 
 

@@ -1,99 +1,79 @@
 {% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Transfert d'argent{% endblock %}
+{% load djib %}
+{% block title %}Envoyer de l'argent{% endblock %}
 {% block nav_transfer %}active{% endblock %}
-
 {% block content %}
-<div class="form-page-container">
-    <div class="form-card">
-        <div class="form-card-banner">
-            <img src="{% static 'images/feature_analytics.jpg' %}" alt="">
-            <div class="form-card-banner-text">
-                <h1>Envoyer de l'argent</h1>
-                <p>Transférez instantanément vers un compte Djib Express</p>
-            </div>
-        </div>
+<div class="page-head">
+  <div><h1>Envoyer de l'argent</h1>
+    <p>Transférez instantanément vers un compte Djib Express. Solde disponible : <b class="text-gold">{{ request.user.balance|fdj }} Fdj</b></p></div>
+</div>
 
-        <div class="form-card-body">
-            <div class="balance-display-row">
-                <span>Solde disponible:</span>
-                <strong>{{ request.user.balance|floatformat:0 }} Fdj</strong>
-            </div>
+<div class="grid g-main">
+  <div class="stack">
+    <form method="post" class="card form" id="transfer-form" novalidate>
+      {% csrf_token %}
+      <div class="field {% if form.recipient_id.errors %}has-error{% endif %}">
+        <label for="{{ form.recipient_id.id_for_label }}">ID destinataire</label>
+        {{ form.recipient_id }}
+        <span class="hint-ok" id="recipient-name" aria-live="polite"></span>
+        <span class="help">Format : DjibXXXXX. Le nom du titulaire s'affiche pour que vous vérifiiez avant d'envoyer.</span>
+        {{ form.recipient_id.errors }}
+      </div>
+      <div class="field {% if form.amount.errors %}has-error{% endif %}">
+        <label for="{{ form.amount.id_for_label }}">Montant (Fdj)</label>
+        <div class="input-affix">{{ form.amount }}<span>Fdj</span></div>
+        {{ form.amount.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.description.id_for_label }}">Description (optionnelle)</label>
+        {{ form.description }}
+      </div>
+      {{ form.non_field_errors }}
+      <div class="notice">
+        <svg width="22" height="22" class="text-gold"><use href="#i-shield"/></svg>
+        <div class="grow"><strong>Protection IA active</strong>
+          Chaque transaction est analysée en temps réel, avant tout débit, par 21 règles anti-fraude et notre modèle de détection d'anomalies.</div>
+      </div>
+      <button type="submit" class="btn block"><svg><use href="#i-send"/></svg>Envoyer le transfert</button>
+    </form>
 
-            <form method="post" class="djib-form">
-                {% csrf_token %}
-
-                <div class="form-group">
-                    <label class="form-label">ID Destinataire</label>
-                    {{ form.recipient_id }}
-                    <span class="form-hint">Format: DjibXXXXX</span>
-                    {% if form.recipient_id.errors %}
-                    <span class="form-error">{{ form.recipient_id.errors.0 }}</span>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Montant (Fdj)</label>
-                    {{ form.amount }}
-                    {% if form.amount.errors %}
-                    <span class="form-error">{{ form.amount.errors.0 }}</span>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Description (optionnelle)</label>
-                    {{ form.description }}
-                </div>
-
-                <div class="form-warning-box">
-                    <div class="warning-icon-box">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <strong>Protection IA active</strong>
-                        <p>Chaque transaction est analysée par notre algorithme de détection d'anomalies en temps réel.</p>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit">
-                    Envoyer le transfert
-                </button>
-            </form>
-        </div>
+    <div class="grid g-2">
+      <section class="card">
+        <h3 style="margin-bottom:.9rem">Comment ça marche</h3>
+        <ol class="steps">
+          <li>Entrez l'ID Djib du destinataire (ex : Djib12345)</li>
+          <li>Indiquez le montant à envoyer</li>
+          <li>Confirmez et l'argent est transféré instantanément</li>
+        </ol>
+      </section>
+      <section class="card">
+        <h3 style="margin-bottom:.9rem">Important</h3>
+        <ul style="padding-left:1.1rem;display:flex;flex-direction:column;gap:.4rem;font-size:.9rem">
+          <li>Vérifiez l'ID destinataire avant de confirmer</li>
+          <li>Un transfert exécuté est irréversible</li>
+          <li>Montant minimum : 1 Fdj</li>
+          <li>Une opération suspecte est vérifiée ou refusée <b>avant</b> que l'argent ne parte</li>
+        </ul>
+      </section>
     </div>
+  </div>
 
-    <!-- Transfer Info -->
-    <div class="form-side-info">
-        <div class="info-box">
-            <h3>Comment ça marche</h3>
-            <div class="steps">
-                <div class="step">
-                    <div class="step-num">1</div>
-                    <p>Entrez l'ID Djib du destinataire (ex: Djib12345)</p>
-                </div>
-                <div class="step">
-                    <div class="step-num">2</div>
-                    <p>Indiquez le montant à envoyer</p>
-                </div>
-                <div class="step">
-                    <div class="step-num">3</div>
-                    <p>Confirmez et l'argent est transféré instantanément</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="info-box warning-box">
-            <h3>Important</h3>
-            <ul>
-                <li>Vérifiez l'ID destinataire avant de confirmer</li>
-                <li>Les transferts sont irréversibles</li>
-                <li>Montant minimum: 1 Fdj</li>
-                <li>Les transactions suspectes sont bloquées automatiquement</li>
-            </ul>
-        </div>
+  <aside class="meter" id="risk-meter" data-decision="allow" aria-live="polite">
+    <h3>Contrôle anti-fraude en direct</h3>
+    <div class="gauge">
+      <svg viewBox="0 0 210 118" aria-hidden="true">
+        <path class="track" d="M15 108a90 90 0 0 1 180 0" fill="none" stroke-width="16" stroke-linecap="round"/>
+        <path class="fill" d="M15 108a90 90 0 0 1 180 0" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/>
+      </svg>
+      <div class="needle-val"><b>0</b><small>score de risque / 100</small></div>
     </div>
+    <p class="verdict">Saisissez un montant</p>
+    <ul class="rules"></ul>
+    <div class="split">
+      <div>Règles<b data-k="rules">0</b></div>
+      <div>Modèle comportemental<b data-k="ml">0</b></div>
+    </div>
+    <p class="fine" data-k="version">Simulation : aucun argent ne bouge tant que vous n'avez pas confirmé.</p>
+  </aside>
 </div>
 {% endblock %}

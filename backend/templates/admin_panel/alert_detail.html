@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Alerte #{{ alert.pk }}{% endblock %}
+{% block nav_alerts %}active{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Alerte #{{ alert.pk }} · {{ alert.user.full_name }}</h1>
+    <p>{% if tx %}{{ tx.amount|fdj }} Fdj · {{ tx.get_transaction_type_display }}{% if tx.receiver %} vers {{ tx.receiver.full_name }} (<span class="mono">{{ tx.receiver.djib_id }}</span>){% endif %} · {% endif %}{{ alert.created_at|date:"d/m/Y H:i:s" }}</p></div>
+  <div class="row"><span class="badge {{ alert.decision }}">{{ alert.get_decision_display }}</span><span class="badge {{ alert.status }}">{{ alert.get_status_display }}</span>
+    <a href="{% url 'manage_alerts' %}" class="btn ghost sm">Retour</a></div>
+</div>
+
+<div class="grid g-main">
+  <div class="stack">
+    <section class="card">
+      <h3 style="margin-bottom:.9rem">Pourquoi le moteur a réagi</h3>
+      {% if ra %}
+      <div class="split-score">
+        <div>Score final<b>{{ ra.score|pct }}</b></div>
+        <div>Règles<b>{{ ra.rule_score|pct }}</b></div>
+        <div>Modèle comportemental<b>{{ ra.ml_score|pct }}</b></div>
+      </div>
+      <ul class="why">{% for h in ra.hits %}
+        <li class="{{ h.action }}"><div class="row between"><b>{{ h.name }}</b><span class="row"><small>+{{ h.score|pct }}</small><span class="badge {{ h.action }}">{{ h.action }}</span></span></div>
+          <span class="muted">{{ h.description }}</span></li>
+      {% empty %}
+        <li>Aucune règle déclenchée : c'est le modèle d'anomalies seul qui a signalé l'opération. Il ne peut que demander une revue, jamais réserver ni refuser les fonds.</li>
+      {% endfor %}</ul>
+      <p class="fine mt-1">Score combiné = 1 − (1 − règles) × (1 − 0,5 × modèle). Seuils : revue 50, réservation 70, refus 90.</p>
+      {% else %}<p>{{ alert.reason }}</p>{% endif %}
+      {% if on_watchlist %}<div class="notice warn mt-2"><div class="grow">Le destinataire est déjà sous surveillance.</div></div>{% endif %}
+    </section>
+
+    {% if alert.status == 'open' or alert.status == 'escalated' %}
+    <form method="post" action="{% url 'alert_decision' alert.pk %}" class="card">
+      {% csrf_token %}
+      <h3 style="margin-bottom:.8rem">Votre décision</h3>
+      <div class="decision-bar">
+        <label class="sr-only" for="notes">Note</label>
+        <textarea id="notes" name="notes" placeholder="Note : appel au client, justificatif reçu…"></textarea>
+        <label class="row fine" style="gap:.4rem"><input type="checkbox" name="block_sender" value="1"> Bloquer aussi l'émetteur</label>
+        <input type="hidden" name="next" value="1">
+      </div>
+      <div class="row mt-2">
+        <button class="btn danger sm" name="action" value="confirm"><svg><use href="#i-x"/></svg>Fraude : rembourser l'émetteur</button>
+        <button class="btn safe sm" name="action" value="false_positive"><svg><use href="#i-check"/></svg>Légitime : libérer les fonds</button>
+        <button class="btn ghost sm" name="action" value="escalate">Escalader à la conformité</button>
+      </div>
+      <p class="fine mt-1">Après la décision, l'alerte suivante s'ouvre automatiquement.</p>
+    </form>
+    {% else %}
+    <section class="card"><h3 style="margin-bottom:.5rem">Décision</h3>
+      <p>{{ alert.get_status_display }} par {{ alert.analyst.full_name|default:"—" }}, le {{ alert.resolved_at|date:"d/m/Y H:i" }}.</p>
+      {% if alert.notes %}<p class="muted mt-1">{{ alert.notes }}</p>{% endif %}</section>
+    {% endif %}
+
+    <section class="card flush">
+      <div class="card-head"><h3>Historique du client</h3><a href="{% url 'user_detail' alert.user.pk %}">Fiche complète</a></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Type</th><th>Contrepartie</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+        <tbody>{% for t in history %}<tr class="{% if t.pk == tx.pk %}flag{% endif %}">
+          <td>{{ t.created_at|date:"d/m H:i" }}</td><td>{{ t.get_transaction_type_display }}</td>
+          <td>{% if t.sender_id == alert.user_id %}→ {{ t.receiver.full_name|default:"Wallet" }}{% else %}← {{ t.sender.full_name|default:"Djib Express" }}{% endif %}</td>
+          <td class="num">{{ t.amount|fdj }}</td><td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    {% if key_feats %}
+    <section class="card"><h3 style="margin-bottom:.8rem">Signaux calculés</h3>
+      <dl class="kv">{% for k, v in key_feats %}<dt class="mono" style="font-size:.8rem">{{ k }}</dt><dd>{{ v|floatformat:"-2" }}</dd>{% endfor %}</dl></section>
+    {% endif %}
+    {% if ra %}
+    <section class="card"><h3 style="margin-bottom:.8rem">Traçabilité</h3>
+      <dl class="kv">
+        <dt>Version des règles</dt><dd class="mono">{{ ra.rules_version }}</dd>
+        <dt>Version du modèle</dt><dd class="mono">{{ ra.model_version|default:"—" }}</dd>
+        {% if ra.shadow_score is not None %}<dt>Challenger (shadow)</dt><dd>{{ ra.shadow_score|pct }}</dd>{% endif %}
+        <dt>Service</dt><dd>{{ ra.serving_mode }}</dd>
+        <dt>Latence</dt><dd>{{ ra.latency_ms|floatformat:1 }} ms</dd>
+        <dt>Canal / pays</dt><dd>{{ tx.channel|default:"—" }} / {{ tx.country|default:"—" }}</dd>
+      </dl></section>
+    {% endif %}
+    <section class="card"><h3 style="margin-bottom:.8rem">Client</h3>
+      <dl class="kv">
+        <dt>Solde</dt><dd>{{ alert.user.balance|fdj }} Fdj</dd>
+        <dt>Réservé</dt><dd>{{ alert.user.held_balance|fdj }} Fdj</dd>
+        <dt>Ancienneté</dt><dd>{{ alert.user.account_age_days|floatformat:0 }} j</dd>
+        <dt>SIM-swap</dt><dd>{{ alert.user.sim_swap_at|date:"d/m H:i"|default:"—" }}</dd>
+      </dl>
+      <h4 class="fine" style="margin:1rem 0 .4rem">Connexions récentes</h4>
+      {% for l in logins %}<div class="fine" style="padding:.2rem 0">{% if l.success %}<span class="badge ok">ok</span>{% else %}<span class="badge danger">échec</span>{% endif %} {{ l.created_at|date:"d/m H:i" }} · {{ l.ip|default:"—" }}</div>{% empty %}<p class="fine">Aucune.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -23,14 +23,13 @@ from accounts.forms import RegisterForm
 from accounts.models import LoginEvent, User
 from accounts.security import record_login
 from fraud import monitoring
-from fraud.models import FraudCase
 from fraud.services import active_rules, score_operation
 from intel.models import AgentRun, ThreatIntel
-from wallet import services
-from wallet.models import DepositRequest, Transaction, WithdrawalRequest
+from transactions import services
+from transactions.models import AnomalyAlert, DepositRequest, Transaction, WithdrawalRequest
 
 from .serializers import (
-    CaseSerializer,
+    AlertSerializer,
     DepositSerializer,
     IntelSerializer,
     RiskSerializer,
@@ -40,9 +39,11 @@ from .serializers import (
 )
 
 
-class IsAnalyst(BasePermission):
+class IsAdmin(BasePermission):
+    """Administrateur du Centre de Contrôle (is_admin d'origine, ou staff)."""
+
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and (request.user.is_analyst or request.user.is_staff))
+        return bool(request.user and request.user.is_authenticated and request.user.is_controller)
 
 
 class IsAgent(BasePermission):
@@ -130,7 +131,7 @@ def dashboard(request):
     txs = Transaction.objects.filter(Q(sender=u) | Q(receiver=u)).select_related("sender", "receiver")[:8]
     return Response({
         "user": UserSerializer(u).data,
-        "sent_month": Transaction.objects.filter(sender=u, tx_type="transfer", status="completed",
+        "sent_month": Transaction.objects.filter(sender=u, transaction_type="transfer", status="completed",
                                                  created_at__gte=month).aggregate(s=Sum("amount"))["s"] or 0,
         "received_month": Transaction.objects.filter(receiver=u, status="completed",
                                                      created_at__gte=month).aggregate(s=Sum("amount"))["s"] or 0,
@@ -148,7 +149,7 @@ def transactions(request):
     u = request.user
     qs = Transaction.objects.filter(Q(sender=u) | Q(receiver=u)).select_related("sender", "receiver")
     if request.GET.get("type") in ("transfer", "deposit", "withdrawal"):
-        qs = qs.filter(tx_type=request.GET["type"])
+        qs = qs.filter(transaction_type=request.GET["type"])
     return Response(TransactionSerializer(qs[:200], many=True, context={"request": request}).data)
 
 
@@ -202,11 +203,14 @@ def transfer(request):
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def deposits(request):
     if request.method == "POST":
-        s = DepositSerializer(data=request.data)
+        if request.user.is_blocked:
+            return Response({"detail": "Votre compte est bloqué. Contactez l'administrateur."}, status=403)
+        s = DepositSerializer(data=request.data, context={"request": request})
         s.is_valid(raise_exception=True)
         s.save(user=request.user)
         return Response(s.data, status=201)
-    return Response(DepositSerializer(DepositRequest.objects.filter(user=request.user)[:50], many=True).data)
+    return Response(DepositSerializer(DepositRequest.objects.filter(user=request.user).select_related("user")[:50],
+                                      many=True, context={"request": request}).data)
 
 
 @api_view(["GET", "POST"])
@@ -222,13 +226,21 @@ def withdrawals(request):
         except services.WalletError as e:
             return Response({"detail": str(e)}, status=400)
         return Response({"decision": out.decision, "message": out.message}, status=201)
-    return Response(WithdrawalSerializer(WithdrawalRequest.objects.filter(user=request.user)[:50], many=True).data)
+    return Response(WithdrawalSerializer(WithdrawalRequest.objects.filter(user=request.user)
+                                         .select_related("user", "transaction__risk")[:50], many=True).data)
 
 
 @api_view(["GET"])
 def my_alerts(request):
-    qs = FraudCase.objects.filter(user=request.user).select_related("assessment", "assessment__transaction", "user")
-    return Response(CaseSerializer(qs[:50], many=True).data)
+    qs = AnomalyAlert.objects.filter(user=request.user).select_related("assessment", "transaction", "user")
+    return Response(AlertSerializer(qs[:50], many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def wallets(request):
+    """Numéros de réception des dépôts (Waafi, Saba, CAC, D-Money) : affichés à l'étape 1 du dépôt."""
+    return Response(settings.DEPOSIT_WALLETS)
 
 
 @api_view(["GET"])
@@ -244,58 +256,153 @@ def rules_version(request):
 
 # ------------------------------------------------------------------ analystes
 @api_view(["GET"])
-@permission_classes([IsAnalyst])
+@permission_classes([IsAdmin])
 def risk_overview(request):
     return Response({"stats": monitoring.production_stats(1),
-                     "open_cases": FraudCase.objects.filter(status="open").count(),
+                     "open_alerts": AnomalyAlert.objects.filter(status="open").count(),
+                     "pending_deposits": DepositRequest.objects.filter(status="pending").count(),
+                     "pending_withdrawals": WithdrawalRequest.objects.filter(status="pending").count(),
+                     "users": User.objects.filter(is_admin=False, is_staff=False).count(),
                      "held_amount": Transaction.objects.filter(status="held").aggregate(s=Sum("amount"))["s"] or 0,
                      "proposed_rules": ThreatIntel.objects.filter(status="proposed").count(),
                      "rules_version": active_rules().version})
 
 
 @api_view(["GET"])
-@permission_classes([IsAnalyst])
-def cases(request):
+@permission_classes([IsAdmin])
+def alerts(request):
     st = request.GET.get("status", "open")
-    qs = FraudCase.objects.select_related("assessment", "assessment__transaction", "assessment__transaction__receiver", "user")
+    qs = AnomalyAlert.objects.select_related("assessment", "transaction", "transaction__receiver", "user")
     if st != "all":
         qs = qs.filter(status=st)
-    return Response(CaseSerializer(qs[:100], many=True).data)
+    return Response(AlertSerializer(qs.order_by("-priority", "-created_at")[:100], many=True).data)
 
 
 @api_view(["POST"])
-@permission_classes([IsAnalyst])
-def case_resolve(request, pk):
-    case = get_object_or_404(FraudCase, pk=pk, status="open")
+@permission_classes([IsAdmin])
+def alert_resolve(request, pk):
+    """Même décision que la page web : déplace l'argent réservé et étiquette l'exemple pour le réentraînement."""
+    from fraud.models import Watchlist
+    alert = get_object_or_404(AnomalyAlert, pk=pk, status="open")
     action = request.data.get("action")
-    tx = case.assessment.transaction
+    tx = alert.transaction
     if action == "confirm":
-        from fraud.models import Watchlist
-        case.status = "confirmed"
+        alert.status = "confirmed"
         if tx and tx.status == "held":
             services.reverse_held(tx)
         if tx and tx.receiver:
-            Watchlist.objects.get_or_create(user=tx.receiver, defaults={"reason": f"Dossier #{case.pk}",
+            Watchlist.objects.get_or_create(user=tx.receiver, defaults={"reason": f"Alerte #{alert.pk}",
                                                                          "added_by": request.user})
     elif action == "false_positive":
-        case.status = "false_positive"
+        alert.status = "false_positive"
         if tx and tx.status == "held":
             services.release_held(tx)
+    elif action == "escalate":
+        alert.status = "escalated"
     else:
-        return Response({"detail": "action ∈ {confirm, false_positive}"}, status=400)
-    case.analyst, case.notes, case.resolved_at = request.user, request.data.get("notes", ""), timezone.now()
-    case.save()
-    return Response(CaseSerializer(case).data)
+        return Response({"detail": "action ∈ {confirm, false_positive, escalate}"}, status=400)
+    alert.analyst, alert.notes, alert.resolved_at = request.user, request.data.get("notes", ""), timezone.now()
+    alert.save()
+    return Response(AlertSerializer(alert).data)
+
+
+# ---- dépôts, retraits, utilisateurs : mêmes actions que le Centre de Contrôle web
+@api_view(["GET"])
+@permission_classes([IsAdmin])
+def admin_deposits(request):
+    qs = DepositRequest.objects.select_related("user")
+    if request.GET.get("status"):
+        qs = qs.filter(status=request.GET["status"])
+    return Response(DepositSerializer(qs[:100], many=True, context={"request": request}).data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAdmin])
+def admin_deposit_process(request, pk):
+    dep = get_object_or_404(DepositRequest, pk=pk)
+    if dep.status != "pending":
+        return Response({"detail": "Ce dépôt a déjà été traité."}, status=409)
+    if request.data.get("action") == "approve":
+        services.approve_deposit(dep, request.data.get("admin_note", ""))
+    elif request.data.get("action") == "reject":
+        services.reject_deposit(dep, request.data.get("admin_note", ""))
+    else:
+        return Response({"detail": "action ∈ {approve, reject}"}, status=400)
+    dep.refresh_from_db()
+    return Response(DepositSerializer(dep, context={"request": request}).data)
 
 
 @api_view(["GET"])
-@permission_classes([IsAnalyst])
+@permission_classes([IsAdmin])
+def admin_withdrawals(request):
+    qs = WithdrawalRequest.objects.select_related("user", "transaction__risk")
+    if request.GET.get("status"):
+        qs = qs.filter(status=request.GET["status"])
+    return Response(WithdrawalSerializer(qs[:100], many=True).data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAdmin])
+def admin_withdrawal_process(request, pk):
+    wd = get_object_or_404(WithdrawalRequest, pk=pk)
+    if wd.status != "pending":
+        return Response({"detail": "Ce retrait a déjà été traité."}, status=409)
+    action = request.data.get("action")
+    if action not in ("approve", "reject"):
+        return Response({"detail": "action ∈ {approve, reject}"}, status=400)
+    services.process_withdrawal(wd, action == "approve", request.data.get("admin_note", ""))
+    wd.refresh_from_db()
+    return Response(WithdrawalSerializer(wd).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdmin])
+def admin_users(request):
+    qs = User.objects.filter(is_admin=False, is_staff=False).order_by("-created_at")
+    q = request.GET.get("search", "").strip()
+    if q:
+        qs = qs.filter(Q(full_name__icontains=q) | Q(djib_id__icontains=q) | Q(email__icontains=q) |
+                       Q(phone__icontains=q))
+    return Response(UserSerializer(qs[:200], many=True).data)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAdmin])
+def admin_user(request, pk):
+    u = get_object_or_404(User, pk=pk)
+    if request.method == "POST":
+        action = request.data.get("action")
+        if action == "block":
+            u.is_blocked, u.blocked_by = True, request.user
+            u.blocked_reason = request.data.get("reason") or "Bloqué par administrateur"
+        elif action == "unblock":
+            u.is_blocked, u.blocked_reason = False, ""
+        else:
+            return Response({"detail": "action ∈ {block, unblock}"}, status=400)
+        u.save()
+    txs = Transaction.objects.filter(Q(sender=u) | Q(receiver=u)).select_related("sender", "receiver")[:20]
+    return Response({"user": UserSerializer(u).data,
+                     "transactions": TransactionSerializer(txs, many=True, context={"request": request}).data,
+                     "alerts": AlertSerializer(AnomalyAlert.objects.filter(user=u)[:20], many=True).data})
+
+
+@api_view(["GET"])
+@permission_classes([IsAdmin])
+def admin_transactions(request):
+    qs = Transaction.objects.select_related("sender", "receiver")
+    if request.GET.get("anomaly"):
+        qs = qs.filter(is_anomaly=True)
+    return Response(TransactionSerializer(qs[:200], many=True, context={"request": request}).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdmin])
 def intel_feed(request):
     return Response(IntelSerializer(ThreatIntel.objects.exclude(status="irrelevant")[:50], many=True).data)
 
 
 @api_view(["POST"])
-@permission_classes([IsAnalyst])
+@permission_classes([IsAdmin])
 def intel_decision(request, pk):
     from fraud import rulesets
     item = get_object_or_404(ThreatIntel, pk=pk)
