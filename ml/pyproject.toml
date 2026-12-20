@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraudml"
+version = "2.0.0"
+description = "Bibliothèque de détection de fraude Djib Express (features, règles, modèles, registre, monitoring)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26", "pandas>=2.1", "pyarrow>=14", "scikit-learn>=1.4", "scipy>=1.11",
+  "joblib>=1.3", "PyYAML>=6", "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+train = ["xgboost>=2.0", "skl2onnx>=1.16", "onnxruntime>=1.17", "seaborn>=0.13", "jupyter", "nbconvert"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+include = ["fraudml*"]
+
+[tool.setuptools.package-data]
+fraudml = ["rules/*.yaml"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501", "E702", "B905", "E741"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

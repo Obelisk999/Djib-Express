@@ -1,0 +1,46 @@
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Données : on versionne le MANIFESTE (hash), pas les gros fichiers
+#     (principe DVC : le fichier vit dans un stockage externe, git garde l'empreinte)
+data/raw/*
+!data/raw/README.md
+data/processed/*.parquet
+data/synthetic/_*.parquet
+
+# --- Django
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+*.log
+.env
+
+# --- Agent
+agent/state/*.json
+!agent/state/.gitkeep
+
+# --- Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/.packages
+mobile/pubspec.lock
+mobile/android/.gradle/
+mobile/ios/Pods/
+
+# --- Rapports générés intermédiaires
+reports/_build/
+
+# --- IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

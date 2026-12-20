@@ -1,0 +1,271 @@
+{
+  "n_train": 54340,
+  "n_test": 23289,
+  "fraud_test": 332,
+  "comparison": {
+    "rules": {
+      "threshold": 0.5,
+      "alert_rate": 0.016144961140452573,
+      "precision": 0.7127659574468085,
+      "recall": 0.8072289156626506,
+      "f1": 0.7570621468926554,
+      "tp": 268,
+      "fp": 108,
+      "fn": 64,
+      "tn": 22849,
+      "missed_fraud_amount": 2254610.0,
+      "caught_fraud_amount": 14762760.0,
+      "business_cost": 2255150.0,
+      "roc_auc": 0.9323425382498762,
+      "pr_auc": 0.7562480535224689
+    },
+    "ml": {
+      "threshold": 0.5,
+      "alert_rate": 0.022371076473871786,
+      "precision": 0.4875239923224568,
+      "recall": 0.7650602409638554,
+      "f1": 0.5955451348182884,
+      "tp": 254,
+      "fp": 267,
+      "fn": 78,
+      "tn": 22690,
+      "missed_fraud_amount": 3347070.0,
+      "caught_fraud_amount": 13670300.0,
+      "business_cost": 3348405.0,
+      "roc_auc": 0.9657521710311211,
+      "pr_auc": 0.7235891812537684
+    },
+    "hybrid": {
+      "threshold": 0.5,
+      "alert_rate": 0.03018592468547383,
+      "precision": 0.40540540540540543,
+      "recall": 0.858433734939759,
+      "f1": 0.5507246376811594,
+      "tp": 285,
+      "fp": 418,
+      "fn": 47,
+      "tn": 22539,
+      "missed_fraud_amount": 1384170.0,
+      "caught_fraud_amount": 15633200.0,
+      "business_cost": 1386260.0,
+      "roc_auc": 0.9710435591737512,
+      "pr_auc": 0.824194134515581
+    }
+  },
+  "hybrid_decisions": {
+    "allow": 22586,
+    "review": 356,
+    "hold": 261,
+    "block": 86
+  },
+  "normal_hold_rate": 0.004007492268153504,
+  "recall_by_scenario": {
+    "app_scam": {
+      "rules": 1.0,
+      "ml": 0.667,
+      "hybrid": 1.0
+    },
+    "ato_drain": {
+      "rules": 0.786,
+      "ml": 1.0,
+      "hybrid": 0.929
+    },
+    "cash_out": {
+      "rules": 1.0,
+      "ml": 0.8,
+      "hybrid": 1.0
+    },
+    "fan_out": {
+      "rules": 0.704,
+      "ml": 0.556,
+      "hybrid": 0.704
+    },
+    "mule_fan_in": {
+      "rules": 0.938,
+      "ml": 0.578,
+      "hybrid": 0.938
+    },
+    "mule_pass_through": {
+      "rules": 1.0,
+      "ml": 1.0,
+      "hybrid": 1.0
+    },
+    "round_trip": {
+      "rules": 0.5,
+      "ml": 0.167,
+      "hybrid": 0.667
+    },
+    "sim_swap": {
+      "rules": 1.0,
+      "ml": 1.0,
+      "hybrid": 1.0
+    },
+    "smurfing": {
+      "rules": 0.491,
+      "ml": 0.737,
+      "hybrid": 0.561
+    },
+    "structuring": {
+      "rules": 0.708,
+      "ml": 0.542,
+      "hybrid": 0.833
+    },
+    "synthetic_identity": {
+      "rules": 0.75,
+      "ml": 0.906,
+      "hybrid": 0.969
+    },
+    "velocity_bot": {
+      "rules": 0.975,
+      "ml": 0.987,
+      "hybrid": 0.975
+    }
+  },
+  "drift_train_vs_test": {
+    "overall": "alert",
+    "worst": "alert",
+    "n_features": 26,
+    "n_alert": 1,
+    "features": [
+      {
+        "feature": "history_len_log",
+        "psi": 0.7479,
+        "status": "alert"
+      },
+      {
+        "feature": "amount_to_max_ratio",
+        "psi": 0.2414,
+        "status": "warning"
+      },
+      {
+        "feature": "new_recipient",
+        "psi": 0.0837,
+        "status": "ok"
+      },
+      {
+        "feature": "amount_to_balance",
+        "psi": 0.069,
+        "status": "ok"
+      },
+      {
+        "feature": "amount_robust_z",
+        "psi": 0.0655,
+        "status": "ok"
+      },
+      {
+        "feature": "out_sum_24h_share",
+        "psi": 0.0526,
+        "status": "ok"
+      },
+      {
+        "feature": "account_age_log",
+        "psi": 0.0224,
+        "status": "ok"
+      },
+      {
+        "feature": "pass_through_ratio",
+        "psi": 0.021,
+        "status": "ok"
+      },
+      {
+        "feature": "out_count_24h",
+        "psi": 0.0022,
+        "status": "ok"
+      },
+      {
+        "feature": "hour_sin",
+        "psi": 0.0014,
+        "status": "ok"
+      },
+      {
+        "feature": "keyword_hits",
+        "psi": 0.0013,
+        "status": "ok"
+      },
+      {
+        "feature": "hour_cos",
+        "psi": 0.0008,
+        "status": "ok"
+      },
+      {
+        "feature": "out_count_1h",
+        "psi": 0.0006,
+        "status": "ok"
+      },
+      {
+        "feature": "amount_log",
+        "psi": 0.0005,
+        "status": "ok"
+      },
+      {
+        "feature": "same_amount_count_1h",
+        "psi": 0.0005,
+        "status": "ok"
+      },
+      {
+        "feature": "out_count_10m",
+        "psi": 0.0003,
+        "status": "ok"
+      },
+      {
+        "feature": "distinct_recipients_1h",
+        "psi": 0.0002,
+        "status": "ok"
+      },
+      {
+        "feature": "new_device",
+        "psi": 0.0002,
+        "status": "ok"
+      },
+      {
+        "feature": "round_trip",
+        "psi": 0.0002,
+        "status": "ok"
+      },
+      {
+        "feature": "recipient_fanin_1h",
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      {
+        "feature": "device_accounts",
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      {
+        "feature": "failed_logins_1h",
+        "psi": 0.0001,
+        "status": "ok"
+      },
+      {
+        "feature": "night_unusual",
+        "psi": 0.0,
+        "status": "ok"
+      },
+      {
+        "feature": "recent_credential_change",
+        "psi": 0.0,
+        "status": "ok"
+      },
+      {
+        "feature": "sim_swap_recent",
+        "psi": 0.0,
+        "status": "ok"
+      },
+      {
+        "feature": "ip_foreign",
+        "psi": 0.0,
+        "status": "ok"
+      }
+    ]
+  },
+  "quality_gates": {
+    "hybrid_recall \u2265 min": true,
+    "taux de gel des clients l\u00e9gitimes < 1 %": true
+  },
+  "registry": {
+    "version": "v2",
+    "decision": "staging/shadow (hybrid_pr_auc 0.8242 < champion 0.8280)"
+  },
+  "duration_s": 35.1
+}

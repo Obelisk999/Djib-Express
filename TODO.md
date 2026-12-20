@@ -1,0 +1,89 @@
+# 🛡️ Djib Express — Fraud Intelligence Platform · TODO de refonte MLOps
+
+> Équipe : **Data Engineer · ML Engineer · MLOps · Product Designer · Mobile Dev · AI Agent Engineer**
+> Binôme projet : **Abdoulrazak Houssein Mahamoud** & co-auteur·e
+> Légende : `[x]` fait · `[~]` partiel/à valider manuellement · `[ ]` à faire · 🎓 = lien direct avec le cours MLOps
+
+---
+
+## Phase 0 — Audit & cadrage (CRISP-DM → MLOps) 🎓
+- [x] Lire le sujet « Projet 5 — Détection d'anomalies » (IF + OCSVM/LOF, non supervisé, visualisation)
+- [x] Lire le cours *Intro to MLOps* (34 slides), le cours HTML MLOps & déploiement, le comparatif des 15 logiciels de data mining, la fiche de révision
+- [x] Auditer l'existant : notebook, Streamlit, site Django « Djib Express », rapport, présentation
+- [x] Lister les défauts critiques de l'existant (scoring **après** le débit, LOF évalué en fuite, secrets en clair, pas de tests, pas de versionnement) → `docs/01_audit_existant.md`
+- [x] Matrice « notion du cours → implémentation dans le projet » → `docs/02_lien_cours_projet.md`
+- [x] Plan de refonte détaillé en sprints → `docs/03_plan_refonte.md`
+
+## Phase 1 — Data Engineering (pipeline de données) 🎓 *slide 12, 28*
+- [x] Ingestion robuste du CSV Kaggle (séparateur `;`, `Time` mal typé, contrôle du schéma)
+- [x] **Tests de données** façon Great Expectations (schéma, plages, nulls, doublons, taux de fraude) → `fraudml/validation.py`
+- [x] Conversion en **Parquet** + empreinte SHA-256 = **versionnement des données** (`data/processed/manifest.json`)
+- [x] Générateur de **données synthétiques Djib Express** (mobile money, Fdj) avec 12 scénarios de fraude étiquetés
+- [x] Feature engineering comportemental (vélocité, z-score robuste, fan-out, pass-through, device…) = mini **feature store**
+- [x] Pipeline déclaratif `dvc.yaml` + `params.yaml` (reproductibilité)
+
+## Phase 2 — Modélisation non supervisée (exigence du sujet) 🎓 *slide 29*
+- [x] Split **stratifié et temporel** train/val/test sans fuite (fit du scaler sur train seulement)
+- [x] Isolation Forest (obligatoire)
+- [x] One-Class SVM (approximation Nystroem + SGD pour passer à l'échelle)
+- [x] Local Outlier Factor en mode `novelty=True` (corrige la fuite de l'ancien notebook)
+- [x] Seuils calibrés sur la validation (budget d'alertes / précision@k) au lieu de `contamination` fixe
+- [x] Métriques adaptées au déséquilibre : PR-AUC, ROC-AUC, Recall@1 %, coût métier
+- [x] Benchmark supervisé (XGBoost) **uniquement comme plafond de référence**
+- [x] Visualisations : PCA 2D, distributions de scores, profils d'anomalies, courbes PR
+- [x] Tests de modèle : **slices** (montant, heure), **robustesse** (bruit), comportement (invariance)
+
+## Phase 3 — Moteur de règles anti-fraude robuste 🛡️
+- [x] 20 règles déclaratives YAML versionnées (vélocité, structuring, mules, ATO, SIM-swap, APP scams…)
+- [x] Score hybride **règles + ML** avec décision `ALLOW / REVIEW / HOLD / BLOCK`
+- [x] Scoring **avant** le débit (pré-autorisation) + mise en attente au lieu d'un blocage aveugle
+- [x] Explicabilité : chaque alerte liste les règles déclenchées et la contribution ML
+- [x] Tests unitaires de chaque règle
+
+## Phase 4 — MLOps : registre, CI/CD/CT/CM 🎓 *slides 14-18, 30-32*
+- [x] **Model registry** + **metadata store** (version, hash données, params, métriques, stage `staging/production`)
+- [x] Promotion automatique conditionnée par des « quality gates »
+- [x] **Monitoring** : data drift (PSI), model drift, taux d'alertes, latence → page Admin « MLOps »
+- [x] Déploiement **Shadow** du modèle challenger + comparaison champion/challenger
+- [x] Model-as-a-service (FastAPI `serving/`) + model-in-service (Django) interchangeables
+- [x] Export **ONNX** du modèle (empaquetage, slide 29)
+- [x] Docker (backend, serving, agent) + `docker-compose`
+- [x] GitHub Actions : CI (lint + tests), CT (ré-entraînement planifié), veille agent (cron)
+- [x] Rollback de modèle en une commande
+
+## Phase 5 — Site Django refait à neuf 🎨
+- [x] Architecture propre : `accounts`, `wallet`, `fraud`, `intel`, `api` + settings via variables d'environnement
+- [x] Design system « Djib Express 2026 » (dark-first, glassmorphism sobre, bento grid, typographie Inter/Space Grotesk)
+- [x] Landing page moderne, auth, dashboard client, transfert avec score en temps réel
+- [x] Centre de risque admin : alertes, file de revue, cas, règles, modèles, veille IA, drift
+- [x] API REST (DRF + token) consommée par Flutter
+- [x] Journal des connexions / appareils (ATO, multi-comptes)
+- [x] Tests Django
+
+## Phase 6 — Application Flutter (parité avec le site) 📱
+- [x] Même design system (couleurs, typo, composants)
+- [x] Écrans : onboarding, login, inscription, dashboard, transfert, dépôt, retrait, historique, alertes, profil
+- [x] Espace admin : centre de risque, file de revue, veille IA
+- [x] Client API + stockage sécurisé du token + gestion d'erreurs
+- [~] Compilation : Flutter n'est pas installé sur cette machine → `flutter pub get && flutter run` à lancer
+
+## Phase 7 — Agent IA de veille fraude 🤖
+- [x] Collecte temps réel (flux RSS/Atom de sources de cybersécurité / régulateurs)
+- [x] Extraction structurée des nouvelles méthodes de fraude via Claude (fallback heuristique sans clé)
+- [x] Génération de **propositions de règles** + scénarios synthétiques
+- [x] Backtest automatique (garde-fou faux positifs) avant publication
+- [x] Publication vers le registre de règles → apps web & mobile mises à jour à chaud
+- [x] Déclenchement du ré-entraînement (Continuous Training) quand un nouveau scénario est intégré
+- [x] Humain dans la boucle : validation admin des règles à fort impact
+
+## Phase 8 — Livrables académiques 📄
+- [x] 3 notebooks commentés (EDA → modèles → pipeline MLOps)
+- [x] Rapport PDF (4–7 pages, format exigé) + rapport technique complet DOCX
+- [x] Présentation PPTX
+- [x] README, guides d'installation, documentation de chaque module
+
+## Phase 9 — Après livraison (pour aller plus loin)
+- [ ] Pousser le dépôt sur GitHub (privé) et activer Actions
+- [ ] Brancher MLflow / Evidently si l'enseignant l'exige explicitement
+- [ ] Tester l'app Flutter sur un vrai téléphone Android
+- [ ] Remplacer SQLite par PostgreSQL en production

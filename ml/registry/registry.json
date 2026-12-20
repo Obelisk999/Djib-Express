@@ -1,0 +1,134 @@
+{
+  "models": {
+    "kaggle-isoforest": {
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-20T18:38:46+00:00",
+          "stage": "production",
+          "path": "kaggle-isoforest/v1",
+          "metrics": {
+            "roc_auc": 0.959793348265859,
+            "pr_auc": 0.27892013713674707,
+            "precision_at_budget": 0.2535211267605634,
+            "recall_at_budget": 0.3829787234042553,
+            "robust_spearman": 0.9993315514088661
+          },
+          "params": {
+            "isolation_forest": {
+              "n_estimators": 300,
+              "max_samples": 4096,
+              "max_features": 1.0
+            },
+            "ocsvm": {
+              "nystroem_components": 300,
+              "gamma": 0.02,
+              "nu": 0.01,
+              "fit_sample": 60000
+            },
+            "lof": {
+              "n_neighbors": 35,
+              "fit_sample": 30000
+            },
+            "alert_budgets": [
+              0.001,
+              0.002,
+              0.005,
+              0.01
+            ],
+            "operating_budget": 0.002
+          },
+          "data_version": "4980ddff9b69",
+          "git_commit": "no-commit",
+          "rules_version": "",
+          "params_hash": "0d5d37370b59",
+          "description": "Isolation Forest non supervisé (dataset Kaggle Credit Card Fraud)",
+          "intended_use": "Benchmark académique et endpoint /lab du service de scoring (format V1..V28).",
+          "limitations": "Variables PCA anonymisées : non transposable aux transactions mobile money.",
+          "history": [
+            {
+              "stage": "production",
+              "at": "2026-12-20T18:38:46+00:00"
+            }
+          ]
+        }
+      ],
+      "production": "v1",
+      "staging": null
+    },
+    "djib-behavior": {
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-20T18:41:46+00:00",
+          "stage": "archived",
+          "path": "djib-behavior/v1",
+          "metrics": {
+            "hybrid_recall_review": 0.9096385542168675,
+            "hybrid_precision": 0.32127659574468087,
+            "hybrid_pr_auc": 0.8279824883229449,
+            "rules_recall": 0.8072289156626506,
+            "ml_pr_auc": 0.7235891812537684,
+            "normal_hold_rate": 0.004835126540924337,
+            "alert_rate": 0.040362402851131435
+          },
+          "params": {
+            "n_estimators": 300,
+            "max_samples": 2048
+          },
+          "data_version": "dbca51248219",
+          "git_commit": "no-commit",
+          "rules_version": "2026.12.20-1",
+          "params_hash": "8d01be580af4",
+          "description": "Isolation Forest comportemental Djib Express (26 features) + calibration percentile",
+          "intended_use": "Score ML temps réel des transferts/retraits, fusionné avec le moteur de règles.",
+          "limitations": "Entraîné sur données synthétiques : à ré-entraîner sur les transactions réelles étiquetées par les analystes dès qu'elles sont disponibles.",
+          "history": [
+            {
+              "stage": "production",
+              "at": "2026-12-20T18:41:46+00:00"
+            }
+          ]
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-20T18:44:06+00:00",
+          "stage": "production",
+          "path": "djib-behavior/v2",
+          "metrics": {
+            "hybrid_recall_review": 0.858433734939759,
+            "hybrid_precision": 0.40540540540540543,
+            "hybrid_pr_auc": 0.824194134515581,
+            "rules_recall": 0.8072289156626506,
+            "ml_pr_auc": 0.7235891812537684,
+            "normal_hold_rate": 0.004007492268153504,
+            "alert_rate": 0.03018592468547383
+          },
+          "params": {
+            "n_estimators": 300,
+            "max_samples": 2048
+          },
+          "data_version": "dbca51248219",
+          "git_commit": "no-commit",
+          "rules_version": "2026.12.20-1",
+          "params_hash": "8d01be580af4",
+          "description": "Isolation Forest comportemental Djib Express (26 features) + calibration percentile",
+          "intended_use": "Score ML temps réel des transferts/retraits, fusionné avec le moteur de règles.",
+          "limitations": "Entraîné sur données synthétiques : à ré-entraîner sur les transactions réelles étiquetées par les analystes dès qu'elles sont disponibles.",
+          "history": [
+            {
+              "stage": "staging",
+              "at": "2026-12-20T18:44:06+00:00"
+            },
+            {
+              "stage": "production",
+              "at": "2026-12-20T18:44:17+00:00"
+            }
+          ]
+        }
+      ],
+      "production": "v2",
+      "staging": null
+    }
+  }
+}
