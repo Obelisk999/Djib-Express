@@ -1,0 +1,45 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}Monitoring{% endblock %}
+{% block content %}
+<header class="risk-head"><div><h1>Monitoring sur 7 jours</h1>
+  <p>Dérive des données (PSI par signal, par rapport aux données d'entraînement) et distribution des scores.</p></div></header>
+<div class="stat-strip">
+  <div class="stat"><div class="v">{{ stats.n }}</div><div class="l">opérations notées</div></div>
+  <div class="stat"><div class="v">{{ stats.alert_rate|pct }} %</div><div class="l">taux d'alerte</div></div>
+  <div class="stat"><div class="v">{{ stats.confirmed }}</div><div class="l">fraudes confirmées</div></div>
+  <div class="stat"><div class="v">{{ stats.false_positives }}</div><div class="l">faux positifs</div></div>
+  <div class="stat"><div class="v">{{ stats.latency_p95|floatformat:0 }} ms</div><div class="l">latence p95</div></div>
+</div>
+<div class="cols">
+  <section class="panel">
+    <div class="panel-head"><h3>Dérive des signaux (PSI)</h3>
+      {% if drift and drift.overall != "insufficient" %}<span class="badge {{ drift.overall }}">{% if drift.overall == "ok" %}stable{% elif drift.overall == "warning" %}à surveiller{% else %}ré-entraînement conseillé{% endif %}</span>{% endif %}</div>
+    {% if not drift %}<p class="muted">Données de référence introuvables dans le registre.</p>
+    {% elif drift.overall == "insufficient" %}<p class="muted">Pas assez d'opérations récentes ({{ drift.n }}) pour mesurer la dérive.</p>
+    {% else %}
+    <p class="muted" style="font-size:.86rem">PSI &lt; 0,10 stable · 0,10 à 0,25 à surveiller · &gt; 0,25 dérive : déclenche l'entraînement continu (CT).</p>
+    <ul class="bar-list">{% for r in drift.features|slice:":14" %}
+      <li class="drift-row {{ r.status }}"><span>{{ r.feature }}</span><b>{{ r.psi|floatformat:3 }}</b><span class="bar"><span style="width:{{ r.psi|bar:0.5 }}%"></span></span></li>
+    {% endfor %}</ul>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h3>Distribution des scores</h3>
+    <canvas id="hist" height="220"></canvas>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!window.Chart) return;
+        const h = {{ hist|safe }};
+        Chart.defaults.color = "#8798A8"; Chart.defaults.borderColor = "rgba(255,255,255,.06)";
+        new Chart(document.getElementById("hist"), { type: "bar",
+          data: { labels: h.map((_, i) => (i * 5) + "–" + (i * 5 + 5)),
+                  datasets: [{ label: "Opérations", data: h, borderRadius: 3,
+                    backgroundColor: h.map((_, i) => i >= 18 ? "#FF5A6E" : i >= 14 ? "#F58A3B" : i >= 10 ? "#F2B33D" : "#1F9D5C") }] },
+          options: { plugins: { legend: { display: false } }, scales: { y: { type: "logarithmic" }, x: { grid: { display: false } } } } });
+      });
+    </script>
+    <p class="muted" style="font-size:.86rem">Échelle logarithmique. Les seuils 50 / 70 / 90 séparent revue, réservation et refus.</p>
+  </section>
+</div>
+{% endblock %}

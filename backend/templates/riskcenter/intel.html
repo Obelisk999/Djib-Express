@@ -1,0 +1,58 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}Veille IA{% endblock %}
+{% block content %}
+<header class="risk-head"><div><h1>Veille IA des méthodes de fraude</h1>
+  <p>L'agent lit les sources de sécurité, extrait la technique, propose une règle et la teste sur l'historique avant de vous la soumettre.</p></div></header>
+<nav class="tabs">
+  <a href="?" {% if not status %}aria-current="true"{% endif %}>Tout</a>
+  <a href="?status=proposed" {% if status == 'proposed' %}aria-current="true"{% endif %}>Règles proposées</a>
+  <a href="?status=published" {% if status == 'published' %}aria-current="true"{% endif %}>Publiées</a>
+  <a href="?status=analysed" {% if status == 'analysed' %}aria-current="true"{% endif %}>Analysées</a>
+  <a href="?status=rejected" {% if status == 'rejected' %}aria-current="true"{% endif %}>Rejetées</a>
+</nav>
+<div class="cols">
+  <div>
+  {% for i in items %}
+  <section class="panel">
+    <div class="panel-head"><h3>{{ i.technique|default:i.title }}</h3><span class="badge {{ i.status }}">{{ i.get_status_display }}</span></div>
+    <p class="muted" style="font-size:.88rem;margin-bottom:.5rem">{{ i.source }}{% if i.published_at %} · {{ i.published_at|date:"j M Y" }}{% endif %} ·
+      gravité <span class="badge {{ i.severity }}">{{ i.get_severity_display }}</span> · pertinence Djibouti {{ i.relevance|pct }} %
+      {% if i.url %}· <a href="{{ i.url }}" target="_blank" rel="noopener">source</a>{% endif %}</p>
+    <p>{{ i.summary }}</p>
+    {% if i.indicators %}<div class="hits" style="margin-bottom:.8rem">{% for x in i.indicators %}<span class="hit">{{ x }}</span>{% endfor %}</div>{% endif %}
+    {% if i.proposed_rule %}{% with r=i.proposed_rule b=i.backtest %}
+    <div style="background:var(--basalt);border-radius:var(--r-m);padding:1rem">
+      <b>Règle proposée : {{ r.name }}</b> <small>({{ r.id }})</small><br>
+      <code style="font-size:.82rem;color:#C9D6E0">{{ r.when|cond }}</code>
+      <div style="margin-top:.4rem;font-size:.88rem">score {{ r.score|pct }} · action <span class="badge {{ r.action }}">{{ r.action }}</span></div>
+      {% if b %}<dl class="kv" style="margin-top:.7rem">
+        <dt>Faux positifs sur trafic normal</dt><dd>{{ b.fp_rate|floatformat:"-4" }}</dd>
+        <dt>Fraudes du scénario détectées</dt><dd>{% if b.recall is not None %}{{ b.recall|pct }} %{% else %}—{% endif %}</dd>
+        <dt>Testée sur</dt><dd>{{ b.n|fdj }} opérations</dd>
+        <dt>Garde-fou</dt><dd>{% if b.safe %}<span class="badge ok">passé</span>{% else %}<span class="badge alert">trop bruyante</span>{% endif %}</dd>
+      </dl>{% endif %}
+      {% if i.status == "proposed" or i.status == "analysed" %}
+      <form method="post" style="display:flex;gap:.5rem;margin-top:.8rem">{% csrf_token %}<input type="hidden" name="pk" value="{{ i.pk }}">
+        <button class="btn small" name="action" value="approve"><svg class="icon"><use href="#i-check"/></svg>Publier la règle</button>
+        <button class="btn ghost small" name="action" value="reject">Rejeter</button></form>
+      {% endif %}
+    </div>
+    {% endwith %}{% endif %}
+    <p class="muted" style="font-size:.8rem;margin:.6rem 0 0">Analyse : {{ i.analysis_engine|default:"—" }}</p>
+  </section>
+  {% empty %}
+  <section class="panel empty">Aucune menace pour ce filtre. L'agent tourne toutes les heures ; pour le lancer à la main : <code>python -m agent run</code>.</section>
+  {% endfor %}
+  </div>
+  <section class="panel">
+    <h3>Dernières exécutions de l'agent</h3>
+    {% for r in runs %}
+    <div style="padding:.6rem 0;border-top:1px solid var(--line);font-size:.9rem">
+      <b>{{ r.started_at|date:"j M H:i" }}</b> · {{ r.engine|default:"—" }}<br>
+      <small>{{ r.fetched }} lus · {{ r.new_items }} nouveaux · {{ r.proposals }} règles proposées · {{ r.published }} publiées</small>
+    </div>
+    {% empty %}<p class="muted">Pas encore d'exécution.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base_client.html" %}
+{% load djib %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<h1 style="font-size:clamp(1.8rem,3.5vw,2.6rem)">Bonjour {{ user.first_name }}</h1>
+<section class="hello">
+  <div class="balance">
+    <div style="opacity:.8">Solde disponible</div>
+    <div class="money">{{ user.balance|money }}</div>
+    {% if user.held_balance %}<div class="held">{{ user.held_balance|fdj }} Fdj réservés le temps d'une vérification</div>{% endif %}
+    <div class="id" title="Donnez cet identifiant pour recevoir de l'argent">{{ user.djib_id }}</div>
+    <svg class="salt" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark"/></svg>
+  </div>
+  <div class="actions">
+    <a class="action primary" href="{% url 'wallet:transfer' %}"><svg class="icon"><use href="#i-send"/></svg>Envoyer</a>
+    <a class="action" href="{% url 'wallet:deposit' %}"><svg class="icon"><use href="#i-in"/></svg>Recharger{% if pending_deposits %}<small class="muted">{{ pending_deposits }} en attente</small>{% endif %}</a>
+    <a class="action" href="{% url 'wallet:withdraw' %}"><svg class="icon"><use href="#i-out"/></svg>Retirer{% if pending_withdrawals %}<small class="muted">{{ pending_withdrawals }} en attente</small>{% endif %}</a>
+    <a class="action" href="{% url 'wallet:history' %}"><svg class="icon"><use href="#i-clock"/></svg>Historique</a>
+  </div>
+</section>
+
+{% if user.is_blocked %}
+<div class="flash error" role="alert"><svg class="icon"><use href="#i-lock"/></svg>
+  <div><b>Compte suspendu par l'équipe risque.</b> {{ user.blocked_reason }} Appelez le 21 35 00 00 pour le débloquer.</div></div>
+{% endif %}
+{% for t in held %}
+<div class="flash warning"><svg class="icon"><use href="#i-pause"/></svg>
+  <div>Votre envoi de <b>{{ t.amount|fdj }} Fdj</b> à {{ t.receiver.full_name }} est en vérification. L'argent est réservé, pas perdu :
+    il partira ou vous sera rendu, généralement en moins d'une heure.</div></div>
+{% endfor %}
+
+<div class="grid-2">
+  <section class="panel">
+    <div class="panel-head"><h2>Dernières opérations</h2><a href="{% url 'wallet:history' %}">Tout voir</a></div>
+    {% if txs %}
+    <ul class="tx-list">{% for t in txs %}{% include "partials/tx_row.html" %}{% endfor %}</ul>
+    {% else %}
+    <div class="empty">Aucune opération. Rechargez votre compte depuis Waafi ou D-Money pour commencer.<br><br>
+      <a class="btn" href="{% url 'wallet:deposit' %}">Recharger</a></div>
+    {% endif %}
+  </section>
+  <div>
+    <section class="panel">
+      <h3>Ce mois-ci</h3>
+      <div class="kpis">
+        <div class="kpi"><div class="v">{{ sent_month|fdj }}</div><div class="l">Fdj envoyés</div></div>
+        <div class="kpi"><div class="v">{{ received_month|fdj }}</div><div class="l">Fdj reçus</div></div>
+      </div>
+    </section>
+    <section class="panel shield">
+      <svg class="icon"><use href="#i-shield"/></svg>
+      <div><h3>Protection active</h3>
+        <p class="muted" style="margin:0">Personne de Djib Express ne vous demandera votre mot de passe ou un code.
+          Un doute ? <a href="{% url 'wallet:alerts' %}">Voir mes alertes</a>.</p></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

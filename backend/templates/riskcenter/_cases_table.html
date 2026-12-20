@@ -1,0 +1,18 @@
+{% load djib %}
+{% if cases %}
+<div class="table-wrap"><table class="data">
+  <thead><tr><th>Score</th><th>Client</th><th>Opération</th><th>Signaux</th><th>Décision</th><th>Quand</th></tr></thead>
+  <tbody>
+  {% for c in cases %}{% with ra=c.assessment %}
+  <tr>
+    <td><span class="score-pill {{ ra.score|score_class }}">{{ ra.score|pct }}</span></td>
+    <td><a href="{% url 'risk:case' c.pk %}">{{ c.user.full_name }}</a><br><small>{{ c.user.djib_id }}</small></td>
+    <td class="num">{{ ra.amount|fdj }} Fdj<br><small>{{ ra.tx_type }}</small></td>
+    <td><div class="hits">{% for h in ra.hits|slice:":3" %}<span class="hit">{{ h.name }}</span>{% empty %}<span class="hit">ML seul</span>{% endfor %}</div></td>
+    <td><span class="badge {{ ra.decision }}">{{ ra.get_decision_display }}</span>{% if c.status != "open" %}<br><span class="badge {{ c.status }}" style="margin-top:.3rem">{{ c.get_status_display }}</span>{% endif %}</td>
+    <td><small>{{ c.created_at|timesince }}</small></td>
+  </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">File vide. Rien à revoir pour l'instant.</p>{% endif %}

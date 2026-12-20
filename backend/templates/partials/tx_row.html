@@ -1,0 +1,20 @@
+{% load djib %}
+{% if t.tx_type == "deposit" %}
+<li class="tx"><span class="avatar sys"><svg class="icon"><use href="#i-in"/></svg></span>
+  <span><span class="who">Dépôt</span><br><span class="meta">{{ t.description|default:"Recharge" }} · {{ t.created_at|date:"j M, H:i" }}</span></span>
+  <span class="amt in">+{{ t.amount|fdj }}<small>{% include "partials/status.html" %}</small></span></li>
+{% elif t.tx_type == "withdrawal" %}
+<li class="tx"><span class="avatar sys"><svg class="icon"><use href="#i-out"/></svg></span>
+  <span><span class="who">Retrait</span><br><span class="meta">{{ t.description|default:"Vers portefeuille" }} · {{ t.created_at|date:"j M, H:i" }}</span></span>
+  <span class="amt">−{{ t.amount|fdj }}<small>{% include "partials/status.html" %}</small></span></li>
+{% elif t.sender_id == user.pk %}
+<li class="tx"><span class="avatar">{{ t.receiver.full_name|initials }}</span>
+  <span><a class="who" style="color:inherit;text-decoration:none" href="{% url 'wallet:receipt' t.reference %}">{{ t.receiver.full_name|default:"Compte supprimé" }}</a><br>
+    <span class="meta">{{ t.description|default:"Transfert" }} · {{ t.created_at|date:"j M, H:i" }}</span></span>
+  <span class="amt">−{{ t.amount|fdj }}<small>{% include "partials/status.html" %}</small></span></li>
+{% else %}
+<li class="tx"><span class="avatar in">{{ t.sender.full_name|initials }}</span>
+  <span><span class="who">{{ t.sender.full_name|default:"Compte supprimé" }}</span><br>
+    <span class="meta">{{ t.description|default:"Transfert reçu" }} · {{ t.created_at|date:"j M, H:i" }}</span></span>
+  <span class="amt in">+{{ t.amount|fdj }}<small>{% include "partials/status.html" %}</small></span></li>
+{% endif %}

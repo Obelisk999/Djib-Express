@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  {% include "partials/head.html" %}
+  <title>{% block title %}Centre de risque{% endblock %} · Djib Express</title>
+</head>
+<body class="risk">
+{% include "partials/icons.html" %}
+{% with u=request.resolver_match.url_name %}
+<div class="risk-shell">
+  <aside class="side">
+    <a class="brand" href="{% url 'risk:overview' %}"><svg class="mark" width="28" height="28"><use href="#i-mark"/></svg>Centre de risque</a>
+    <nav aria-label="Centre de risque">
+      <a href="{% url 'risk:overview' %}" {% if u == 'overview' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-grid"/></svg>Vue d'ensemble</a>
+      <a href="{% url 'risk:cases' %}" {% if u == 'cases' or u == 'case' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-folder"/></svg>File de revue{% if nav_open_cases %}<span class="count">{{ nav_open_cases }}</span>{% endif %}</a>
+      <a href="{% url 'risk:users' %}" {% if u == 'users' or u == 'user' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-users"/></svg>Clients</a>
+      <a href="{% url 'risk:payments' %}" {% if u == 'payments' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-wallet"/></svg>Dépôts et retraits</a>
+      <span class="group">Moteur de décision</span>
+      <a href="{% url 'risk:rules' %}" {% if u == 'rules' or u == 'ruleset' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-rules"/></svg>Règles</a>
+      <a href="{% url 'risk:models' %}" {% if u == 'models' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-cube"/></svg>Modèles</a>
+      <a href="{% url 'risk:monitoring' %}" {% if u == 'monitoring' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-chart"/></svg>Monitoring</a>
+      <a href="{% url 'risk:intel' %}" {% if u == 'intel' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-radar"/></svg>Veille IA{% if nav_new_intel %}<span class="count">{{ nav_new_intel }}</span>{% endif %}</a>
+    </nav>
+    <div class="who">
+      {{ user.full_name }}<br>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkish" type="submit">Se déconnecter</button></form>
+    </div>
+  </aside>
+  <main class="risk-main">
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

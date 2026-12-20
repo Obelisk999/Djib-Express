@@ -1,0 +1,33 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}Modèles{% endblock %}
+{% block content %}
+<header class="risk-head"><div><h1>Registre des modèles</h1>
+  <p>Un modèle passe en production seulement s'il bat le champion et franchit les seuils qualité. Le challenger tourne en shadow.</p></div></header>
+<div class="stat-strip" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat"><div class="v">{{ stats.shadow_n }}</div><div class="l">scores shadow (7 j)</div></div>
+  <div class="stat"><div class="v">{% if stats.shadow_agreement is not None %}{{ stats.shadow_agreement|pct }} %{% else %}—{% endif %}</div><div class="l">accord champion / challenger</div></div>
+  <div class="stat"><div class="v">{{ stats.latency_p50|floatformat:0 }} ms</div><div class="l">latence médiane</div></div>
+  <div class="stat"><div class="v">{% if stats.alert_precision is not None %}{{ stats.alert_precision|pct }} %{% else %}—{% endif %}</div><div class="l">précision des alertes (analystes)</div></div>
+</div>
+{% for name, m in models.items %}
+<section class="panel">
+  <div class="panel-head"><h3>{{ name }}</h3>
+    <span>production <b>{{ m.production|default:"—" }}</b> · staging <b>{{ m.staging|default:"—" }}</b></span></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Version</th><th>Étape</th><th>Métriques clés</th><th>Données</th><th>Règles</th><th>Créé</th><th></th></tr></thead>
+    <tbody>{% for v in m.versions reversed %}<tr>
+      <td><b>{{ v.version }}</b></td>
+      <td><span class="badge {{ v.stage }}">{{ v.stage }}</span></td>
+      <td style="font-size:.85rem">{% for k, val in v.metrics.items %}{% if forloop.counter <= 4 %}{{ k }} <b>{{ val|floatformat:3 }}</b>{% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}</td>
+      <td><small>{{ v.data_version }}</small></td><td><small>{{ v.rules_version|default:"—" }}</small></td>
+      <td><small>{{ v.created_at|slice:":16" }}</small></td>
+      <td>{% if v.stage != "production" %}<form method="post">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="version" value="{{ v.version }}">
+        <button class="btn small" name="action" value="promote">Promouvoir</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% if m.versions|length > 1 %}<form method="post" style="margin-top:.8rem">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}">
+    <button class="btn ghost small" name="action" value="rollback"><svg class="icon"><use href="#i-undo"/></svg>Rollback vers la version précédente</button></form>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

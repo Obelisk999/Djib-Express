@@ -1,0 +1,62 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  {% include "partials/head.html" %}
+  <title>{% block title %}Djib Express{% endblock %} · Djib Express</title>
+</head>
+<body>
+{% include "partials/icons.html" %}
+{% with u=request.resolver_match.url_name %}
+<div class="client-shell">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="{% if user.is_authenticated %}{% url 'wallet:dashboard' %}{% else %}{% url 'landing' %}{% endif %}">
+        <svg class="mark"><use href="#i-mark"/></svg>Djib Express
+      </a>
+      {% if user.is_authenticated %}
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="{% url 'wallet:dashboard' %}" {% if u == 'dashboard' %}aria-current="page"{% endif %}>Accueil</a>
+        <a href="{% url 'wallet:transfer' %}" {% if u == 'transfer' %}aria-current="page"{% endif %}>Envoyer</a>
+        <a href="{% url 'wallet:history' %}" {% if u == 'history' %}aria-current="page"{% endif %}>Historique</a>
+        <a href="{% url 'wallet:alerts' %}" {% if u == 'alerts' %}aria-current="page"{% endif %}>Alertes</a>
+        <a href="{% url 'security' %}" {% if u == 'security' %}aria-current="page"{% endif %}>Sécurité</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button class="btn ghost small" type="submit"><svg class="icon"><use href="#i-logout"/></svg>Se déconnecter</button>
+        </form>
+      </nav>
+      {% else %}
+      <nav class="nav">
+        <a href="{% url 'login' %}">Se connecter</a>
+        <a class="btn small" style="color:#fff" href="{% url 'register' %}">Ouvrir un compte</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="{% block main_class %}wrap page{% endblock %}" id="contenu">
+    {% if messages %}<div class="{% block msg_wrap %}{% endblock %}">{% include "partials/messages.html" %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>Djib Express · portefeuille mobile, Djibouti</span>
+      <span>Chaque opération est vérifiée avant que l'argent ne bouge.</span>
+    </div>
+  </footer>
+
+  {% if user.is_authenticated %}
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <a href="{% url 'wallet:dashboard' %}" {% if u == 'dashboard' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-home"/></svg>Accueil</a>
+    <a href="{% url 'wallet:transfer' %}" {% if u == 'transfer' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-send"/></svg>Envoyer</a>
+    <a href="{% url 'wallet:history' %}" {% if u == 'history' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-clock"/></svg>Historique</a>
+    <a href="{% url 'wallet:alerts' %}" {% if u == 'alerts' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-bell"/></svg>Alertes</a>
+    <a href="{% url 'security' %}" {% if u == 'security' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-shield"/></svg>Sécurité</a>
+  </nav>
+  {% endif %}
+</div>
+{% endwith %}
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

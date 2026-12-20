@@ -1,0 +1,86 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}Dossier #{{ case.pk }}{% endblock %}
+{% block content %}
+<header class="risk-head">
+  <div><h1>Dossier #{{ case.pk }} · {{ case.user.full_name }}</h1>
+    <p>{{ ra.amount|fdj }} Fdj{% if tx.receiver %} vers {{ tx.receiver.full_name }} ({{ tx.receiver.djib_id }}){% endif %} · {{ ra.created_at|date:"j M Y, H:i:s" }}</p></div>
+  <div><span class="badge {{ ra.decision }}">{{ ra.get_decision_display }}</span> <span class="badge {{ case.status }}">{{ case.get_status_display }}</span></div>
+</header>
+
+<div class="case-grid">
+  <div>
+    <section class="panel">
+      <h3>Pourquoi le moteur a réagi</h3>
+      <div class="split-score">
+        <div>Score final<b>{{ ra.score|pct }}</b></div>
+        <div>Règles<b>{{ ra.rule_score|pct }}</b></div>
+        <div>Modèle comportemental<b>{{ ra.ml_score|pct }}</b></div>
+      </div>
+      <ul class="why">
+        {% for h in ra.hits %}
+        <li class="{{ h.action }}"><b>{{ h.name }}</b> <span class="badge {{ h.action }}">{{ h.action }}</span> <small>+{{ h.score|pct }}</small><br>
+          <span class="muted">{{ h.description }}</span></li>
+        {% empty %}
+        <li>Aucune règle déclenchée : c'est le modèle d'anomalies seul qui a signalé l'opération (il ne peut que demander une revue, jamais geler les fonds).</li>
+        {% endfor %}
+      </ul>
+      {% if on_watchlist %}<div class="flash warning" style="margin-top:1rem">Le destinataire est déjà sous surveillance.</div>{% endif %}
+    </section>
+
+    {% if case.status == "open" or case.status == "escalated" %}
+    <form method="post" action="{% url 'risk:case_resolve' case.pk %}" class="decision-bar">
+      {% csrf_token %}
+      <textarea name="notes" placeholder="Note (appel au client, justificatif…)" aria-label="Note d'analyste"></textarea>
+      <label style="display:flex;gap:.4rem;align-items:center;font-size:.9rem"><input type="checkbox" name="block_sender" value="1" style="width:auto;min-height:0"> Suspendre l'émetteur</label>
+      <input type="hidden" name="next" value="1">
+      <button class="btn danger small" name="action" value="confirm"><svg class="icon"><use href="#i-x"/></svg>Fraude : rembourser l'émetteur</button>
+      <button class="btn safe small" name="action" value="false_positive"><svg class="icon"><use href="#i-check"/></svg>Légitime : libérer les fonds</button>
+      <button class="btn ghost small" name="action" value="escalate">Escalader</button>
+    </form>
+    {% else %}
+    <section class="panel"><h3>Décision</h3><p>{{ case.get_status_display }} par {{ case.analyst.full_name|default:"—" }}, {{ case.resolved_at|date:"j M, H:i" }}.</p>
+      {% if case.notes %}<p class="muted">{{ case.notes }}</p>{% endif %}</section>
+    {% endif %}
+
+    <section class="panel">
+      <h3>Historique du client</h3>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Date</th><th>Type</th><th>Contrepartie</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+        <tbody>{% for t in history %}<tr {% if t.pk == tx.pk %}style="outline:1px solid #F58A3B"{% endif %}>
+          <td>{{ t.created_at|date:"j M H:i" }}</td><td>{{ t.get_tx_type_display }}</td>
+          <td>{% if t.sender_id == case.user_id %}→ {{ t.receiver.full_name|default:"—" }}{% else %}← {{ t.sender.full_name|default:"—" }}{% endif %}</td>
+          <td class="num">{{ t.amount|fdj }}</td><td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+  </div>
+  <div>
+    <section class="panel">
+      <h3>Signaux calculés</h3>
+      <dl class="kv">{% for k, v in key_feats %}<dt>{{ k }}</dt><dd>{{ v|floatformat:"-2" }}</dd>{% endfor %}</dl>
+    </section>
+    <section class="panel">
+      <h3>Traçabilité</h3>
+      <dl class="kv">
+        <dt>Règles</dt><dd>{{ ra.rules_version }}</dd>
+        <dt>Modèle</dt><dd>{{ ra.model_version }}</dd>
+        {% if ra.shadow_version %}<dt>Shadow ({{ ra.shadow_version }})</dt><dd>{{ ra.shadow_score|pct }}</dd>{% endif %}
+        <dt>Service</dt><dd>{{ ra.serving_mode }}</dd>
+        <dt>Latence</dt><dd>{{ ra.latency_ms|floatformat:1 }} ms</dd>
+        <dt>Canal / pays</dt><dd>{{ tx.channel|default:"—" }} / {{ tx.country|default:"—" }}</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h3>Client</h3><a href="{% url 'risk:user' case.user.pk %}">Fiche</a></div>
+      <dl class="kv">
+        <dt>Solde</dt><dd>{{ case.user.balance|fdj }}</dd>
+        <dt>Réservé</dt><dd>{{ case.user.held_balance|fdj }}</dd>
+        <dt>Ancienneté</dt><dd>{{ case.user.account_age_days|floatformat:0 }} j</dd>
+        <dt>SIM-swap</dt><dd>{{ case.user.sim_swap_at|date:"j M H:i"|default:"—" }}</dd>
+      </dl>
+      <h3 style="margin-top:1rem;font-size:1rem">Connexions</h3>
+      {% for l in logins %}<div style="font-size:.86rem">{% if l.success %}<span class="badge ok">ok</span>{% else %}<span class="badge alert">échec</span>{% endif %} {{ l.created_at|date:"j M H:i" }} · {{ l.ip|default:"—" }}</div>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

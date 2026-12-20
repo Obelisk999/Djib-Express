@@ -1,0 +1,34 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}Règles{% endblock %}
+{% block content %}
+<header class="risk-head"><div><h1>Règles anti-fraude</h1>
+  <p>Version active {{ engine.version }} · {{ rows|length }} règles · empreinte {{ engine.fingerprint|truncatechars:13 }}. Chaque changement crée une nouvelle version, réversible.</p></div>
+  <a class="btn ghost small" href="{% url 'risk:ruleset' engine.version %}">Voir le YAML</a></header>
+<section class="panel"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Règle</th><th>Condition</th><th class="num">Score</th><th>Action</th><th class="num">Déclenchements 7 j</th><th>Origine</th><th></th></tr></thead>
+  <tbody>{% for row in rows %}{% with r=row.r %}<tr {% if not r.enabled %}style="opacity:.5"{% endif %}>
+    <td><b>{{ r.name }}</b><br><small>{{ r.id }} · {{ r.category }}</small></td>
+    <td style="max-width:360px"><code style="font-size:.8rem;color:var(--ink-2)">{{ r.when|cond }}</code></td>
+    <td class="num">{{ r.score|pct }}</td>
+    <td><span class="badge {{ r.action }}">{{ r.action }}</span></td>
+    <td class="num">{{ row.fired }}</td>
+    <td>{% if r.origin == "agent" %}<span class="badge new">Agent IA</span>{% else %}<small>Équipe</small>{% endif %}</td>
+    <td><form method="post">{% csrf_token %}<input type="hidden" name="toggle" value="{{ r.id }}">
+      {% if r.enabled %}<input type="hidden" name="enabled" value="0"><button class="btn ghost small">Désactiver</button>
+      {% else %}<input type="hidden" name="enabled" value="1"><button class="btn small">Activer</button>{% endif %}</form></td>
+  </tr>{% endwith %}{% endfor %}</tbody>
+</table></div></section>
+<section class="panel">
+  <h3>Versions publiées</h3>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Version</th><th>Source</th><th>Changement</th><th>Auteur</th><th>Date</th><th></th></tr></thead>
+    <tbody>{% for v in versions %}<tr>
+      <td><a href="{% url 'risk:ruleset' v.version %}">{{ v.version }}</a> {% if v.is_active %}<span class="badge production">active</span>{% endif %}</td>
+      <td>{{ v.get_source_display }}</td><td>{{ v.changelog|truncatechars:80 }}</td><td>{{ v.created_by.full_name|default:"—" }}</td>
+      <td>{{ v.created_at|date:"j M H:i" }}</td>
+      <td>{% if not v.is_active %}<form method="post">{% csrf_token %}<button class="btn ghost small" name="activate" value="{{ v.version }}"><svg class="icon"><use href="#i-undo"/></svg>Revenir à cette version</button></form>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

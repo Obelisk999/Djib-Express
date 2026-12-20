@@ -1,0 +1,43 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}{{ u.full_name }}{% endblock %}
+{% block content %}
+<header class="risk-head">
+  <div><h1>{{ u.full_name }}</h1><p>{{ u.djib_id }} · {{ u.email }} · {{ u.phone }} · client depuis {{ u.created_at|date:"j M Y" }}</p></div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="sim_swap">
+      <button class="btn ghost small" type="submit" title="Simule le signal opérateur pour démontrer la règle R15">Simuler un SIM-swap</button></form>
+    {% if u.is_blocked %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="unblock"><button class="btn safe small">Réactiver le compte</button></form>
+    {% else %}
+    <form method="post" style="display:flex;gap:.4rem">{% csrf_token %}<input type="hidden" name="action" value="block">
+      <input name="reason" placeholder="Motif" aria-label="Motif de suspension" style="min-height:34px;width:180px">
+      <button class="btn danger small">Suspendre</button></form>
+    {% endif %}
+  </div>
+</header>
+{% if u.is_blocked %}<div class="flash error">Compte suspendu : {{ u.blocked_reason }}</div>{% endif %}
+<div class="stat-strip" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat"><div class="v">{{ u.balance|fdj }}</div><div class="l">Fdj disponibles</div></div>
+  <div class="stat"><div class="v">{{ u.held_balance|fdj }}</div><div class="l">Fdj réservés</div></div>
+  <div class="stat"><div class="v">{{ cases|length }}</div><div class="l">dossiers</div></div>
+  <div class="stat"><div class="v">{{ devices|length }}</div><div class="l">appareils</div></div>
+</div>
+<div class="cols">
+  <section class="panel"><h3>Opérations</h3><div class="table-wrap"><table class="data">
+    <thead><tr><th>Date</th><th>Type</th><th>Contrepartie</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+    <tbody>{% for t in txs %}<tr><td>{{ t.created_at|date:"j M H:i" }}</td><td>{{ t.get_tx_type_display }}</td>
+      <td>{% if t.sender_id == u.pk %}→ {{ t.receiver.full_name|default:"—" }}{% else %}← {{ t.sender.full_name|default:"—" }}{% endif %}</td>
+      <td class="num">{{ t.amount|fdj }}</td><td><span class="badge {{ t.status }}">{{ t.get_status_display }}</span></td></tr>{% endfor %}</tbody>
+  </table></div></section>
+  <div>
+    <section class="panel"><h3>Dossiers</h3>
+      {% for c in cases %}<p style="margin:0 0 .5rem"><a href="{% url 'risk:case' c.pk %}">#{{ c.pk }}</a> <span class="score-pill {{ c.assessment.score|score_class }}">{{ c.assessment.score|pct }}</span> <span class="badge {{ c.status }}">{{ c.get_status_display }}</span></p>
+      {% empty %}<p class="muted">Aucun.</p>{% endfor %}</section>
+    <section class="panel"><h3>Appareils</h3>
+      {% for d in devices %}<p style="margin:0 0 .5rem;font-size:.9rem"><b>{{ d.label|default:d.device_id|truncatechars:26 }}</b><br><small>depuis {{ d.first_seen|date:"j M Y" }} · vu {{ d.last_seen|timesince }}</small></p>{% endfor %}</section>
+    <section class="panel"><h3>Connexions</h3>
+      {% for l in logins %}<div style="font-size:.86rem">{% if l.success %}<span class="badge ok">ok</span>{% else %}<span class="badge alert">échec</span>{% endif %} {{ l.created_at|date:"j M H:i" }} · {{ l.ip|default:"—" }}</div>{% endfor %}</section>
+  </div>
+</div>
+{% endblock %}

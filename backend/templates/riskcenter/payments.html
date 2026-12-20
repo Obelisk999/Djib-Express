@@ -1,0 +1,35 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}Dépôts et retraits{% endblock %}
+{% block content %}
+<header class="risk-head"><div><h1>Dépôts et retraits</h1><p>Vérifiez le reçu avant de créditer ; un retrait a déjà été noté par le moteur.</p></div></header>
+<div class="cols">
+  <section class="panel">
+    <h3>Dépôts à valider ({{ deposits|length }})</h3>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Client</th><th>Source</th><th class="num">Montant</th><th>Reçu</th><th></th></tr></thead>
+      <tbody>{% for d in deposits %}<tr>
+        <td><a href="{% url 'risk:user' d.user.pk %}">{{ d.user.full_name }}</a><br><small>{{ d.created_at|date:"j M H:i" }}</small></td>
+        <td>{{ d.get_platform_display }}<br><small>{{ d.sender_number }}</small></td>
+        <td class="num">{{ d.amount|fdj }}</td>
+        <td>{% if d.proof %}<a href="{{ d.proof.url }}" target="_blank" rel="noopener">Voir</a>{% else %}<small>aucun</small>{% endif %}</td>
+        <td><form method="post" style="display:flex;gap:.3rem">{% csrf_token %}<input type="hidden" name="kind" value="deposit"><input type="hidden" name="pk" value="{{ d.pk }}">
+          <button class="btn safe small" name="action" value="approve">Créditer</button><button class="btn ghost small" name="action" value="reject">Refuser</button></form></td>
+      </tr>{% empty %}<tr><td colspan="5" class="empty">Aucun dépôt en attente.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Retraits à payer ({{ withdrawals|length }})</h3>
+    {% for w in withdrawals %}
+    <div style="padding:.8rem 0;border-top:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between;gap:1rem"><b>{{ w.user.full_name }}</b><b>{{ w.amount|fdj }} Fdj</b></div>
+      <small>{{ w.get_platform_display }} · {{ w.receiver_number }}</small>
+      {% if w.transaction.risk %}<div style="margin:.4rem 0"><span class="score-pill {{ w.transaction.risk.score|score_class }}">{{ w.transaction.risk.score|pct }}</span>
+        <span class="badge {{ w.transaction.risk.decision }}">{{ w.transaction.risk.get_decision_display }}</span></div>{% endif %}
+      <form method="post" style="display:flex;gap:.3rem">{% csrf_token %}<input type="hidden" name="kind" value="withdrawal"><input type="hidden" name="pk" value="{{ w.pk }}">
+        <button class="btn safe small" name="action" value="approve">Payé</button><button class="btn ghost small" name="action" value="reject">Refuser et rembourser</button></form>
+    </div>
+    {% empty %}<p class="empty">Aucun retrait en attente.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

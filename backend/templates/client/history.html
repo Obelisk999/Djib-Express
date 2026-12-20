@@ -1,0 +1,15 @@
+{% extends "base_client.html" %}
+{% block title %}Historique{% endblock %}
+{% block content %}
+<h1 style="font-size:2rem">Historique</h1>
+<nav class="tabs" aria-label="Filtrer">
+  <a href="?" {% if not kind %}aria-current="true"{% endif %}>Tout</a>
+  <a href="?type=transfer" {% if kind == 'transfer' %}aria-current="true"{% endif %}>Transferts</a>
+  <a href="?type=deposit" {% if kind == 'deposit' %}aria-current="true"{% endif %}>Dépôts</a>
+  <a href="?type=withdrawal" {% if kind == 'withdrawal' %}aria-current="true"{% endif %}>Retraits</a>
+</nav>
+<section class="panel">
+  {% if txs %}<ul class="tx-list">{% for t in txs %}{% include "partials/tx_row.html" %}{% endfor %}</ul>
+  {% else %}<p class="empty">Rien à afficher pour ce filtre.</p>{% endif %}
+</section>
+{% endblock %}
