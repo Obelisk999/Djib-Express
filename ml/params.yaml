@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------------------
+# params.yaml — SOURCE UNIQUE de tous les hyperparamètres (principe
+# "Version everything" + reproductibilité, slide 16 du cours).
+# Toute modification de ce fichier change l'empreinte des modèles enregistrés.
+# ---------------------------------------------------------------------------
+seed: 42
+
+data:
+  raw_csv: data/raw/creditcard.csv
+  processed: data/processed/creditcard.parquet
+  manifest: data/processed/manifest.json
+  # Split temporel : on entraîne sur le passé, on teste sur le futur
+  # (plus réaliste qu'un split aléatoire pour la fraude).
+  split: {train: 0.70, val: 0.20, test: 0.10}
+
+kaggle:
+  isolation_forest:
+    n_estimators: 300
+    max_samples: 4096
+    max_features: 1.0
+  ocsvm:                      # One-Class SVM approché (Nystroem + SGD)
+    nystroem_components: 300
+    gamma: 0.02
+    nu: 0.01
+    fit_sample: 60000
+  lof:
+    n_neighbors: 35
+    fit_sample: 30000         # LOF novelty=True entraîné sur données "train"
+  # Budget d'alertes : % des transactions que les analystes peuvent revoir.
+  alert_budgets: [0.001, 0.002, 0.005, 0.01]
+  operating_budget: 0.002     # point de fonctionnement retenu (0,2 %)
+
+djib:
+  synthetic:
+    n_users: 1500
+    days: 60
+    fraud_campaigns: 220       # nb d'épisodes de fraude injectés
+  isolation_forest:
+    n_estimators: 300
+    max_samples: 2048
+  operating_budget: 0.02
+
+decision:                      # seuils du score hybride (0-1)
+  review: 0.50                 # revue analyste a posteriori (calibré sur la période train)
+  hold: 0.70                   # transaction gelée avant débit (step-up)
+  block: 0.90                  # refus de la transaction
+  ml_weight: 0.5               # poids du score ML dans la fusion (balayage 0.45-0.6)
+
+quality_gates:                 # conditions de promotion en production
+  kaggle_min_pr_auc: 0.25
+  kaggle_min_roc_auc: 0.90
+  djib_min_recall_at_budget: 0.60
+  max_robustness_drop: 0.05
+
+monitoring:
+  psi_warning: 0.10
+  psi_alert: 0.25

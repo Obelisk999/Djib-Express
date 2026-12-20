@@ -1,0 +1,9 @@
+{
+  "hybrid_recall_review": 0.858433734939759,
+  "hybrid_precision": 0.40540540540540543,
+  "hybrid_pr_auc": 0.824194134515581,
+  "rules_recall": 0.8072289156626506,
+  "ml_pr_auc": 0.7235891812537684,
+  "normal_hold_rate": 0.004007492268153504,
+  "alert_rate": 0.03018592468547383
+}

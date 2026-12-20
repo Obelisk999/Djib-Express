@@ -1,0 +1,257 @@
+# =============================================================================
+#  RÈGLES ANTI-FRAUDE DJIB EXPRESS — registre versionné
+# -----------------------------------------------------------------------------
+#  * Chaque règle est DÉCLARATIVE : aucune ligne de Python à écrire pour en
+#    ajouter une → l'agent IA de veille peut en proposer de nouvelles.
+#  * Une règle = condition sur des features (voir fraudml/features.py) +
+#    un score de risque (0-1) + une action minimale imposée.
+#  * Combinaison des scores : « OU bruité » (noisy-OR)
+#        score_règles = 1 − Π (1 − score_i)
+#    → un signal fort n'est pas dilué par les règles muettes (défaut de
+#      l'ancienne moyenne pondérée), et plusieurs signaux faibles s'additionnent.
+#  * Actions : flag < review < hold < block   (l'action la plus forte gagne)
+#  * Opérateurs : > >= < <= == != between in contains_any
+#  * Logique : all (ET) / any (OU), imbriquables.
+# =============================================================================
+version: "2026.12.20-1"
+owner: "Équipe Risque Djib Express"
+
+keyword_lists:
+  scam: [urgent, gagnant, loterie, lot gagne, investissement, crypto, bitcoin,
+         doubler, frais de dossier, colis, douane, otp, code de verification,
+         compte bloque, promo, bonus]
+  impersonation: [service client, agent djib, banque centrale, police, impots]
+
+rules:
+  # ---------------------------------------------------------------- VÉLOCITÉ
+  - id: R01_BURST_10MIN
+    name: Rafale de transferts
+    category: velocity
+    description: "≥ 5 transferts en 10 minutes : comportement d'automate ou de compte compromis."
+    when: {feature: out_count_10m, op: ">=", value: 5}
+    score: 0.55
+    action: hold
+    source: "Expertise interne — test de compte volé"
+
+  - id: R02_HIGH_FREQ_1H
+    name: Fréquence horaire anormale
+    category: velocity
+    description: "≥ 8 transferts sortants dans l'heure."
+    when: {feature: out_count_1h, op: ">=", value: 8}
+    score: 0.40
+    action: review
+
+  - id: R03_DAILY_SHARE
+    name: Part des fonds envoyée en 24 h
+    category: velocity
+    description: "Plus de 90 % des fonds disponibles envoyés en 24 h, avec au moins 3 opérations (signal faible : renforce les autres)."
+    when:
+      all:
+        - {feature: out_sum_24h_share, op: ">", value: 0.90}
+        - {feature: out_count_24h, op: ">=", value: 3}
+    score: 0.25
+    action: flag
+
+  # ---------------------------------------------------------------- MONTANT
+  - id: R04_AMOUNT_OUTLIER
+    name: Montant hors profil
+    category: amount
+    description: "Montant à plus de 10 écarts robustes (MAD) de la médiane du client (historique ≥ 5). Signal faible seul : un achat exceptionnel légitime existe ; combiné au ML ou à une autre règle il déclenche une revue."
+    when:
+      all:
+        - {feature: amount_robust_z, op: ">", value: 10}
+        - {feature: history_len, op: ">=", value: 5}
+        - {feature: amount, op: ">=", value: 30000}
+    score: 0.30
+    action: flag
+
+  - id: R05_ACCOUNT_DRAIN
+    name: Vidage du compte
+    category: amount
+    description: "Un seul transfert de plus de 90 % du solde vers un destinataire jamais payé."
+    when:
+      all:
+        - {feature: amount_to_balance, op: ">", value: 0.90}
+        - {feature: new_recipient, op: "==", value: 1}
+        - {feature: amount, op: ">=", value: 10000}
+    score: 0.45
+    action: review
+
+  - id: R06_STRUCTURING
+    name: Structuring sous le seuil de déclaration
+    category: aml
+    description: "Montant entre 85 000 et 99 999 Fdj alors qu'un autre montant de cette tranche a déjà été envoyé dans les 24 h (contournement du seuil de 100 000)."
+    when:
+      all:
+        - {feature: near_threshold, op: "==", value: 1}
+        - {feature: near_threshold_count_24h, op: ">=", value: 1}
+    score: 0.60
+    action: hold
+    source: "Typologies GAFI — fractionnement"
+
+  - id: R07_SMURFING
+    name: Smurfing (montants identiques répétés)
+    category: aml
+    description: "≥ 3 transferts précédents du même montant (±5 %) dans l'heure, montant ≥ 5 000 Fdj."
+    when:
+      all:
+        - {feature: same_amount_count_1h, op: ">=", value: 3}
+        - {feature: amount, op: ">=", value: 5000}
+    score: 0.55
+    action: hold
+
+  # ---------------------------------------------------------------- RÉSEAU / MULES
+  - id: R08_FAN_OUT
+    name: Distribution vers de nouveaux comptes (fan-out)
+    category: network
+    description: "≥ 3 destinataires distincts en 1 h, dont le destinataire courant jamais payé."
+    when:
+      all:
+        - {feature: distinct_recipients_1h, op: ">=", value: 3}
+        - {feature: new_recipient, op: "==", value: 1}
+    score: 0.50
+    action: hold
+
+  - id: R09_FAN_IN_MULE
+    name: Compte collecteur (fan-in)
+    category: network
+    description: "Le destinataire a reçu de ≥ 4 expéditeurs différents dans l'heure : compte mule probable."
+    when: {feature: recipient_fanin_1h, op: ">=", value: 4}
+    score: 0.55
+    action: hold
+    source: "Europol — money mule action week"
+
+  - id: R10_PASS_THROUGH
+    name: Transit rapide des fonds (mule)
+    category: network
+    description: "≥ 80 % de l'argent reçu dans les 2 dernières heures est renvoyé aussitôt vers un destinataire jamais payé."
+    when:
+      all:
+        - {feature: pass_through_ratio, op: ">=", value: 0.80}
+        - {feature: new_recipient, op: "==", value: 1}
+        - {feature: amount, op: ">=", value: 20000}
+    score: 0.50
+    action: hold
+
+  - id: R11_ROUND_TRIP
+    name: Aller-retour (round-tripping)
+    category: aml
+    description: "Le destinataire a envoyé de l'argent à l'expéditeur dans les 24 h (circuit fermé)."
+    when:
+      all:
+        - {feature: round_trip, op: "==", value: 1}
+        - {feature: amount, op: ">=", value: 30000}
+    score: 0.40
+    action: review
+
+  - id: R12_YOUNG_RECEIVER
+    name: Destinataire très récent et montant élevé
+    category: network
+    description: "Destinataire créé il y a moins de 3 jours et montant ≥ 50 000 Fdj."
+    when:
+      all:
+        - {feature: recipient_age_days, op: "<", value: 3}
+        - {feature: amount, op: ">=", value: 50000}
+    score: 0.40
+    action: review
+
+  - id: R13_WATCHLIST
+    name: Destinataire sur liste de surveillance
+    category: network
+    description: "Le destinataire a déjà été confirmé frauduleux par un analyste."
+    when: {feature: receiver_flagged, op: "==", value: 1}
+    score: 0.90
+    action: block
+
+  # ---------------------------------------------------------------- PRISE DE CONTRÔLE (ATO)
+  - id: R14_ATO_SIGNALS
+    name: Prise de contrôle de compte (ATO)
+    category: account_takeover
+    description: "Nouvel appareil + identifiants modifiés < 24 h (ou ≥ 3 échecs de connexion) + transfert vers un nouveau destinataire."
+    when:
+      all:
+        - {feature: new_device, op: "==", value: 1}
+        - {feature: new_recipient, op: "==", value: 1}
+        - any:
+            - {feature: recent_credential_change, op: "==", value: 1}
+            - {feature: failed_logins_1h, op: ">=", value: 3}
+    score: 0.75
+    action: hold
+    source: "OWASP Automated Threats — credential stuffing"
+
+  - id: R15_SIM_SWAP
+    name: SIM-swap récent
+    category: account_takeover
+    description: "Changement de carte SIM signalé par l'opérateur il y a moins de 72 h, puis transfert."
+    when:
+      all:
+        - {feature: sim_swap_recent, op: "==", value: 1}
+        - {feature: amount, op: ">=", value: 5000}
+    score: 0.80
+    action: hold
+
+  - id: R16_CREDENTIAL_STUFFING
+    name: Échecs de connexion en série
+    category: account_takeover
+    description: "≥ 5 échecs de connexion dans l'heure précédant l'opération."
+    when: {feature: failed_logins_1h, op: ">=", value: 5}
+    score: 0.45
+    action: review
+
+  - id: R17_DEVICE_FARM
+    name: Ferme d'appareils / identités synthétiques
+    category: identity
+    description: "L'appareil est utilisé par ≥ 3 comptes différents."
+    when: {feature: device_accounts, op: ">=", value: 3}
+    score: 0.55
+    action: hold
+
+  # ---------------------------------------------------------------- INGÉNIERIE SOCIALE
+  - id: R18_SCAM_KEYWORDS
+    name: Arnaque au virement (mots-clés)
+    category: social_engineering
+    description: "Motif contenant des mots typiques d'arnaques (investissement, lot gagnant, douane, code OTP…) vers un nouveau destinataire."
+    when:
+      all:
+        - {feature: description, op: contains_any, value: "@scam"}
+        - {feature: new_recipient, op: "==", value: 1}
+    score: 0.50
+    action: hold
+    source: "UK Finance — APP scams"
+
+  - id: R19_NIGHT_NEW_ACCOUNT
+    name: Nuit inhabituelle + compte récent
+    category: behaviour
+    description: "Opération entre 0 h et 5 h pour un client qui n'opère jamais la nuit, sur un compte de moins de 30 jours ou un nouvel appareil."
+    when:
+      all:
+        - {feature: night_unusual, op: "==", value: 1}
+        - any:
+            - {feature: account_age_days, op: "<", value: 30}
+            - {feature: new_device, op: "==", value: 1}
+    score: 0.35
+    action: review
+
+  - id: R20_CASH_OUT
+    name: Retrait éclair après dépôt
+    category: aml
+    description: "Retrait de ≥ 90 % des fonds reçus dans les 2 h, montant ≥ 50 000 Fdj (encaissement de fonds volés)."
+    when:
+      all:
+        - {feature: is_withdrawal, op: "==", value: 1}
+        - {feature: pass_through_ratio, op: ">=", value: 0.90}
+        - {feature: amount, op: ">=", value: 50000}
+    score: 0.55
+    action: hold
+
+  - id: R21_FOREIGN_IP_NEW_DEVICE
+    name: Connexion étrangère sur nouvel appareil
+    category: account_takeover
+    description: "IP hors Djibouti, nouvel appareil et montant ≥ 20 000 Fdj."
+    when:
+      all:
+        - {feature: ip_foreign, op: "==", value: 1}
+        - {feature: new_device, op: "==", value: 1}
+        - {feature: amount, op: ">=", value: 20000}
+    score: 0.50
+    action: hold

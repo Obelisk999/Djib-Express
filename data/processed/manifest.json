@@ -1,0 +1,92 @@
+{
+  "created_at": "2026-12-20T18:22:47.950977+00:00",
+  "raw_file": "data/raw/creditcard.csv",
+  "raw_sha256": "7609d66b641519b4322f0b668cb054f8851f05c0c570f5b72e0e7957cc605901",
+  "processed_file": "data/processed/creditcard.parquet",
+  "processed_sha256": "4980ddff9b69b517aded974dc43b53de83c6d2fa02684a3bd6bf2ec997bded60",
+  "cleaning": {
+    "rows_in": 284807,
+    "duplicates_removed": 1081,
+    "rows_out": 283726,
+    "fraud_rate": 0.001667101358352777
+  },
+  "validation": {
+    "dataset": "kaggle_creditcard",
+    "n_rows": 283726,
+    "success": true,
+    "results": [
+      {
+        "name": "colonnes attendues présentes",
+        "success": true,
+        "critical": true,
+        "details": "manquantes=[]"
+      },
+      {
+        "name": "toutes les colonnes sont numériques",
+        "success": true,
+        "critical": true,
+        "details": "après correction des valeurs mal formatées"
+      },
+      {
+        "name": "aucune valeur manquante",
+        "success": true,
+        "critical": true,
+        "details": "nulls=0"
+      },
+      {
+        "name": "Class ∈ {0,1}",
+        "success": true,
+        "critical": true,
+        "details": ""
+      },
+      {
+        "name": "Amount ≥ 0",
+        "success": true,
+        "critical": true,
+        "details": "min=0.00"
+      },
+      {
+        "name": "Amount ≤ 100 000 (plausible)",
+        "success": true,
+        "critical": true,
+        "details": "max=25691.16"
+      },
+      {
+        "name": "Time ∈ [0, 48h]",
+        "success": true,
+        "critical": true,
+        "details": "max=172792s"
+      },
+      {
+        "name": "Time croissant (ordre chronologique)",
+        "success": true,
+        "critical": false,
+        "details": ""
+      },
+      {
+        "name": "V1..V28 centrées (|moyenne| < 0,1)",
+        "success": true,
+        "critical": true,
+        "details": "max |moy|=0.006"
+      },
+      {
+        "name": "taux de fraude ∈ [0,05 % ; 1 %]",
+        "success": true,
+        "critical": true,
+        "details": "taux=0.1667%"
+      },
+      {
+        "name": "pas de doublons exacts",
+        "success": true,
+        "critical": false,
+        "details": "doublons=0"
+      },
+      {
+        "name": "au moins 100 000 lignes",
+        "success": true,
+        "critical": true,
+        "details": "n=283,726"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+# Pipeline déclaratif (compatible DVC : `dvc repro`).
+# Chaque étape déclare ses dépendances (code + données + paramètres) et ses
+# sorties : DVC ne ré-exécute que ce qui a changé → reproductibilité et
+# économie de calcul (principes « Version everything » et « Automate »).
+stages:
+  prepare:
+    cmd: python -m fraudml.data
+    deps: [../data/raw/creditcard.csv, fraudml/data.py, fraudml/validation.py]
+    params: [data]
+    outs: [../data/processed/creditcard.parquet]
+    metrics: [{../data/processed/manifest.json: {cache: false}}]
+
+  synthesize:
+    cmd: python -m fraudml.synthetic
+    deps: [fraudml/synthetic.py]
+    params: [seed, djib.synthetic]
+    outs: [../data/synthetic/djib_transactions.parquet]
+
+  train_kaggle:
+    cmd: python -m fraudml.train kaggle
+    deps: [../data/processed/creditcard.parquet, fraudml/train.py, fraudml/evaluate.py]
+    params: [kaggle, quality_gates]
+    metrics: [{reports/metrics_kaggle.json: {cache: false}}]
+    plots: [reports/figures/kaggle_pr_roc.png, reports/figures/kaggle_budget_recall.png]
+
+  train_djib:
+    cmd: python -m fraudml.train djib
+    deps: [../data/synthetic/djib_transactions.parquet, fraudml/features.py, fraudml/rules/fraud_rules.yaml,
+           fraudml/scoring.py, fraudml/train.py]
+    params: [djib, decision, quality_gates]
+    metrics: [{reports/metrics_djib.json: {cache: false}}]
+    plots: [reports/figures/djib_recall_by_scenario.png]

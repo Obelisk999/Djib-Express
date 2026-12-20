@@ -1,0 +1,33 @@
+# Model card — `djib-behavior` v1
+
+*Générée automatiquement le 2026-12-20T18:41:46+00:00 (Continuous Documentation).*
+
+| Champ | Valeur |
+|---|---|
+| Stage | **production** |
+| Type | Isolation Forest comportemental Djib Express (26 features) + calibration percentile |
+| Version des données | `dbca51248219` |
+| Commit git | `no-commit` |
+| Version des règles | `2026.12.20-1` |
+| Empreinte paramètres | `8d01be580af4` |
+
+## Métriques principales
+
+| Métrique | Valeur |
+|---|---|
+| hybrid_recall_review | 0.9096 |
+| hybrid_precision | 0.3213 |
+| hybrid_pr_auc | 0.8280 |
+| rules_recall | 0.8072 |
+| ml_pr_auc | 0.7236 |
+| normal_hold_rate | 0.0048 |
+| alert_rate | 0.0404 |
+
+## Usage prévu
+Score ML temps réel des transferts/retraits, fusionné avec le moteur de règles.
+
+## Limites connues
+Entraîné sur données synthétiques : à ré-entraîner sur les transactions réelles étiquetées par les analystes dès qu'elles sont disponibles.
+
+## Considérations éthiques
+Système classé « à haut risque » (accès aux services essentiels) : aucune décision de blocage de compte sans revue humaine ; chaque décision est journalisée avec les versions de modèle et de règles.
