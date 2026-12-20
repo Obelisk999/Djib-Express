@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux de DÉMONSTRATION hors-ligne : articles fictifs rédigés pour la soutenance et les tests.
+     En production l'agent lit les vrais flux listés dans agent/config.py. -->
+<rss version="2.0"><channel>
+<title>Flux de démonstration Djib Express (fictif)</title>
+<link>https://example.org/demo</link>
+<description>Scénarios de fraude illustratifs</description>
+<item>
+  <title>Wave of SIM swap fraud drains mobile money wallets within minutes</title>
+  <link>https://example.org/demo/sim-swap-wave</link>
+  <pubDate>Mon, 14 Dec 2026 08:00:00 GMT</pubDate>
+  <description>Fraudsters bribe or trick telecom staff into porting a victim's number to a new SIM card. Within an hour of the SIM swap, they log in from a new phone, reset the wallet PIN with the OTP now sent to them, and transfer most of the balance to freshly opened accounts.</description>
+</item>
+<item>
+  <title>Faux agents au téléphone : ils réclament le code OTP pour « débloquer » le compte</title>
+  <link>https://example.org/demo/faux-agents-otp</link>
+  <pubDate>Tue, 15 Dec 2026 10:30:00 GMT</pubDate>
+  <description>Une campagne de vishing vise les clients de portefeuilles mobiles : un faux agent du service client appelle, annonce un compte bloqué et demande le code de vérification reçu par SMS, puis fait envoyer un transfert « de remboursement » vers un numéro inconnu. Fraude par usurpation d'identité.</description>
+</item>
+<item>
+  <title>Money mule recruitment through fake remote job offers targets students</title>
+  <link>https://example.org/demo/mule-jobs</link>
+  <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+  <description>Scam networks recruit young people as money mules with "payment agent" job offers. New accounts receive many small transfers from fraud victims and immediately forward the funds, a classic laundering pattern for stolen mobile money.</description>
+</item>
+<item>
+  <title>AI voice cloning used in family emergency scams</title>
+  <link>https://example.org/demo/deepfake-voice</link>
+  <pubDate>Thu, 17 Dec 2026 09:15:00 GMT</pubDate>
+  <description>Criminals use deepfake voice clones of relatives to call victims about an accident or hospital bill and request an urgent mobile money transfer to an unknown account. The scam relies on panic and urgency.</description>
+</item>
+<item>
+  <title>Android banking trojan with overlay attacks spreads through fake apps</title>
+  <link>https://example.org/demo/android-overlay</link>
+  <pubDate>Fri, 18 Dec 2026 14:45:00 GMT</pubDate>
+  <description>A new Android malware family abuses accessibility services and remote access to take over wallet apps, change credentials and send fraudulent transfers from one infected device controlling several accounts.</description>
+</item>
+<item>
+  <title>Local football league announces new season calendar</title>
+  <link>https://example.org/demo/football</link>
+  <pubDate>Fri, 18 Dec 2026 16:00:00 GMT</pubDate>
+  <description>The league published its fixtures for the coming season. Tickets will be sold at the stadium.</description>
+</item>
+</channel></rss>

@@ -81,6 +81,8 @@ def cond(when):
             inner = word.join(parts)
             return f"({inner})" if len(parts) > 1 else inner
     v = when.get("value")
+    if isinstance(v, float):
+        v = f"{v:g}"
     if isinstance(v, list):
         v = " – ".join(map(str, v)) if when.get("op") == "between" else ", ".join(map(str, v))
     return f"{when.get('feature')} {_OPS.get(when.get('op'), when.get('op'))} {v}"

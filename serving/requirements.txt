@@ -1,0 +1,6 @@
+# Service de scoring (model-as-a-service). Installer aussi : pip install -e ../ml
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+httpx>=0.28
+onnxruntime>=1.17

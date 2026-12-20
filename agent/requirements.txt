@@ -1,0 +1,4 @@
+# Agent IA de veille. Installer aussi : pip install -e ../ml
+anthropic>=2.0            # SDK Claude (2.x : API 2026-10-21)
+feedparser>=6.0
+httpx>=0.28

@@ -1,0 +1,10 @@
+# Site Django + API (installer aussi le paquet ML : pip install -e ../ml)
+Django>=6.0,<6.1
+djangorestframework>=3.16
+django-cors-headers>=4.4
+whitenoise>=6.7
+Pillow>=11
+httpx>=0.28
+PyYAML>=6
+psycopg[binary]>=3.2      # PostgreSQL (Docker) ; SQLite suffit en développement
+gunicorn>=23
