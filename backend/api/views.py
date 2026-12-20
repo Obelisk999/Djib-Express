@@ -29,8 +29,15 @@ from intel.models import AgentRun, ThreatIntel
 from wallet import services
 from wallet.models import DepositRequest, Transaction, WithdrawalRequest
 
-from .serializers import (CaseSerializer, DepositSerializer, IntelSerializer, RiskSerializer,
-                          TransactionSerializer, UserSerializer, WithdrawalSerializer)
+from .serializers import (
+    CaseSerializer,
+    DepositSerializer,
+    IntelSerializer,
+    RiskSerializer,
+    TransactionSerializer,
+    UserSerializer,
+    WithdrawalSerializer,
+)
 
 
 class IsAnalyst(BasePermission):

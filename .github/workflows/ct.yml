@@ -1,0 +1,37 @@
+# CT — Entraînement continu (cours : « CT : ré-entraîner automatiquement quand les données changent »)
+# Déclencheurs : chaque semaine, changement des données / features / règles, ou demande de l'agent IA.
+name: ct
+on:
+  schedule: [{cron: "0 3 * * 1"}]            # lundi 3 h UTC
+  workflow_dispatch:
+    inputs:
+      reason: {description: "Raison du ré-entraînement", default: "manuel"}
+  push:
+    branches: [main]
+    paths: ["ml/fraudml/features.py", "ml/fraudml/synthetic.py", "ml/fraudml/rules/fraud_rules.yaml", "ml/params.yaml"]
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    permissions: {contents: write, pull-requests: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e "ml[train,dev]"
+      - name: Régénérer les données synthétiques (scénarios éventuellement ajoutés par l'agent)
+        run: cd ml && python -m fraudml.synthetic
+      - name: Entraîner, évaluer, champion / challenger
+        run: cd ml && python -m fraudml.train djib
+      - name: Proposer le nouveau modèle (le challenger reste en staging / shadow)
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: ct/retrain-${{ github.run_id }}
+          title: "CT : ré-entraînement du modèle comportemental (${{ inputs.reason || github.event_name }})"
+          body: |
+            Ré-entraînement automatique. Le nouveau modèle est enregistré en **staging** et tourne en
+            **shadow** : il ne passe en production qu'après promotion par un analyste (centre de risque → Modèles).
+            Voir `ml/reports/metrics_djib.json` et les figures mises à jour.
+          add-paths: |
+            ml/registry
+            ml/reports

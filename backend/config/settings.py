@@ -156,4 +156,5 @@ LOGGING = {
 
 # En développement, staticfiles/ n'existe pas encore (créé par collectstatic dans l'image Docker).
 import warnings  # noqa: E402
+
 warnings.filterwarnings("ignore", message="No directory at")

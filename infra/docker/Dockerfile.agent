@@ -1,0 +1,15 @@
+# Agent IA de veille.  docker build -f infra/docker/Dockerfile.agent .
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN useradd --create-home djib
+COPY ml/pyproject.toml ml/params.yaml ml/
+COPY ml/fraudml ml/fraudml
+COPY agent/requirements.txt agent/
+RUN pip install -e ./ml -r agent/requirements.txt
+COPY data/synthetic/djib_transactions.parquet data/synthetic/
+COPY agent agent
+RUN mkdir -p agent/state data/synthetic && chown -R djib agent/state data/synthetic
+USER djib
+# Toutes les 60 minutes ; ANTHROPIC_API_KEY (ou un profil `ant auth login`) active l'analyse par Claude
+CMD ["python", "-m", "agent", "run", "--watch", "60"]

@@ -1,0 +1,50 @@
+# Pile complète Djib Express :  docker compose up --build
+#   http://localhost:8000          site + centre de risque + API (app Flutter)
+#   http://localhost:8001/docs     service de scoring (OpenAPI)
+# Peupler la démo :  docker compose exec web python manage.py seed_demo
+x-common: &common
+  restart: unless-stopped
+  env_file: [.env]
+
+services:
+  db:
+    image: postgres:17-alpine
+    <<: *common
+    environment:
+      POSTGRES_DB: djib
+      POSTGRES_USER: djib
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-djib-dev}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U djib"]
+      interval: 5s
+
+  serving:
+    build: {context: ., dockerfile: infra/docker/Dockerfile.serving}
+    <<: *common
+    environment:
+      FRAUD_RULES_URL: http://web:8000/api/v1/agent/intel/   # règles actives publiées par les analystes / l'agent
+    ports: ["8001:8001"]
+
+  web:
+    build: {context: ., dockerfile: infra/docker/Dockerfile.backend}
+    <<: *common
+    depends_on:
+      db: {condition: service_healthy}
+      serving: {condition: service_started}
+    environment:
+      DATABASE_URL: postgres://djib:${POSTGRES_PASSWORD:-djib-dev}@db:5432/djib
+      FRAUD_SERVING_MODE: remote          # appelle le service de scoring, repli local s'il tombe
+      FRAUD_SERVING_URL: http://serving:8001
+    ports: ["8000:8000"]
+    volumes: [media:/app/backend/media]
+
+  agent:
+    build: {context: ., dockerfile: infra/docker/Dockerfile.agent}
+    <<: *common
+    depends_on: [web]
+    environment:
+      DJIB_BACKEND_URL: http://web:8000
+    volumes: [agentstate:/app/agent/state]
+
+volumes: {pgdata: {}, media: {}, agentstate: {}}

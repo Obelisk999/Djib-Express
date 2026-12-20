@@ -1,0 +1,19 @@
+# Site Django + API.  Construit depuis la racine du dépôt :  docker build -f infra/docker/Dockerfile.backend .
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN useradd --create-home djib
+COPY ml/pyproject.toml ml/
+COPY ml/fraudml ml/fraudml
+COPY ml/params.yaml ml/
+COPY backend/requirements.txt backend/
+RUN pip install -e ./ml -r backend/requirements.txt
+COPY ml/registry ml/registry
+COPY backend backend
+WORKDIR /app/backend
+RUN DJANGO_SECRET_KEY=build python manage.py collectstatic --noinput
+USER djib
+EXPOSE 8000
+HEALTHCHECK CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/v1/rules/version/')"
+# migrate au démarrage, puis gunicorn (3 workers, le modèle est préchauffé dans chacun)
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 -w 3 --timeout 60"]

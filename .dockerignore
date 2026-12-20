@@ -1,0 +1,14 @@
+.git
+**/__pycache__
+**/*.pyc
+backend/db.sqlite3
+backend/media
+backend/staticfiles
+data/raw
+data/processed/*.parquet
+data/synthetic/_*.parquet
+agent/state/*
+mobile
+reports
+docs
+.env

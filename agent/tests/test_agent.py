@@ -7,7 +7,6 @@ import json
 from types import SimpleNamespace
 
 import httpx
-import pytest
 
 from agent import analyst, backtest, sources
 from agent.__main__ import run

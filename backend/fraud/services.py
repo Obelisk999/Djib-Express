@@ -24,6 +24,7 @@ import logging
 import threading
 from datetime import timedelta
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 import yaml
 from django.conf import settings
@@ -35,6 +36,9 @@ from fraudml.config import RULES_PATH
 from fraudml.features import compute_features
 from fraudml.rules import RuleEngine
 from fraudml.scoring import FraudScorer, RiskResult
+
+if TYPE_CHECKING:
+    from .models import FraudCase
 
 log = logging.getLogger("fraud")
 _lock = threading.Lock()
@@ -104,6 +108,7 @@ def _events_for(user, since, until):
 def build_context(user, receiver, device_id: str, country: str, now=None) -> tuple[list, list, dict]:
     from accounts.models import Device, LoginEvent
     from wallet.models import Transaction
+
     from .models import Watchlist
 
     now = now or timezone.now()
@@ -191,7 +196,7 @@ def score_operation(user, *, amount: Decimal, tx_type: str, receiver=None, descr
     return res, ra, features
 
 
-def open_case_if_needed(ra) -> "FraudCase | None":
+def open_case_if_needed(ra) -> FraudCase | None:
     from .models import FraudCase
     if ra.decision == "allow":
         return None

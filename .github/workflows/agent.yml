@@ -1,0 +1,28 @@
+# Agent IA de veille : une passe toutes les heures contre le backend de recette.
+# Secrets requis : DJIB_BACKEND_URL, FRAUD_AGENT_TOKEN ; facultatif : ANTHROPIC_API_KEY (sinon heuristique).
+name: agent-veille
+on:
+  schedule: [{cron: "17 * * * *"}]
+  workflow_dispatch:
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions: {actions: write, contents: read}
+    env:
+      PYTHONPATH: "${{ github.workspace }}/ml:${{ github.workspace }}"
+      DJIB_BACKEND_URL: ${{ secrets.DJIB_BACKEND_URL }}
+      FRAUD_AGENT_TOKEN: ${{ secrets.FRAUD_AGENT_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e ml -r agent/requirements.txt
+      - uses: actions/cache@v4             # mémoire de l'agent (articles déjà traités) entre deux passes
+        with: {path: agent/state, key: agent-state-${{ github.run_id }}, restore-keys: agent-state-}
+      - run: python -m agent run
+      - name: Nouvelle famille de fraude → déclencher l'entraînement continu
+        if: hashFiles('agent/state/ct_request.json') != ''
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run ct.yml -f reason="agent : nouvelle famille de fraude" && rm agent/state/ct_request.json
