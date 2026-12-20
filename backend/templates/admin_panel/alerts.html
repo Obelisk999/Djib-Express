@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Alertes IA{% endblock %}
+{% block nav_alerts %}active{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="page-header">
+        <h1>Alertes IA — Anomalies détectées</h1>
+        <div class="ai-badge-header">
+            <div class="ai-dot"></div>
+            <span>Moteur IA actif</span>
+        </div>
+    </div>
+
+    {% if alerts %}
+    <div class="alerts-full-list">
+        {% for alert in alerts %}
+        <div class="alert-full-card {% if alert.is_resolved %}resolved-card{% endif %}">
+            <div class="alert-card-strip"></div>
+            <div class="alert-card-header">
+                <div class="alert-user">
+                    <div class="avatar-sm {% if not alert.is_resolved %}danger-avatar{% endif %}">{{ alert.user.full_name|first|upper }}</div>
+                    <div>
+                        <a href="{% url 'user_detail' alert.user.pk %}" class="user-link">{{ alert.user.djib_id }}</a>
+                        <span>{{ alert.user.full_name }}</span>
+                    </div>
+                </div>
+                <div class="alert-meta">
+                    <div class="score-display">
+                        <span>Score anomalie</span>
+                        <div class="score-bar">
+                            <div class="score-fill-bar" style="width:{% widthratio alert.score 1 100 %}%"></div>
+                        </div>
+                        <strong>{{ alert.score|floatformat:3 }}</strong>
+                    </div>
+                    <span class="alert-time">{{ alert.created_at|date:"d/m/Y à H:i" }}</span>
+                </div>
+            </div>
+
+            <div class="alert-reasons">
+                <div class="alert-reasons-dot"></div>
+                <p>{{ alert.reason }}</p>
+            </div>
+
+            <div class="alert-card-footer">
+                <a href="{% url 'user_detail' alert.user.pk %}" class="btn-investigate">
+                    Voir le profil
+                </a>
+                {% if not alert.is_resolved %}
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="alert_id" value="{{ alert.pk }}">
+                    <button type="submit" class="btn-resolve">
+                        Marquer comme résolu
+                    </button>
+                </form>
+                {% else %}
+                <span class="resolved-tag">&#10003; Résolu</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state success-empty">
+        <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+            </svg>
+        </div>
+        <p>Aucune alerte. Toutes les transactions semblent normales.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,6 +1,0 @@
-<div class="field{% if extra_class %} {{ extra_class }}{% endif %}">
-  <label for="{{ f.id_for_label }}">{{ f.label }}</label>
-  {{ f }}
-  {% if f.help_text %}<span class="help">{{ f.help_text }}</span>{% endif %}
-  {% if f.errors %}<ul class="errorlist">{% for e in f.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-</div>

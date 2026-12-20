@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Historique des transactions{% endblock %}
+{% block nav_hist %}active{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header">
+        <h1>Historique des transactions</h1>
+        <a href="{% url 'user_dashboard' %}" class="btn-back">&#8592; Retour</a>
+    </div>
+
+    {% if transactions %}
+    <div class="tx-table-wrapper">
+        <table class="djib-table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Avec</th>
+                    <th>Montant</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr class="{% if tx.is_anomaly %}row-anomaly{% endif %}">
+                    <td>
+                        {% if tx.transaction_type == 'transfer' %}
+                            {% if tx.sender == user %}
+                            <span class="badge badge-sent">&#8599; Envoyé</span>
+                            {% else %}
+                            <span class="badge badge-received">&#8600; Reçu</span>
+                            {% endif %}
+                        {% elif tx.transaction_type == 'deposit' %}
+                        <span class="badge badge-deposit">+ Dépôt</span>
+                        {% else %}
+                        <span class="badge badge-withdraw">- Retrait</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if tx.transaction_type == 'transfer' %}
+                            {% if tx.sender == user %}{{ tx.receiver.full_name|default:"—" }}
+                            {% else %}{{ tx.sender.full_name|default:"Banque" }}{% endif %}
+                        {% else %}Djib Express{% endif %}
+                    </td>
+                    <td class="{% if tx.sender == user %}amount-neg{% else %}amount-pos{% endif %}">
+                        {% if tx.sender == user %}-{% else %}+{% endif %}{{ tx.amount|floatformat:0 }} Fdj
+                    </td>
+                    <td>{{ tx.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        {% if tx.is_anomaly %}
+                        <span class="status-badge danger" title="{{ tx.anomaly_reason }}">
+                            &#9888; Suspect
+                        </span>
+                        {% else %}
+                        <span class="status-badge success">&#10003; Normal</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+        </div>
+        <p>Aucune transaction trouvée</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mes dépôts{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="page-header">
+        <h1>Mes demandes de dépôt</h1>
+        <a href="{% url 'deposit' %}" class="btn-primary-sm">+ Nouveau dépôt</a>
+    </div>
+
+    {% if deposits %}
+    <div class="tx-table-wrapper">
+        <table class="djib-table">
+            <thead>
+                <tr><th>Date</th><th>Montant</th><th>Plateforme</th><th>Numéro</th><th>Statut</th><th>Note admin</th></tr>
+            </thead>
+            <tbody>
+                {% for d in deposits %}
+                <tr>
+                    <td>{{ d.created_at|date:"d/m/Y H:i" }}</td>
+                    <td class="amount-pos">+{{ d.amount|floatformat:0 }} Fdj</td>
+                    <td>{{ d.get_platform_display }}</td>
+                    <td>{{ d.sender_number }}</td>
+                    <td>
+                        {% if d.status == 'pending' %}<span class="status-badge pending">En attente</span>
+                        {% elif d.status == 'approved' %}<span class="status-badge success">&#10003; Approuvé</span>
+                        {% else %}<span class="status-badge danger">&#10005; Refusé</span>{% endif %}
+                    </td>
+                    <td>{{ d.admin_note|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+            </svg>
+        </div>
+        <p>Aucune demande de dépôt</p>
+        <a href="{% url 'deposit' %}" class="btn-small">Faire un dépôt</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

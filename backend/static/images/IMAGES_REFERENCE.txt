@@ -1,0 +1,30 @@
+<!-- Premium Banking Images Collection for Djib Express -->
+<!-- High-quality, free-to-use images from Pexels and Pixabay -->
+
+IMAGES_MAP = {
+    # Hero Section - Landing Page
+    "hero_main": "https://images.pexels.com/photos/3962286/pexels-photo-3962286.jpeg?auto=compress&cs=tinysrgb&w=1000&h=800&fit=crop",
+    "hero_phone": "https://images.pexels.com/photos/788946/pexels-photo-788946.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    "hero_fintech": "https://images.pexels.com/photos/3778935/pexels-photo-3778935.jpeg?auto=compress&cs=tinysrgb&w=1000",
+
+    # Features Section
+    "feature_transfer": "https://images.pexels.com/photos/3962285/pexels-photo-3962285.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "feature_security": "https://images.pexels.com/photos/3194519/pexels-photo-3194519.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "feature_mobile": "https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "feature_dashboard": "https://images.pexels.com/photos/3863793/pexels-photo-3863793.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "feature_cards": "https://images.pexels.com/photos/4475523/pexels-photo-4475523.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "feature_global": "https://images.pexels.com/photos/3962288/pexels-photo-3962288.jpeg?auto=compress&cs=tinysrgb&w=800",
+
+    # Dashboard Action Buttons
+    "action_send": "https://images.pexels.com/photos/3962284/pexels-photo-3962284.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "action_deposit": "https://images.pexels.com/photos/3879465/pexels-photo-3879465.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "action_withdraw": "https://images.pexels.com/photos/3962280/pexels-photo-3962280.jpeg?auto=compress&cs=tinysrgb&w=600",
+    "action_history": "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=600",
+
+    # CTA Section
+    "cta_main": "https://images.pexels.com/photos/3962289/pexels-photo-3962289.jpeg?auto=compress&cs=tinysrgb&w=1400",
+
+    # Auth Pages
+    "auth_secure": "https://images.pexels.com/photos/3194519/pexels-photo-3194519.jpeg?auto=compress&cs=tinysrgb&w=800",
+    "auth_login": "https://images.pexels.com/photos/5473298/pexels-photo-5473298.jpeg?auto=compress&cs=tinysrgb&w=800",
+}

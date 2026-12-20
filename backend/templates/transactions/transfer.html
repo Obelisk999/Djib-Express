@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Transfert d'argent{% endblock %}
+{% block nav_transfer %}active{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="form-card">
+        <div class="form-card-banner">
+            <img src="{% static 'images/feature_analytics.jpg' %}" alt="">
+            <div class="form-card-banner-text">
+                <h1>Envoyer de l'argent</h1>
+                <p>Transférez instantanément vers un compte Djib Express</p>
+            </div>
+        </div>
+
+        <div class="form-card-body">
+            <div class="balance-display-row">
+                <span>Solde disponible:</span>
+                <strong>{{ request.user.balance|floatformat:0 }} Fdj</strong>
+            </div>
+
+            <form method="post" class="djib-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">ID Destinataire</label>
+                    {{ form.recipient_id }}
+                    <span class="form-hint">Format: DjibXXXXX</span>
+                    {% if form.recipient_id.errors %}
+                    <span class="form-error">{{ form.recipient_id.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Montant (Fdj)</label>
+                    {{ form.amount }}
+                    {% if form.amount.errors %}
+                    <span class="form-error">{{ form.amount.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description (optionnelle)</label>
+                    {{ form.description }}
+                </div>
+
+                <div class="form-warning-box">
+                    <div class="warning-icon-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <strong>Protection IA active</strong>
+                        <p>Chaque transaction est analysée par notre algorithme de détection d'anomalies en temps réel.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Envoyer le transfert
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transfer Info -->
+    <div class="form-side-info">
+        <div class="info-box">
+            <h3>Comment ça marche</h3>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <p>Entrez l'ID Djib du destinataire (ex: Djib12345)</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <p>Indiquez le montant à envoyer</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <p>Confirmez et l'argent est transféré instantanément</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box warning-box">
+            <h3>Important</h3>
+            <ul>
+                <li>Vérifiez l'ID destinataire avant de confirmer</li>
+                <li>Les transferts sont irréversibles</li>
+                <li>Montant minimum: 1 Fdj</li>
+                <li>Les transactions suspectes sont bloquées automatiquement</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

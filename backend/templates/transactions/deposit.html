@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Demande de dépôt{% endblock %}
+{% block nav_dep %}active{% endblock %}
+
+{% block content %}
+<div class="form-page-container">
+    <div class="form-card">
+        <div class="form-card-banner">
+            <img src="{% static 'images/feature_transfer.jpg' %}" alt="">
+            <div class="form-card-banner-text">
+                <h1>Demande de dépôt</h1>
+                <p>Rechargez votre compte Djib Express via mobile money</p>
+            </div>
+        </div>
+
+        <div class="form-card-body">
+            <!-- Step 1 -->
+            <div class="deposit-step">
+                <div class="step-header">
+                    <span class="step-badge">1</span>
+                    <h3>Envoyez l'argent à l'administrateur</h3>
+                </div>
+
+                <div class="wallets-grid-small">
+                    <div class="wallet-info-card" data-platform="waafi">
+                        <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi">
+                        <div>
+                            <strong>Waafi</strong>
+                            <span>{{ wallet_info.waafi.number }}</span>
+                        </div>
+                    </div>
+                    <div class="wallet-info-card" data-platform="saba">
+                        <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba">
+                        <div>
+                            <strong>Saba</strong>
+                            <span>{{ wallet_info.saba.number }}</span>
+                        </div>
+                    </div>
+                    <div class="wallet-info-card" data-platform="cac">
+                        <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC">
+                        <div>
+                            <strong>CAC Bank</strong>
+                            <span>{{ wallet_info.cac.number }}</span>
+                        </div>
+                    </div>
+                    <div class="wallet-info-card" data-platform="dmoney">
+                        <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money">
+                        <div>
+                            <strong>D-Money</strong>
+                            <span>{{ wallet_info.dmoney.number }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="deposit-step">
+                <div class="step-header">
+                    <span class="step-badge">2</span>
+                    <h3>Soumettez votre demande avec la preuve</h3>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" class="djib-form">
+                    {% csrf_token %}
+
+                    <div class="form-row two-cols">
+                        <div class="form-group">
+                            <label class="form-label">Montant envoyé (Fdj)</label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                            <span class="form-error">{{ form.amount.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Plateforme utilisée</label>
+                            {{ form.platform }}
+                            {% if form.platform.errors %}
+                            <span class="form-error">{{ form.platform.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Votre numéro expéditeur</label>
+                        {{ form.sender_number }}
+                        {% if form.sender_number.errors %}
+                        <span class="form-error">{{ form.sender_number.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Capture d'écran du transfert</label>
+                        <div class="file-upload-area" id="fileArea">
+                            <div style="width:52px;height:52px;border-radius:12px;background:rgba(212,167,106,0.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 0.8rem;color:var(--beige);">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                                </svg>
+                            </div>
+                            <p>Glissez votre capture ici ou <span class="upload-link">cliquez pour sélectionner</span></p>
+                            <span class="upload-hint">JPG, PNG, WEBP acceptés</span>
+                            {{ form.screenshot }}
+                        </div>
+                        {% if form.screenshot.errors %}
+                        <span class="form-error">{{ form.screenshot.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        Soumettre la demande
+                    </button>
+                </form>
+            </div>
+
+            <div class="deposit-notice">
+                <div class="notice-dot"></div>
+                <p>Votre demande sera traitée par l'administrateur dans les plus brefs délais. Vous serez notifié dès validation.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const area = document.getElementById('fileArea');
+        const input = e.target;
+        area.innerHTML = '';
+        const p = document.createElement('p');
+        p.textContent = file.name;
+        p.style.color = '#22C55E';
+        area.appendChild(p);
+        area.appendChild(input);
+    }
+});
+</script>
+{% endblock %}

@@ -1,14 +1,24 @@
 from django.contrib import admin
-
-from .models import Device, LoginEvent, User
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from .models import User
 
 
 @admin.register(User)
-class UserAdmin(admin.ModelAdmin):
-    list_display = ("djib_id", "full_name", "email", "balance", "held_balance", "is_blocked", "is_analyst")
-    search_fields = ("djib_id", "full_name", "email", "phone")
-    list_filter = ("is_blocked", "is_analyst")
+class UserAdmin(BaseUserAdmin):
+    list_display = ('djib_id', 'full_name', 'email', 'phone', 'balance', 'is_blocked', 'is_admin', 'created_at')
+    list_filter = ('is_blocked', 'is_admin', 'is_staff')
+    search_fields = ('djib_id', 'email', 'full_name', 'phone')
+    ordering = ('-created_at',)
 
+    fieldsets = (
+        (None, {'fields': ('email', 'password')}),
+        ('Informations personnelles', {'fields': ('full_name', 'phone', 'address', 'djib_id', 'balance')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_admin', 'is_superuser', 'is_blocked', 'blocked_reason')}),
+    )
 
-admin.site.register(Device)
-admin.site.register(LoginEvent)
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('email', 'full_name', 'phone', 'address', 'password1', 'password2'),
+        }),
+    )

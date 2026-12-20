@@ -1,6 +1,0 @@
-{% for m in messages %}
-<div class="flash {{ m.tags }}" role="{% if m.level >= 30 %}alert{% else %}status{% endif %}">
-  <svg class="icon"><use href="#i-{% if m.level >= 40 %}x{% elif m.level >= 30 %}pause{% else %}check{% endif %}"/></svg>
-  <div>{{ m }}</div>
-</div>
-{% endfor %}
