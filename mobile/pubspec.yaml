@@ -1,0 +1,26 @@
+name: djib_express
+description: >-
+  Djib Express — portefeuille mobile money avec contrôle anti-fraude en direct.
+  Application jumelle du site Django : même design system « Assal », même API REST v1.
+publish_to: "none"
+version: 2.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2                    # appels REST
+  provider: ^6.1.2                # état global (session, règles)
+  flutter_secure_storage: ^9.2.2  # jeton d'API chiffré (Keystore / Keychain)
+  google_fonts: ^6.2.1            # Bricolage Grotesque + Atkinson Hyperlegible
+  image_picker: ^1.1.2            # justificatif de dépôt
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
