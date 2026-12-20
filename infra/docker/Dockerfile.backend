@@ -16,4 +16,4 @@ USER djib
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/v1/rules/version/')"
 # migrate au démarrage, puis gunicorn (3 workers, le modèle est préchauffé dans chacun)
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 -w 3 --timeout 60"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn djib_express.wsgi -b 0.0.0.0:8000 -w 3 --timeout 60"]
