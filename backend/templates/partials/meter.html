@@ -1,0 +1,19 @@
+{# Jauge de risque — l'élément signature. Mise à jour par static/js/app.js (paintMeter). #}
+<aside class="meter" id="{{ meter_id|default:'risk-meter' }}" data-decision="allow" aria-live="polite">
+  <h3>{{ meter_title|default:"Contrôle anti-fraude en direct" }}</h3>
+  <div class="gauge">
+    <svg viewBox="0 0 210 118" aria-hidden="true">
+      <path class="track" d="M15 108a90 90 0 0 1 180 0" fill="none" stroke-width="16" stroke-linecap="round"/>
+      <path class="fill" d="M15 108a90 90 0 0 1 180 0" fill="none" stroke-width="16" stroke-linecap="round"
+            stroke-dasharray="282.7" stroke-dashoffset="282.7"/>
+    </svg>
+    <div class="needle-val">0</div>
+  </div>
+  <p class="verdict">{{ meter_idle|default:"Saisissez un montant" }}</p>
+  <ul class="rules"></ul>
+  <div class="split">
+    <div>Règles<b data-k="rules">0</b></div>
+    <div>Modèle comportemental<b data-k="ml">0</b></div>
+  </div>
+  <p class="fine" data-k="version">{{ meter_fine|default:"Simulation : aucun argent ne bouge tant que vous n'avez pas confirmé." }}</p>
+</aside>

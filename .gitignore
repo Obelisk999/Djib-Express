@@ -44,3 +44,4 @@ reports/_build/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+.playwright-mcp/

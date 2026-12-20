@@ -1,0 +1,38 @@
+{% extends "base_client.html" %}
+{% load djib %}
+{% block title %}Envoyer{% endblock %}
+{% block content %}
+<div class="transfer">
+  <form method="post" id="transfer-form" class="panel" novalidate>
+    {% csrf_token %}
+    <h1 style="font-size:2rem">Envoyer de l'argent</h1>
+    <p class="muted">Solde disponible : <b>{{ user.balance|fdj }} Fdj</b></p>
+    {% if form.non_field_errors %}<div class="flash error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+
+    {% if contacts %}
+    <span class="label">Personnes récentes</span>
+    <div class="contacts" style="margin-top:.4rem">
+      {% for c in contacts %}<button type="button" class="contact" data-fill="{{ c.djib_id }}"><span class="avatar">{{ c.full_name|initials }}</span>{{ c.first_name }}</button>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="field">
+      <label for="{{ form.recipient_id.id_for_label }}">{{ form.recipient_id.label }}</label>
+      {{ form.recipient_id }}
+      <span class="recipient-ok" id="recipient-name" aria-live="polite"></span>
+      {% if form.recipient_id.errors %}<ul class="errorlist">{% for e in form.recipient_id.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="field">
+      <label for="{{ form.amount.id_for_label }}">Montant (Fdj)</label>
+      <input class="amount-input" type="number" name="amount" id="{{ form.amount.id_for_label }}" inputmode="numeric" min="100" step="1"
+             placeholder="0" value="{{ form.amount.value|default_if_none:'' }}" required>
+      {% if form.amount.errors %}<ul class="errorlist">{% for e in form.amount.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% include "partials/field.html" with f=form.description %}
+    <button class="btn block" type="submit"><svg class="icon"><use href="#i-send"/></svg>Envoyer maintenant</button>
+    <p class="muted" style="font-size:.86rem;margin-top:1rem">Djib Express ne vous demandera jamais d'envoyer de l'argent pour « débloquer » un gain,
+      un colis ou un compte. Si quelqu'un vous presse au téléphone, raccrochez.</p>
+  </form>
+  {% include "partials/meter.html" %}
+</div>
+{% endblock %}

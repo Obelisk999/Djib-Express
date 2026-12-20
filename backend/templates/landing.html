@@ -1,0 +1,77 @@
+{% extends "base_client.html" %}
+{% load static %}
+{% block title %}Envoyez de l'argent à Djibouti, protégé{% endblock %}
+{% block main_class %}{% endblock %}
+{% block msg_wrap %}wrap{% endblock %}
+{% block content %}
+<section class="wrap hero">
+  <div>
+    <h1>Votre argent ne part que si c'est bien vous.</h1>
+    <p class="lede">Djib Express envoie, reçoit et retire de l'argent entre Waafi, D-Money, Saba et CAC Pay.
+      Chaque transfert est contrôlé en moins d'une seconde, avant que l'argent ne quitte votre compte.</p>
+    <div class="cta">
+      <a class="btn" href="{% url 'register' %}">Ouvrir un compte gratuit</a>
+      <a class="btn ghost" href="{% url 'login' %}">J'ai déjà un compte</a>
+    </div>
+    <div class="wallets" aria-label="Portefeuilles compatibles">
+      <img src="{% static 'img/wallet_waafi.webp' %}" alt="Waafi">
+      <img src="{% static 'img/wallet_dmoney.webp' %}" alt="D-Money">
+      <img src="{% static 'img/wallet_saba.webp' %}" alt="Saba">
+      <img src="{% static 'img/wallet_cac.webp' %}" alt="CAC Pay">
+    </div>
+  </div>
+
+  <div class="demo" id="demo">
+    <div class="demo-body">
+      <h3>Essayez : jouez le fraudeur</h3>
+      <p class="muted" style="margin:0 0 .8rem">Solde fictif : 120 000 Fdj. Activez des signaux et regardez la décision changer.</p>
+      <div class="field">
+        <label for="d-amount">Montant envoyé : <span id="demo-amount">20 000</span> Fdj</label>
+        <input id="d-amount" name="amount" type="range" min="1000" max="120000" step="1000" value="20000">
+      </div>
+      <div class="field">
+        <label for="d-desc">Motif</label>
+        <input id="d-desc" name="desc" type="text" value="Courses du mois">
+      </div>
+      <div class="toggles">
+        <label class="switch">Destinataire jamais payé<input type="checkbox" name="newRecipient"></label>
+        <label class="switch">Nouveau téléphone<input type="checkbox" name="newDevice"></label>
+        <label class="switch">Mot de passe changé aujourd'hui<input type="checkbox" name="pwd"></label>
+        <label class="switch">Carte SIM changée hier<input type="checkbox" name="sim"></label>
+        <label class="switch">Il est 3 h du matin<input type="checkbox" name="night"></label>
+      </div>
+    </div>
+    {% include "partials/meter.html" with meter_id="demo-meter" meter_title="Décision du moteur" meter_fine="Démo simplifiée (5 règles). Le vrai moteur combine 21 règles et un modèle comportemental." %}
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap">
+    <h2>Ce qui se passe entre « Envoyer » et « Envoyé »</h2>
+    <ol class="steps">
+      <li><h3>Votre geste est comparé à vos habitudes</h3>
+        <p>Montant, heure, destinataire, téléphone utilisé : 26 signaux, calculés sur votre propre historique.</p></li>
+      <li><h3>Des règles et un modèle votent</h3>
+        <p>Des règles lisibles repèrent les arnaques connues. Un modèle d'anomalies repère ce qui ne vous ressemble pas.</p></li>
+      <li><h3>L'argent part, attend ou reste</h3>
+        <p>Dans le doute, les fonds sont réservés, pas perdus. Un analyste vérifie et vous prévient.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap facts">
+    <div>
+      <h2>Pensé pour les arnaques d'ici</h2>
+      <p>Faux agents qui demandent un code, SIM-swap, comptes « mules » qui encaissent pour d'autres :
+        nos règles sont mises à jour par une veille automatique des nouvelles méthodes de fraude,
+        relue par notre équipe avant d'être appliquée.</p>
+    </div>
+    <dl>
+      <div><dt>Vous gardez la main</dt><dd>Une opération retenue n'est jamais perdue : elle part après vérification, ou elle vous est rendue.</dd></div>
+      <div><dt>Personne ne vous demandera votre code</dt><dd>Ni Djib Express, ni un agent, ni un « gagnant de tombola ». Jamais.</dd></div>
+      <div><dt>Vos appareils sont connus</dt><dd>Un nouveau téléphone sur votre compte ? Vous le voyez dans Sécurité.</dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock %}

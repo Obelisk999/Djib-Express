@@ -1,0 +1,24 @@
+{% extends "base_client.html" %}
+{% load djib %}
+{% block title %}Alertes{% endblock %}
+{% block content %}
+<h1 style="font-size:2rem">Alertes de sécurité</h1>
+<p class="muted">Les opérations que notre protection a retenues ou refusées, et ce que nous avons décidé.</p>
+<section class="panel">
+  {% for c in cases %}{% with t=c.assessment.transaction ra=c.assessment %}
+  <div class="tx" style="grid-template-columns:42px 1fr auto">
+    <span class="avatar sys"><svg class="icon"><use href="#i-{% if ra.decision == 'block' %}x{% else %}pause{% endif %}"/></svg></span>
+    <span><span class="who">{% if t %}{{ t.get_tx_type_display }} de {{ ra.amount|fdj }} Fdj{% if t.receiver %} à {{ t.receiver.full_name }}{% endif %}{% else %}Opération de {{ ra.amount|fdj }} Fdj{% endif %}</span><br>
+      <span class="meta">{{ c.created_at|date:"j M, H:i" }} · {% for h in ra.hits|slice:":2" %}{{ h.name }}{% if not forloop.last %}, {% endif %}{% empty %}comportement inhabituel{% endfor %}</span></span>
+    <span class="amt" style="font-family:var(--text)">
+      {% if c.status == "open" %}<span class="badge review">En cours de vérification</span>
+      {% elif c.status == "false_positive" %}<span class="badge allow">Vérifié, c'était vous</span>
+      {% elif c.status == "confirmed" %}<span class="badge block">Fraude bloquée</span>
+      {% else %}<span class="badge {{ c.status }}">{{ c.get_status_display }}</span>{% endif %}</span>
+  </div>
+  {% endwith %}{% empty %}
+  <div class="empty"><svg class="icon" style="width:36px;height:36px;margin:0 auto .6rem;color:var(--acacia)"><use href="#i-shield"/></svg>
+    Aucune alerte. Toutes vos opérations sont passées sans difficulté.</div>
+  {% endfor %}
+</section>
+{% endblock %}

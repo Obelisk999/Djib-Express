@@ -1,0 +1,14 @@
+{% extends "base_risk.html" %}
+{% load djib %}
+{% block title %}File de revue{% endblock %}
+{% block content %}
+<header class="risk-head"><div><h1>File de revue</h1><p>Opérations retenues par le moteur, triées par priorité.</p></div></header>
+<nav class="tabs">
+  <a href="?status=open" {% if status == 'open' %}aria-current="true"{% endif %}>À traiter ({{ counts|get:'open'|default:0 }})</a>
+  <a href="?status=escalated" {% if status == 'escalated' %}aria-current="true"{% endif %}>Escaladés ({{ counts|get:'escalated'|default:0 }})</a>
+  <a href="?status=confirmed" {% if status == 'confirmed' %}aria-current="true"{% endif %}>Fraudes confirmées ({{ counts|get:'confirmed'|default:0 }})</a>
+  <a href="?status=false_positive" {% if status == 'false_positive' %}aria-current="true"{% endif %}>Faux positifs ({{ counts|get:'false_positive'|default:0 }})</a>
+  <a href="?status=all" {% if status == 'all' %}aria-current="true"{% endif %}>Tout</a>
+</nav>
+<section class="panel">{% include "riskcenter/_cases_table.html" %}</section>
+{% endblock %}
