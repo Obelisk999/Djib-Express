@@ -1,0 +1,96 @@
+# Djib Express — détection de fraude mobile money, de bout en bout
+
+Projet du M2, cours *Déploiement des modèles d'IA (MLOps)*. Sujet : **Projet 5, détection d'anomalies bancaires
+par apprentissage non supervisé**.
+Binôme : **Abdoulrazak Houssein Mahamoud** & co-auteur·e.
+
+Le sujet demande un Isolation Forest et un OCSVM ou LOF sur le jeu Kaggle *Credit Card Fraud*. Ce dépôt les implémente
+proprement (sans fuite de données, avec seuil par budget d'alertes et tests de modèle), puis les **met en production**
+dans un portefeuille mobile money fictif, *Djib Express*, en appliquant le cycle MLOps du cours :
+
+| | Ce que fait le dépôt |
+|---|---|
+| **Données** | validation automatique, Parquet versionné par empreinte, simulateur Djib à 12 scénarios de fraude |
+| **Modèles** | Isolation Forest, One-Class SVM (Nystroem), LOF *novelty* ; XGBoost comme plafond supervisé |
+| **Règles** | 21 règles YAML versionnées, combinées au ML : décision **avant** le débit, fonds réservés plutôt que perdus |
+| **Registre** | versions, métriques, empreintes, fiche modèle, *quality gates*, champion / challenger, shadow, rollback, ONNX |
+| **Service** | Django (*model-in-service*) ou FastAPI (*model-as-a-service*), avec repli automatique |
+| **Surveillance** | PSI par feature, taux d'alerte, latence, précision des alertes, accord du shadow |
+| **CI / CT** | GitHub Actions : lint, tests et *gates* à chaque push, ré-entraînement planifié avec PR |
+| **Agent IA** | veille RSS, analyse par Claude, règle proposée, backtest, validation humaine, mise à jour à chaud |
+| **Produits** | site Django refait (design « Assal ») et app Flutter jumelle |
+
+## Résultats clés
+
+| Jeu | Modèle | PR-AUC | Rappel |
+|---|---|---|---|
+| Kaggle (test, 47 fraudes) | **Isolation Forest** | **0,279** | 38 % à 0,2 % d'alertes · 64 % à 1 % |
+| | One-Class SVM | 0,100 | 26 % à 0,2 % |
+| | LOF *novelty* | 0,036 | 13 % à 0,2 % |
+| | XGBoost (supervisé, plafond) | 0,762 | 79 % à 0,2 % |
+| Djib (test chronologique, 332 fraudes) | Règles seules | 0,756 | 81 % |
+| | Isolation Forest seul | 0,724 | 77 % |
+| | **Hybride règles + ML** | **0,824** | **86 %**, avec 0,4 % de clients légitimes gelés |
+
+Constat de dérive : sur un split **chronologique** du jeu Kaggle, la PR-AUC de l'Isolation Forest tombe de 0,28 à 0,03.
+Le taux de fraude est divisé par deux en 48 h. C'est la justification concrète de la surveillance et du ré-entraînement continu.
+
+## Démarrer
+
+```bash
+make install                 # ou : pip install -e "ml[train,dev]" -r backend/requirements.txt -r serving/requirements.txt -r agent/requirements.txt
+make demo                    # base de démonstration + http://127.0.0.1:8000
+```
+
+Comptes de démonstration :
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Client | `demo@djibexpress.dj` | `Demo-Djib-2026` |
+| Analyste risque | `analyste@djibexpress.dj` | `Risque-Djib-2026` |
+
+Autres commandes : `make data`, `make train`, `make test`, `make lint`, `make serve` (FastAPI sur :8001/docs),
+`make agent` (une passe de veille hors ligne), `make up` (pile Docker complète).
+
+Le CSV Kaggle n'est pas versionné : placez-le dans `data/raw/` (voir [data/raw/README.md](data/raw/README.md)).
+Les modèles entraînés sont fournis dans `ml/registry/`. Le site fonctionne donc sans réentraîner.
+
+## Organisation
+
+```
+docs/        audit de l'existant, lien cours ↔ projet, plan, règles, architecture, agent
+ml/          package fraudml (données, features, règles, entraînement, registre, monitoring)
+  notebooks/ 01 données · 02 modèles non supervisés · 03 pipeline MLOps (exécutés, commentés)
+  registry/  modèles versionnés (+ ONNX)
+backend/     Django : site client, centre de risque, API REST v1
+serving/     FastAPI : scoring en micro-service
+agent/       agent de veille sur les fraudes
+mobile/      application Flutter
+infra/       Dockerfiles ; docker-compose.yml à la racine
+reports/     rapport PDF, rapport technique DOCX, présentation PPTX
+.github/     CI, CT, agent planifié
+```
+
+## Documentation
+
+1. [Audit du projet existant](docs/01_audit_existant.md)
+2. [Notions du cours appliquées au projet](docs/02_lien_cours_projet.md)
+3. [Plan de refonte](docs/03_plan_refonte.md)
+4. [Règles de détection des fraudes](docs/04_regles_fraude.md)
+5. [Architecture et déploiement](docs/05_architecture.md)
+6. [Agent IA de veille](docs/06_agent_veille.md)
+7. [Application mobile](mobile/README.md)
+
+## Tests
+
+64 tests automatisés : 38 ML, 17 backend, 4 service de scoring, 5 agent (`make test`).
+Ruff ne signale aucune erreur sur tout le dépôt.
+
+## Limites connues
+
+* Les données mobile money sont **synthétiques**. Les performances Djib mesurent la cohérence du système, pas une
+  performance réelle. Il faudra réentraîner sur des transactions réelles étiquetées par les analystes.
+* L'app Flutter n'a pas été compilée sur la machine de développement (SDK absent) : voir [mobile/README.md](mobile/README.md).
+* Les images Docker n'ont pas été construites localement (démon Docker arrêté). Le CI les construit.
+* L'analyse par Claude demande des identifiants (`ant auth login` ou `ANTHROPIC_API_KEY`). Sans eux, l'agent
+  utilise son analyseur heuristique.
