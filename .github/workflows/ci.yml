@@ -1,0 +1,58 @@
+# CI — Intégration continue (cours : « CI : tester et valider le code, les données ET les modèles »)
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install ruff
+      - run: ruff check ml agent serving backend --exclude "*/migrations/*"
+
+  test:
+    runs-on: ubuntu-latest
+    env: {PYTHONPATH: "${{ github.workspace }}/ml:${{ github.workspace }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e "ml[train,dev]" -r backend/requirements.txt -r serving/requirements.txt -r agent/requirements.txt
+      - name: Tests ML (données, features, règles, registre)
+        run: cd ml && python -m pytest -q
+      - name: Tests backend (pré-autorisation, moteur réel, API, agent)
+        run: cd backend && python manage.py test webtests
+      - name: Tests service de scoring et agent
+        run: python -m pytest -q serving/tests agent/tests
+
+  model-gates:
+    # Le modèle en production respecte-t-il toujours les seuils qualité de params.yaml ?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e ml
+      - run: |
+          python - <<'PY'
+          import json, yaml
+          g = yaml.safe_load(open("ml/params.yaml"))["quality_gates"]
+          reg = json.load(open("ml/registry/registry.json"))["models"]
+          m = next(v for v in reg["djib-behavior"]["versions"] if v["version"] == reg["djib-behavior"]["production"])
+          r = m["metrics"]["hybrid_recall_review"]
+          print(f"djib-behavior {m['version']}: rappel hybride {r:.3f} (seuil {g['djib_min_recall_at_budget']})")
+          assert r >= g["djib_min_recall_at_budget"], "Seuil qualité non respecté"
+          PY
+
+  docker:
+    needs: [test]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: {image: [backend, serving, agent]}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/docker/Dockerfile.${{ matrix.image }} -t djib-${{ matrix.image }}:${{ github.sha }} .

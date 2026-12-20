@@ -1,0 +1,16 @@
+# Service de scoring (model-as-a-service).  docker build -f infra/docker/Dockerfile.serving .
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN useradd --create-home djib
+COPY ml/pyproject.toml ml/params.yaml ml/
+COPY ml/fraudml ml/fraudml
+COPY serving/requirements.txt serving/
+RUN pip install -e ./ml -r serving/requirements.txt
+COPY ml/registry ml/registry
+COPY serving serving
+ENV FRAUDML_REGISTRY=/app/ml/registry
+USER djib
+EXPOSE 8001
+HEALTHCHECK CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8001/health')"
+CMD ["uvicorn", "serving.app:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "2"]
