@@ -194,14 +194,13 @@ Corrections par rapport à la version précédente du projet :
     code("""
 from sklearn.preprocessing import RobustScaler
 from sklearn.ensemble import IsolationForest
-from sklearn.svm import OneClassSVM
 from sklearn.linear_model import SGDOneClassSVM
 from sklearn.kernel_approximation import Nystroem
 from sklearn.pipeline import make_pipeline
 from sklearn.neighbors import LocalOutlierFactor
 from fraudml.config import load_params
 from fraudml.data import build_kaggle_dataset, stratified_split, temporal_split, FEATURES_KAGGLE
-from fraudml.evaluate import full_report, threshold_for_budget, metrics_at_threshold, robustness_test
+from fraudml.evaluate import full_report, robustness_test
 
 P = load_params(); kp, seed = P["kaggle"], P["seed"]
 df = build_kaggle_dataset()
