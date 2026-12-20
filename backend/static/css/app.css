@@ -368,3 +368,5 @@ table.data td a, table.data td b { white-space: nowrap; }
 .decision-bar { margin: 1.4rem 0; }
 @media (max-width: 980px) { .risk-shell { background: none; } }
 .cols > .panel + .panel, .grid-2 > .panel + .panel, .case-grid > .panel + .panel { margin-top: 0; }
+.risk .tabs a[aria-current=true] { background: var(--ghoubbet); border-color: var(--ghoubbet); color: #fff; }
+.cols, .grid-2 { align-items: start; }

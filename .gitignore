@@ -45,3 +45,5 @@ reports/_build/
 Thumbs.db
 .claude/settings.local.json
 .playwright-mcp/
+agent/state/*
+!agent/state/.gitkeep

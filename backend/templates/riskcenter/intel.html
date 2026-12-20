@@ -27,14 +27,17 @@
       <code style="font-size:.82rem;color:#C9D6E0">{{ r.when|cond }}</code>
       <div style="margin-top:.4rem;font-size:.88rem">score {{ r.score|pct }} · action <span class="badge {{ r.action }}">{{ r.action }}</span></div>
       {% if b %}<dl class="kv" style="margin-top:.7rem">
-        <dt>Faux positifs sur trafic normal</dt><dd>{{ b.fp_rate|floatformat:"-4" }}</dd>
-        <dt>Fraudes du scénario détectées</dt><dd>{% if b.recall is not None %}{{ b.recall|pct }} %{% else %}—{% endif %}</dd>
+        <dt>Faux positifs sur trafic normal</dt><dd>{{ b.hits_normal|default:0 }} ({% widthratio b.fp_rate 0.0001 1 %} pour 10 000)</dd>
+        <dt>Fraudes connues détectées</dt><dd>{{ b.hits_fraud|default:0 }}</dd>
+        {% for sc, r in b.by_scenario.items %}<dt>· scénario {{ sc }}</dt><dd>{{ r|pct }} %</dd>{% endfor %}
+        <dt>Fraudes nouvelles (manquées aujourd'hui)</dt><dd>{{ b.new_catches|default:0 }}</dd>
         <dt>Testée sur</dt><dd>{{ b.n|fdj }} opérations</dd>
         <dt>Garde-fou</dt><dd>{% if b.safe %}<span class="badge ok">passé</span>{% else %}<span class="badge alert">trop bruyante</span>{% endif %}</dd>
       </dl>{% endif %}
       {% if i.status == "proposed" or i.status == "analysed" %}
       <form method="post" style="display:flex;gap:.5rem;margin-top:.8rem">{% csrf_token %}<input type="hidden" name="pk" value="{{ i.pk }}">
-        <button class="btn small" name="action" value="approve"><svg class="icon"><use href="#i-check"/></svg>Publier la règle</button>
+        {% if b.safe %}<button class="btn small" name="action" value="approve"><svg class="icon"><use href="#i-check"/></svg>Publier la règle</button>
+        {% else %}<button class="btn ghost small" name="action" value="approve" title="Le backtest juge cette règle trop bruyante">Publier malgré le garde-fou</button>{% endif %}
         <button class="btn ghost small" name="action" value="reject">Rejeter</button></form>
       {% endif %}
     </div>
