@@ -1,4 +1,4 @@
-/// Alertes du client — `client/alerts.html` : chaque contrôle déclenché sur
+/// Alertes du client — `transactions/alerts.html` : chaque contrôle déclenché sur
 /// son compte, avec les raisons en clair et l'issue de la vérification.
 /// En bas, la liste des protections actives (publiques), mise à jour à chaud.
 library;
@@ -23,7 +23,7 @@ class AlertsScreen extends StatelessWidget {
       builder: (context, cases, _) => ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          Text('Alertes', style: Assal.display(26)),
+          Text('Alertes', style: Djib.display(26)),
           const SizedBox(height: 4),
           const Text('Les opérations que notre protection a vérifiées sur votre compte.'),
           const SizedBox(height: 14),
@@ -42,7 +42,7 @@ class AlertsScreen extends StatelessWidget {
                 ListTile(
                   dense: true,
                   leading: Icon(r['origin'] == 'agent' ? Icons.auto_awesome : Icons.shield_outlined,
-                      color: Assal.ghoubbet, size: 20),
+                      color: Djib.gold, size: 20),
                   title: Text('${r['name']}'),
                   subtitle: Text('${r['description'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis),
                 ),
@@ -81,7 +81,7 @@ class _CaseCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(Icons.circle, size: 8, color: Assal.decision(risk['decision'] as String?)),
+                Icon(Icons.circle, size: 8, color: Djib.decision(risk['decision'] as String?)),
                 const SizedBox(width: 8),
                 Expanded(child: Text('${h['name']}')),
               ]),

@@ -66,12 +66,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Ouvrir un compte', style: Assal.display(30)),
+          Text('Ouvrir un compte', style: Djib.display(30)),
           const SizedBox(height: 6),
           const Text('Votre identifiant Djib est créé tout de suite. Partagez-le pour recevoir de l’argent.'),
           const SizedBox(height: 22),
           if (_error != null) ...[
-            Text(_error!, style: const TextStyle(color: Assal.star)),
+            Text(_error!, style: const TextStyle(color: Djib.danger)),
             const SizedBox(height: 12),
           ],
           _field('full_name', 'Nom complet'),
@@ -83,7 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           FilledButton(
             onPressed: _busy ? null : _submit,
             child: _busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.black))
                 : const Text('Créer mon compte'),
           ),
         ],

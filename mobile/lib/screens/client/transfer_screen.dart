@@ -1,4 +1,4 @@
-/// Transfert avec jauge de risque EN DIRECT — `client/transfer.html` + `app.js`.
+/// Transfert avec jauge de risque EN DIRECT — `transactions/transfer.html` + `static/js/main.js`.
 ///
 /// Pendant la saisie, l'app appelle `/risk/preview/` (anti-rebond 350 ms) :
 /// le client voit avant de confirmer si l'opération passera, sera vérifiée ou
@@ -149,7 +149,7 @@ class _TransferScreenState extends State<TransferScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        Text('Envoyer de l’argent', style: Assal.display(26)),
+        Text('Envoyer de l’argent', style: Djib.display(26)),
         const SizedBox(height: 4),
         Text('Solde : ${fdj(user?['balance'])}'),
         const SizedBox(height: 18),
@@ -160,7 +160,7 @@ class _TransferScreenState extends State<TransferScreen> {
             labelText: 'Identifiant Djib du destinataire',
             hintText: 'ex. Djib12345',
             helperText: _recipientName != null ? 'Destinataire : $_recipientName' : null,
-            helperStyle: const TextStyle(color: Assal.acacia, fontWeight: FontWeight.w700),
+            helperStyle: const TextStyle(color: Djib.success, fontWeight: FontWeight.w700),
             errorText: _recipientUnknown ? 'Identifiant inconnu : vérifiez auprès du destinataire.' : null,
           ),
           onChanged: _onRecipient,
@@ -183,10 +183,10 @@ class _TransferScreenState extends State<TransferScreen> {
         RiskMeter(data: _risk, loading: _previewing),
         const SizedBox(height: 16),
         FilledButton(
-          style: _risk?['decision'] == 'block' ? FilledButton.styleFrom(backgroundColor: Assal.star) : null,
+          style: _risk?['decision'] == 'block' ? FilledButton.styleFrom(backgroundColor: Djib.danger) : null,
           onPressed: _sending ? null : _send,
           child: _sending
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.black))
               : Text(_risk?['decision'] == 'block' ? 'Envoyer quand même' : 'Vérifier et envoyer'),
         ),
         const SizedBox(height: 10),

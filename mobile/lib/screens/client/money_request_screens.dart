@@ -1,5 +1,9 @@
-/// Dépôt et retrait via les opérateurs locaux (Waafi, Saba, CAC Pay, D-Money)
-/// — `client/deposit.html` et `client/withdraw.html`.
+/// Dépôt et retrait via les wallets locaux (Waafi, Saba, CAC Bank, D-Money),
+/// comme `transactions/deposit.html` et `transactions/withdraw.html` du site.
+///
+/// Dépôt en 3 étapes : choisir le wallet, payer le numéro Djib Express affiché,
+/// puis envoyer le formulaire avec la capture du paiement (obligatoire).
+/// L'administrateur vérifie la capture et crédite le solde.
 ///
 /// Le retrait passe lui aussi par le moteur anti-fraude (la sortie d'argent est
 /// le moment où une fraude devient irréversible).
@@ -15,18 +19,7 @@ import '../../format.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
-
-class _PlatformPicker extends StatelessWidget {
-  const _PlatformPicker({required this.value, required this.onChanged});
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final e in platforms.entries)
-          ChoiceChip(label: Text(e.value), selected: value == e.key, onSelected: (_) => onChanged(e.key)),
-      ]);
-}
+import '../../widgets/wallets.dart';
 
 class _RequestList extends StatefulWidget {
   const _RequestList(this.load, this.numberKey, {super.key});
@@ -54,7 +47,7 @@ class _RequestListState extends State<_RequestList> {
                 for (final r in rows.take(10))
                   ListTile(
                     dense: true,
-                    title: Text('${fdj(r['amount'])} · ${platforms[r['platform']] ?? r['platform']}'),
+                    title: Text('${fdj(r['amount'])} · ${walletNames[r['platform']] ?? r['platform']}'),
                     subtitle: Text('${r[widget.numberKey]} · ${shortDate(r['created_at'] as String?)}'),
                     trailing: StatusPill(r['status'] as String?, labels[r['status']] ?? '${r['status']}'),
                   ),
@@ -78,6 +71,15 @@ class _DepositScreenState extends State<DepositScreen> {
   XFile? _proof;
   bool _busy = false;
   int _refresh = 0;
+  Map<String, dynamic> _wallets = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<Session>().api.wallets().then((w) {
+      if (mounted) setState(() => _wallets = w);
+    }).catchError((_) {});
+  }
 
   Future<void> _pick() async {
     final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 80);
@@ -90,14 +92,18 @@ class _DepositScreenState extends State<DepositScreen> {
       toast(context, 'Indiquez le montant et le numéro utilisé pour payer.', error: true);
       return;
     }
+    if (_proof == null) {
+      toast(context, 'Joignez la capture du paiement : elle est obligatoire.', error: true);
+      return;
+    }
     setState(() => _busy = true);
     try {
       await context.read<Session>().api.deposit(
             amount: amount,
             platform: _platform,
             senderNumber: _number.text.trim(),
-            proofBytes: _proof == null ? null : await _proof!.readAsBytes(),
-            proofName: _proof?.name ?? 'justificatif.jpg',
+            screenshot: await _proof!.readAsBytes(),
+            fileName: _proof!.name,
           );
       if (!mounted) return;
       toast(context, 'Demande envoyée. Votre solde sera crédité après vérification du paiement.');
@@ -127,11 +133,25 @@ class _DepositScreenState extends State<DepositScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Déposer')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
-        const Text('1. Payez depuis votre opérateur vers le numéro Djib Express 77 00 00 00.\n'
-            '2. Indiquez ici le montant et le numéro utilisé.\n3. Joignez la capture du reçu pour aller plus vite.'),
-        const SizedBox(height: 16),
-        _PlatformPicker(value: _platform, onChanged: (v) => setState(() => _platform = v)),
-        const SizedBox(height: 14),
+        const _Step(1, 'Choisissez votre wallet'),
+        WalletPicker(value: _platform, onChanged: (v) => setState(() => _platform = v)),
+        const _Step(2, 'Envoyez l’argent à ce numéro Djib Express'),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.phone_iphone),
+            title: Text('${(_wallets[_platform] as Map?)?['number'] ?? '…'}', style: Djib.mono(20)),
+            subtitle: Text('${walletNames[_platform]} · bénéficiaire Djib Express'),
+            trailing: IconButton(
+              tooltip: 'Copier le numéro',
+              icon: const Icon(Icons.copy, size: 18),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: '${(_wallets[_platform] as Map?)?['number'] ?? ''}'));
+                toast(context, 'Numéro copié.');
+              },
+            ),
+          ),
+        ),
+        const _Step(3, 'Déclarez le paiement'),
         TextField(
           controller: _amount,
           keyboardType: TextInputType.number,
@@ -147,8 +167,8 @@ class _DepositScreenState extends State<DepositScreen> {
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: _pick,
-          icon: Icon(_proof == null ? Icons.attach_file : Icons.check, color: _proof == null ? null : Assal.acacia),
-          label: Text(_proof == null ? 'Joindre le reçu (facultatif)' : _proof!.name, overflow: TextOverflow.ellipsis),
+          icon: Icon(_proof == null ? Icons.attach_file : Icons.check, color: _proof == null ? null : Djib.success),
+          label: Text(_proof == null ? 'Joindre la capture du paiement' : _proof!.name, overflow: TextOverflow.ellipsis),
         ),
         const SizedBox(height: 16),
         FilledButton(onPressed: _busy ? null : _submit, child: const Text('Envoyer la demande')),
@@ -208,7 +228,8 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Text('Solde disponible : ${fdj(s.user?['balance'])}'),
         const SizedBox(height: 16),
-        _PlatformPicker(value: _platform, onChanged: (v) => setState(() => _platform = v)),
+        const _Step(1, 'Wallet qui recevra l’argent'),
+        WalletPicker(value: _platform, onChanged: (v) => setState(() => _platform = v)),
         const SizedBox(height: 14),
         TextField(
           controller: _amount,
@@ -231,4 +252,24 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
       ]),
     );
   }
+}
+
+class _Step extends StatelessWidget {
+  const _Step(this.n, this.text);
+  final int n;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 18, bottom: 10),
+        child: Row(children: [
+          CircleAvatar(
+            radius: 13,
+            backgroundColor: Djib.gold,
+            child: Text('$n', style: const TextStyle(color: Djib.black, fontWeight: FontWeight.w800, fontSize: 13)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+        ]),
+      );
 }

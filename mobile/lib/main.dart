@@ -1,29 +1,29 @@
-/// Djib Express — application mobile.
+/// Djib Express : application mobile jumelle du site Django.
 ///
 /// Architecture (volontairement simple, lisible pour un projet académique) :
 ///
 ///   lib/
 ///   ├── api/api_client.dart   ← unique point d'accès réseau (API REST v1)
 ///   ├── state/session.dart    ← utilisateur + version des règles (ChangeNotifier)
-///   ├── theme.dart            ← design system « Assal » (identique au site)
+///   ├── theme.dart            ← design system du site : noir chaud, or beige, bruns
 ///   ├── format.dart           ← montants, dates, libellés
-///   ├── widgets/              ← jauge de risque, lignes de transaction…
+///   ├── widgets/              ← jauge de risque, lignes de transaction, wallets…
 ///   └── screens/
 ///       ├── auth/             ← accueil, connexion, inscription
-///       ├── client/           ← espace client (thème clair)
-///       └── risk/             ← centre de risque analyste (thème sombre)
+///       ├── client/           ← espace client (tableau de bord, envoi, dépôt, retrait…)
+///       └── admin/            ← Centre de Contrôle (alertes IA, dépôts, retraits, utilisateurs, veille)
 ///
-/// Le routage suit le rôle renvoyé par l'API : un analyste arrive dans le
-/// centre de risque, un client dans son portefeuille — comme sur le site.
+/// Le routage suit le rôle renvoyé par l'API (`admin` ou `client`), comme la
+/// redirection après connexion du site.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'api/api_client.dart';
+import 'screens/admin/admin_shell.dart';
 import 'screens/auth/welcome_screen.dart';
 import 'screens/client/client_shell.dart';
-import 'screens/risk/risk_shell.dart';
 import 'state/session.dart';
 import 'theme.dart';
 
@@ -39,17 +39,16 @@ class DjibApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<Session>();
-    final analyst = s.loggedIn && s.isAnalyst;
     return MaterialApp(
       title: 'Djib Express',
       debugShowCheckedModeBanner: false,
-      theme: analyst ? Assal.dark : Assal.light,
+      theme: Djib.theme,
       home: !s.ready
           ? const _Splash()
           : !s.loggedIn
               ? const WelcomeScreen()
-              : analyst
-                  ? const RiskShell()
+              : s.isAdmin
+                  ? const AdminShell()
                   : const ClientShell(),
     );
   }
@@ -60,7 +59,13 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Assal.ghoubbet,
-        body: Center(child: Text('Djib Express', style: Assal.display(34, color: Colors.white))),
+        backgroundColor: Djib.black,
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('DJIB', style: Djib.display(42, color: Djib.gold)),
+            const SizedBox(height: 4),
+            Text('EXPRESS', style: Djib.mono(14, color: Djib.gray1)),
+          ]),
+        ),
       );
 }

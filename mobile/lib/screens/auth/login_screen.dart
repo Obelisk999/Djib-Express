@@ -59,15 +59,15 @@ class _LoginScreenState extends State<LoginScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text('Bon retour', style: Assal.display(30)),
+            Text('Bon retour', style: Djib.display(30)),
             const SizedBox(height: 6),
             const Text('Connectez-vous pour envoyer et recevoir.'),
             const SizedBox(height: 22),
             if (_error != null) ...[
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Assal.starSoft, borderRadius: BorderRadius.circular(Assal.rS)),
-                child: Text(_error!, style: const TextStyle(color: Assal.star)),
+                decoration: BoxDecoration(color: Djib.dangerSoft, borderRadius: BorderRadius.circular(Djib.rS)),
+                child: Text(_error!, style: const TextStyle(color: Djib.danger)),
               ),
               const SizedBox(height: 14),
             ],
@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
             FilledButton(
               onPressed: _busy ? null : _submit,
               child: _busy
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.black))
                   : const Text('Se connecter'),
             ),
             const SizedBox(height: 24),
@@ -99,17 +99,17 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Avatar('Abdoulrazak Houssein'),
+                  leading: const Avatar('Abdoulrazack Houssein'),
                   title: const Text('Client'),
                   subtitle: const Text('demo@djibexpress.dj'),
                   onTap: () => _fill('demo@djibexpress.dj', 'Demo-Djib-2026'),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Avatar('Équipe Risque'),
-                  title: const Text('Analyste risque'),
-                  subtitle: const Text('analyste@djibexpress.dj'),
-                  onTap: () => _fill('analyste@djibexpress.dj', 'Risque-Djib-2026'),
+                  leading: const Avatar('Administrateur Djib'),
+                  title: const Text('Administrateur (Centre de Contrôle)'),
+                  subtitle: const Text('admin@djibexpress.dj'),
+                  onTap: () => _fill('admin@djibexpress.dj', 'Admin2024!'),
                 ),
               ],
             ),

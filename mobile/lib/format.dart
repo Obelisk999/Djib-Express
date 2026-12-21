@@ -42,7 +42,7 @@ String shortDate(String? iso) {
   return '${d.day} ${_months[d.month - 1]}, ${two(d.hour)}:${two(d.minute)}';
 }
 
-/// Libellés identiques à `VERDICTS` dans `static/js/app.js`.
+/// Libellés identiques à ceux de la jauge du site (`static/js/main.js`).
 const verdicts = {
   'allow': "Autorisée : rien d'inhabituel",
   'review': 'Autorisée, avec vérification de routine',
@@ -52,4 +52,3 @@ const verdicts = {
 
 const decisionLabels = {'allow': 'Autorisée', 'review': 'Revue', 'hold': 'Gelée', 'block': 'Refusée'};
 
-const platforms = {'waafi': 'Waafi', 'saba': 'Saba', 'cac': 'CAC Pay', 'dmoney': 'D-Money'};
