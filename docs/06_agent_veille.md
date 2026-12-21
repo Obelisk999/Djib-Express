@@ -17,8 +17,8 @@ proposer, et déclenche un ré-entraînement quand une technique n'a pas d'exemp
                 poids borné à [0,05 ; 0,6], action « block » interdite
 5. backtester   rejouer la règle sur 82 557 opérations étiquetées :
                 faux positifs, fraudes touchées, nouvelles détections, rappel par scénario
-6. publier      envoyer au centre de risque (statut « Règle proposée ») ;
-                l'analyste approuve ou rejette, ce qui crée une nouvelle version des règles
+6. publier      envoyer au Centre de Contrôle (statut « Règle proposée ») ;
+                l'administrateur approuve ou rejette, ce qui crée une nouvelle version des règles
 7. ré-entraîner si la technique n'est couverte par aucun scénario synthétique → ct_request.json
                 → le workflow agent.yml déclenche ct.yml
 ```

@@ -51,19 +51,21 @@
 - [x] GitHub Actions : CI (lint + tests), CT (ré-entraînement planifié), veille agent (cron)
 - [x] Rollback de modèle en une commande
 
-## Phase 5 — Site Django refait à neuf 🎨
-- [x] Architecture propre : `accounts`, `wallet`, `fraud`, `intel`, `api` + settings via variables d'environnement
-- [x] Design system « Assal » (sel du lac Assal, basalte, Ghoubbet ; clair pour les clients, sombre pour le centre de risque ; Bricolage Grotesque + Atkinson Hyperlegible)
-- [x] Landing page moderne, auth, dashboard client, transfert avec score en temps réel
-- [x] Centre de risque admin : alertes, file de revue, cas, règles, modèles, veille IA, drift
+## Phase 5 — Site Djib Expresse d'origine, gardé et modernisé 🎨
+- [x] Applications d'origine conservées (`accounts`, `transactions`, `admin_panel`), mêmes URL, pages, textes et images
+- [x] Ajout de `fraud`, `intel`, `api` + settings via variables d'environnement
+- [x] Migration de données testée sur la base d'origine (comptes conservés, références `DX…` attribuées)
+- [x] Identité d'origine modernisée : noir chaud, or beige, bruns ; Playfair Display + Montserrat + Share Tech Mono
+- [x] Landing d'origine, auth, dashboard client, transfert avec jauge de risque en temps réel
+- [x] Centre de Contrôle étendu : graphiques, alertes IA (confirmer / faux positif / escalader), règles, modèles, monitoring, veille IA, simulateur
 - [x] API REST (DRF + token) consommée par Flutter
 - [x] Journal des connexions / appareils (ATO, multi-comptes)
 - [x] Tests Django
 
 ## Phase 6 — Application Flutter (parité avec le site) 📱
-- [x] Même design system (couleurs, typo, composants)
+- [x] Même identité que le site (noir et or, typographies, images et logos des wallets)
 - [x] Écrans : onboarding, login, inscription, dashboard, transfert, dépôt, retrait, historique, alertes, profil
-- [x] Espace admin : centre de risque, file de revue, veille IA
+- [x] Centre de Contrôle : tableau de bord, alertes IA, dépôts et retraits, utilisateurs, veille IA
 - [x] Client API + stockage sécurisé du token + gestion d'erreurs
 - [~] Compilation : Flutter n'est pas installé sur cette machine → `flutter pub get && flutter run` à lancer
 
@@ -75,6 +77,11 @@
 - [x] Publication vers le registre de règles → apps web & mobile mises à jour à chaud
 - [x] Déclenchement du ré-entraînement (Continuous Training) quand un nouveau scénario est intégré
 - [x] Humain dans la boucle : validation admin des règles à fort impact
+
+## Phase 7 bis — App Streamlit d'origine 🧪
+- [x] `streamlit/app.py` repris tel quel (6 onglets, thème brun et or)
+- [x] Protocole corrigé : split avant normalisation, contamination sans étiquettes, évaluation sur le test, ROC-AUC sur le score
+- [x] One-Class SVM ajouté (troisième méthode du cours)
 
 ## Phase 8 — Livrables académiques 📄
 - [x] 3 notebooks commentés (EDA → modèles → pipeline MLOps)

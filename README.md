@@ -18,7 +18,23 @@ dans un portefeuille mobile money fictif, *Djib Express*, en appliquant le cycle
 | **Surveillance** | PSI par feature, taux d'alerte, latence, précision des alertes, accord du shadow |
 | **CI / CT** | GitHub Actions : lint, tests et *gates* à chaque push, ré-entraînement planifié avec PR |
 | **Agent IA** | veille RSS, analyse par Claude, règle proposée, backtest, validation humaine, mise à jour à chaud |
-| **Produits** | site Django refait (design « Assal ») et app Flutter jumelle |
+| **Produits** | le site Django **Djib Expresse d'origine**, gardé (pages, textes, images, identité noir et or) et modernisé, avec son Centre de Contrôle étendu (MLOps) ; l'app Flutter jumelle ; l'app Streamlit d'analyse d'origine, corrigée |
+
+## Ce qui vient du projet d'origine, ce qui a été ajouté
+
+Le dépôt part du site **Djib Expresse** de l'archive `PROJET TP.zip`, sans le réécrire. Ses applications
+(`accounts`, `transactions`, `admin_panel`), ses URL, ses pages, ses textes et ses images sont conservés. Une migration de
+données met à niveau une base existante sans perte (testée sur la base d'origine : les deux comptes sont conservés).
+
+Ce qui a été ajouté par-dessus :
+* **Anti-fraude avant le débit.** Le score est calculé avant que l'argent bouge. Un transfert suspect est mis en attente
+  (fonds réservés), pas perdu. L'administrateur tranche depuis l'alerte : fraude confirmée (remboursement), faux
+  positif (libération) ou escalade.
+* **21 règles versionnées**, combinées au modèle comportemental.
+* **Centre de Contrôle étendu** : tableau de bord en graphiques, alertes IA, règles, modèles (promotion, retour arrière),
+  monitoring, veille IA et simulateur de scénarios.
+* **Interface modernisée** : même palette noir et or, typographie et composants revus, jauge de risque en direct,
+  pages adaptées au mobile.
 
 ## Résultats clés
 
@@ -62,7 +78,8 @@ docs/        audit de l'existant, lien cours ↔ projet, plan, règles, architec
 ml/          package fraudml (données, features, règles, entraînement, registre, monitoring)
   notebooks/ 01 données · 02 modèles non supervisés · 03 pipeline MLOps (exécutés, commentés)
   registry/  modèles versionnés (+ ONNX)
-backend/     Django : site client, centre de risque, API REST v1
+backend/     Django (site Djib Expresse d'origine) : espace client, Centre de Contrôle + MLOps, API REST v1
+streamlit/   app Streamlit d'analyse d'origine (6 onglets), protocole corrigé + One-Class SVM
 serving/     FastAPI : scoring en micro-service
 agent/       agent de veille sur les fraudes
 mobile/      application Flutter
@@ -83,13 +100,13 @@ reports/     rapport PDF, rapport technique DOCX, présentation PPTX
 
 ## Tests
 
-64 tests automatisés : 38 ML, 17 backend, 4 service de scoring, 5 agent (`make test`).
+71 tests automatisés : 38 ML, 24 backend (site, API, Centre de Contrôle), 4 service de scoring, 5 agent (`make test`).
 Ruff ne signale aucune erreur sur tout le dépôt.
 
 ## Limites connues
 
 * Les données mobile money sont **synthétiques**. Les performances Djib mesurent la cohérence du système, pas une
-  performance réelle. Il faudra réentraîner sur des transactions réelles étiquetées par les analystes.
+  performance réelle. Il faudra réentraîner sur des transactions réelles étiquetées par les administrateurs.
 * L'app Flutter n'a pas été compilée sur la machine de développement (SDK absent) : voir [mobile/README.md](mobile/README.md).
 * Les images Docker n'ont pas été construites localement (démon Docker arrêté). Le CI les construit.
 * L'analyse par Claude demande des identifiants (`ant auth login` ou `ANTHROPIC_API_KEY`). Sans eux, l'agent

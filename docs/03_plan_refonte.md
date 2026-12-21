@@ -52,7 +52,7 @@ flowchart LR
 | **S2 — Modèles** | ML Engineer | IF, OCSVM, LOF (novelty), calibration des seuils, benchmark XGBoost, figures, tests de modèle |
 | **S3 — Règles** | ML + métier | 20 règles YAML, moteur, score hybride, tests |
 | **S4 — MLOps** | MLOps | Registre, model card, ONNX, drift, shadow, Docker, GitHub Actions, FastAPI |
-| **S5 — Web** | Designer + backend | Design system, landing, espace client, centre de risque admin, API |
+| **S5 — Web** | Designer + backend | Modernisation du site d'origine (mêmes pages et textes), Centre de Contrôle étendu, API |
 | **S6 — Mobile** | Mobile dev | Application Flutter en parité avec le site |
 | **S7 — Agent** | AI Engineer | Veille, extraction, propositions, backtest, publication, CT |
 | **S8 — Livrables** | Tous | Notebooks, rapport PDF (4 à 7 p.), rapport technique, présentation |
@@ -62,7 +62,7 @@ flowchart LR
 | Décision | Alternative écartée | Raison |
 |---|---|---|
 | Deux familles de modèles : **Kaggle** (V1 à V28, exigence académique) et **comportemental Djib** (features de l'appli) | Brancher le modèle Kaggle sur l'appli | Les features PCA V1 à V28 n'existent pas dans un portefeuille. Les brancher serait un *training/serving skew* garanti. |
-| Seuil choisi par **budget d'alertes** sur la validation | `contamination` égal au vrai taux | Pas de fuite des labels dans l'entraînement, et le seuil correspond à la capacité des analystes |
+| Seuil choisi par **budget d'alertes** sur la validation | `contamination` égal au vrai taux | Pas de fuite des labels dans l'entraînement, et le seuil correspond à la capacité de l'équipe de contrôle |
 | OCSVM via **Nystroem + SGDOneClassSVM** | `OneClassSVM` à noyau RBF exact | Le RBF exact est en O(n²) et inutilisable sur 200 000 lignes |
 | LOF `novelty=True` entraîné sur des données **normales** | LOF entraîné sur un échantillon enrichi en fraudes | Corrige la fuite et permet de scorer de nouvelles transactions |
 | Décision `HOLD` (transaction gelée) | Blocage automatique du compte | IA à haut risque : un humain reste dans la boucle |

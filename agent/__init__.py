@@ -11,7 +11,7 @@ Boucle (toutes les heures en production, cf. .github/workflows/agent.yml) :
                                 validation par le moteur (anti-injection)
     5. BACKTEST    backtest.py  rejouée sur l'historique : taux de faux positifs sur le trafic normal,
                                 fraudes détectées, fraudes NOUVELLES (manquées par les règles actuelles)
-    6. PUBLICATION backend.py   envoyée au centre de risque (revue humaine) ; auto-publication possible
+    6. PUBLICATION backend.py   envoyée au Centre de Contrôle (revue humaine) ; auto-publication possible
                                 uniquement en mode « review » et si le backtest est sûr
     7. CT          state.py     demande de ré-entraînement (Continuous Training) si une nouvelle
                                 famille de fraude apparaît
