@@ -47,3 +47,4 @@ Thumbs.db
 .playwright-mcp/
 agent/state/*
 !agent/state/.gitkeep
+reports/src/build/

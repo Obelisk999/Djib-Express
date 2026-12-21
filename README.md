@@ -84,7 +84,7 @@ serving/     FastAPI : scoring en micro-service
 agent/       agent de veille sur les fraudes
 mobile/      application Flutter
 infra/       Dockerfiles ; docker-compose.yml à la racine
-reports/     rapport PDF, rapport technique DOCX, présentation PPTX
+reports/     rapport (DOCX + PDF) et présentation (PPTX + PDF) au format du projet d'origine
 .github/     CI, CT, agent planifié
 ```
 
