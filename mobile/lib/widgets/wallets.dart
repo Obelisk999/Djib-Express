@@ -36,7 +36,7 @@ class WalletPicker extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: value == e.key ? Djib.s3 : Djib.s1,
                     borderRadius: BorderRadius.circular(Djib.rS),
-                    border: Border.all(color: value == e.key ? Djib.gold : Djib.border, width: value == e.key ? 2 : 1),
+                    border: Border.all(color: value == e.key ? Djib.primary : Djib.border, width: value == e.key ? 2 : 1),
                   ),
                   child: Column(children: [
                     Expanded(

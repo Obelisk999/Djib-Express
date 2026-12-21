@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../format.dart';
 import '../../theme.dart';
+import '../../widgets/motion.dart';
 
 class ReceiptScreen extends StatelessWidget {
   const ReceiptScreen({super.key, required this.result});
@@ -29,7 +30,7 @@ class ReceiptScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Icon(icon, size: 56, color: color),
+          PopIn(child: Icon(icon, size: 64, color: color)),
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: Djib.display(24)),
           const SizedBox(height: 6),
@@ -49,7 +50,7 @@ class ReceiptScreen extends StatelessWidget {
             const SizedBox(height: 14),
             const Card(
               child: ListTile(
-                leading: Icon(Icons.verified_user_outlined, color: Djib.gold),
+                leading: Icon(Icons.verified_user_outlined, color: Djib.primary),
                 title: Text('Votre argent est à l’abri'),
                 subtitle: Text('Pour votre sécurité, ce transfert fait l’objet d’une vérification de routine. '
                     'Il part dès qu’elle est terminée, généralement en moins de 30 minutes.'),

@@ -25,12 +25,23 @@
   /* 1. thème ---------------------------------------------------------------- */
   const setTheme = (t) => {
     root.setAttribute("data-theme", t);
-    try { localStorage.setItem("djib-theme", t); } catch (_) { /* navigation privée */ }
-    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f4ecdf" : "#0d0704";
+    try { localStorage.setItem("djib-theme-v2", t); } catch (_) { /* navigation privée */ }
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f5f8fd" : "#050b18";
     document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   };
-  $$("#themeBtn, [data-theme-toggle]").forEach((b) => b.addEventListener("click", () => {
-    setTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light");
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* bascule de thème : le nouveau thème s'ouvre en cercle depuis le bouton */
+  $$("#themeBtn, [data-theme-toggle]").forEach((b) => b.addEventListener("click", (e) => {
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    if (!document.startViewTransition || calm()) { setTheme(next); return; }
+    const r = b.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("vt-theme");
+    const vt = document.startViewTransition(() => setTheme(next));
+    vt.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 560, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" }));
+    vt.finished.finally(() => root.classList.remove("vt-theme"));
   }));
 
   /* 2. tiroir + pastille de navigation ---------------------------------------- */
@@ -182,9 +193,14 @@
     const paint = () => {
       if (!box) return;
       const v = Math.max(0, Number(amount.value) || 0);
-      $("[data-k=to]", box).textContent = name || (rid.value.trim() || "—");
-      $("[data-k=amount]", box).textContent = fmtN(v);
-      $("[data-k=after]", box).textContent = fmtN(balance - v);
+      /* une valeur qui change glisse brièvement pour montrer ce qui a bougé */
+      const put = (k, t) => {
+        const el = $(`[data-k=${k}]`, box); if (el.textContent === t) return;
+        el.textContent = t; el.classList.toggle("tick", false); void el.offsetWidth; el.classList.toggle("tick", true);
+      };
+      put("to", name || (rid.value.trim() || "—"));
+      put("amount", fmtN(v));
+      put("after", fmtN(balance - v));
       const st = $("[data-k=state]", box), txt = st.querySelector("span");
       st.classList.remove("ok", "bad");
       if (v > balance) { txt.textContent = "Solde insuffisant pour ce montant"; st.classList.add("bad"); }

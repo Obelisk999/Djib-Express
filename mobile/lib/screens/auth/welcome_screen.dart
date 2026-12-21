@@ -20,9 +20,9 @@ class WelcomeScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
           children: [
             Row(children: [
-              Text('DJIB', style: Djib.display(24, color: Djib.gold)),
+              Text('DJIB', style: Djib.display(24, color: Djib.primary)),
               const SizedBox(width: 6),
-              Text('EXPRESS', style: Djib.mono(13, color: Djib.gray1)),
+              Text('EXPRESS', style: Djib.mono(13, color: Djib.muted)),
             ]),
             const SizedBox(height: 22),
             Container(
@@ -30,22 +30,22 @@ class WelcomeScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Djib.s2,
                 borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: Djib.gold.withValues(alpha: .35)),
+                border: Border.all(color: Djib.primary.withValues(alpha: .35)),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const CircleAvatar(radius: 4, backgroundColor: Djib.success),
                 const SizedBox(width: 8),
-                Text('Transferts d’argent à Djibouti', style: t.textTheme.labelMedium?.copyWith(color: Djib.goldLight)),
+                Text('Transferts d’argent à Djibouti', style: t.textTheme.labelMedium?.copyWith(color: Djib.accent)),
               ]),
             ),
             const SizedBox(height: 18),
             Text('Votre argent circule,', style: Djib.display(34)),
-            Text('en toute sécurité.', style: Djib.display(34, color: Djib.gold)),
+            Text('en toute sécurité.', style: Djib.display(34, color: Djib.primary)),
             const SizedBox(height: 14),
             Text(
               'Envoyez, déposez et retirez en francs djiboutiens, où que vous soyez. '
               'Le nom du destinataire s’affiche avant chaque envoi, et votre compte est protégé jour et nuit.',
-              style: t.textTheme.bodyLarge?.copyWith(color: Djib.gray1, height: 1.5),
+              style: t.textTheme.bodyLarge?.copyWith(color: Djib.muted, height: 1.5),
             ),
             const SizedBox(height: 22),
             FilledButton(
@@ -70,7 +70,7 @@ class WelcomeScreen extends StatelessWidget {
             Text('Déposez et retirez via vos wallets', style: Djib.display(22)),
             const SizedBox(height: 6),
             Text('Waafi, Saba, CAC Bank et D-Money : dépôts et retraits depuis votre wallet habituel.',
-                style: t.textTheme.bodyMedium?.copyWith(color: Djib.gray1)),
+                style: t.textTheme.bodyMedium?.copyWith(color: Djib.muted)),
             const SizedBox(height: 12),
             Row(children: [
               for (final w in ['waafi', 'saba', 'cac', 'dmoney'])
@@ -117,14 +117,14 @@ class _Point extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(color: Djib.s2, borderRadius: BorderRadius.circular(Djib.rS)),
-          child: Icon(icon, color: Djib.gold),
+          child: Icon(icon, color: Djib.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: t.textTheme.titleMedium),
             const SizedBox(height: 2),
-            Text(text, style: t.textTheme.bodyMedium?.copyWith(color: Djib.gray1, height: 1.4)),
+            Text(text, style: t.textTheme.bodyMedium?.copyWith(color: Djib.muted, height: 1.4)),
           ]),
         ),
       ]),

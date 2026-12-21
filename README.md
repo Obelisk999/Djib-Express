@@ -18,7 +18,7 @@ dans un portefeuille mobile money fictif, *Djib Express*, en appliquant le cycle
 | **Surveillance** | PSI par feature, taux d'alerte, latence, précision des alertes, accord du shadow |
 | **CI / CT** | GitHub Actions : lint, tests et *gates* à chaque push, ré-entraînement planifié avec PR |
 | **Agent IA** | veille RSS, analyse par Claude, règle proposée, backtest, validation humaine, mise à jour à chaud |
-| **Produits** | le site Django **Djib Expresse d'origine**, gardé (pages, textes, images, identité noir et or) et modernisé, avec son Centre de Contrôle étendu (MLOps) ; l'app Flutter jumelle ; l'app Streamlit d'analyse d'origine, corrigée |
+| **Produits** | le site Django **Djib Expresse d'origine**, gardé (pages, textes, images) et modernisé, avec son Centre de Contrôle étendu (MLOps) ; l'app Flutter jumelle ; l'app Streamlit d'analyse d'origine, corrigée |
 
 ## Ce qui vient du projet d'origine, ce qui a été ajouté
 
@@ -33,8 +33,8 @@ Ce qui a été ajouté par-dessus :
 * **21 règles versionnées**, combinées au modèle comportemental.
 * **Centre de Contrôle étendu** : tableau de bord en graphiques, alertes IA, règles, modèles (promotion, retour arrière),
   monitoring, veille IA et simulateur de scénarios.
-* **Interface modernisée** : même palette noir et or, typographie et composants revus, jauge de risque en direct,
-  pages adaptées au mobile.
+* **Interface modernisée** : palette blanc, bleu et turquoise (« Lagon »), thème clair par défaut et thème nuit,
+  typographie Sora / Manrope, transitions entre pages et animations discrètes, pages adaptées au mobile.
 
 ## Résultats clés
 
@@ -71,6 +71,9 @@ Autres commandes : `make data`, `make train`, `make test`, `make lint`, `make se
 Le CSV Kaggle n'est pas dans git : il est suivi par **DVC** (`data/raw/creditcard.csv.dvc`). Récupérez-le avec
 `dvc pull` si vous avez accès au remote, sinon placez-le dans `data/raw/` (voir [data/raw/README.md](data/raw/README.md)).
 Les modèles entraînés sont fournis dans `ml/registry/`. Le site fonctionne donc sans réentraîner.
+
+**Sur un PC avec Docker et Flutter** : `scripts/run_all.ps1` (Windows) ou `scripts/run_all.sh` lance la pile Docker,
+remplit la démo, prépare et teste l'app Flutter puis l'ouvre. Détails : [scripts/README.md](scripts/README.md).
 
 ### Cycle MLOps (application du cours)
 
@@ -125,9 +128,11 @@ Ruff ne signale aucune erreur sur tout le dépôt.
 
 * Les données mobile money sont **synthétiques**. Les performances Djib mesurent la cohérence du système, pas une
   performance réelle. Il faudra réentraîner sur des transactions réelles étiquetées par les administrateurs.
-* L'app Flutter n'a pas été compilée sur la machine de développement (SDK absent) : voir [mobile/README.md](mobile/README.md).
+* L'app Flutter n'a pas été compilée sur la machine de développement (SDK absent) : `scripts/flutter_setup` la vérifie
+  sur un PC équipé (voir [mobile/README.md](mobile/README.md)).
 * L'export **PMML** du cours n'a pas été fait : `sklearn2pmml` exige Java, absent du poste. ONNX le remplace, avec un test de parité.
 * Le remote DVC et le serveur MLflow sont locaux (pas de stockage partagé).
-* Les images Docker n'ont pas été construites localement (démon Docker arrêté). Le CI les construit.
+* Les images Docker n'ont pas été construites sur la machine de développement (démon Docker arrêté) :
+  `scripts/docker_up` les construit et les vérifie sur un PC équipé.
 * L'analyse par Claude demande des identifiants (`ant auth login` ou `ANTHROPIC_API_KEY`). Sans eux, l'agent
   utilise son analyseur heuristique.

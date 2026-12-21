@@ -17,7 +17,7 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) => CircleAvatar(
         radius: size / 2,
         backgroundColor: Djib.s4,
-        foregroundColor: Djib.gold,
+        foregroundColor: Djib.primary,
         child: Text(initials(name), style: TextStyle(fontWeight: FontWeight.w700, fontSize: size * .36)),
       );
 }
@@ -35,7 +35,7 @@ class StatusPill extends StatelessWidget {
       'held' || 'pending' || 'open' || 'proposed' || 'escalated' || 'hold' => (Djib.warningSoft, Djib.warning),
       'review' => (Djib.soft(Djib.info), Djib.info),
       'blocked' || 'block' || 'rejected' || 'reversed' || 'failed' || 'confirmed' => (Djib.dangerSoft, Djib.danger),
-      _ => (Djib.s3, Djib.gray1),
+      _ => (Djib.s3, Djib.muted),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -86,7 +86,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 12),
         child: Column(children: [
-          Icon(icon, size: 40, color: Djib.gray2),
+          Icon(icon, size: 40, color: Djib.faint),
           const SizedBox(height: 10),
           Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),

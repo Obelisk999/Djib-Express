@@ -1,7 +1,7 @@
 name: djib_express
 description: >-
   Djib Express — portefeuille mobile money avec contrôle anti-fraude en direct.
-  Application jumelle du site Django Djib Expresse : même identité noir et or, même API REST v1.
+  Application jumelle du site Django Djib Express : même palette blanc, bleu et turquoise, même API REST v1.
 publish_to: "none"
 version: 2.0.0+1
 
@@ -14,7 +14,7 @@ dependencies:
   http: ^1.2.2                    # appels REST
   provider: ^6.1.2                # état global (session, règles)
   flutter_secure_storage: ^9.2.2  # jeton d'API chiffré (Keystore / Keychain)
-  google_fonts: ^6.2.1            # Playfair Display + Montserrat + Share Tech Mono (comme le site)
+  google_fonts: ^6.2.1            # Sora + Manrope + Share Tech Mono (comme le site)
   image_picker: ^1.1.2            # capture du paiement (dépôt)
 
 dev_dependencies:

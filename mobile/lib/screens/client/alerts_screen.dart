@@ -34,11 +34,11 @@ class AlertsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           const Card(
             child: Column(children: [
-              ListTile(dense: true, leading: Icon(Icons.verified_user_outlined, color: Djib.gold),
+              ListTile(dense: true, leading: Icon(Icons.verified_user_outlined, color: Djib.primary),
                   title: Text('Chaque opération est vérifiée avant le débit')),
-              ListTile(dense: true, leading: Icon(Icons.person_search_outlined, color: Djib.gold),
+              ListTile(dense: true, leading: Icon(Icons.person_search_outlined, color: Djib.primary),
                   title: Text('Le nom du destinataire s’affiche avant l’envoi')),
-              ListTile(dense: true, leading: Icon(Icons.savings_outlined, color: Djib.gold),
+              ListTile(dense: true, leading: Icon(Icons.savings_outlined, color: Djib.primary),
                   title: Text('En cas de doute, vos fonds restent à l’abri sur votre compte')),
             ]),
           ),

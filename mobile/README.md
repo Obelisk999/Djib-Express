@@ -1,10 +1,17 @@
 # Djib Express : application Flutter
 
-C'est l'application jumelle du site Django Djib Expresse. Elle reprend la même identité (noir chaud,
-or beige, bruns ; Playfair Display, Montserrat, Share Tech Mono), les mêmes images, les mêmes écrans
-et la même API REST v1 (`backend/api/`). Le moteur anti-fraude tourne côté serveur. L'app affiche donc
-**en direct** ce qu'il déciderait (jauge de risque). Elle reçoit aussi les nouvelles règles publiées
-par l'agent IA sans mise à jour du store.
+C'est l'application jumelle du site Django Djib Express. Elle reprend la même identité (palette
+blanc, bleu et turquoise ; Sora, Manrope, Share Tech Mono), les mêmes images, les mêmes écrans et la
+même API REST v1 (`backend/api/`). Le moteur anti-fraude tourne côté serveur : l'espace client ne
+parle que de sécurité, le Centre de Contrôle (administrateurs) voit les alertes. Les nouvelles règles
+publiées par l'agent IA s'appliquent sans mise à jour du store.
+
+Mouvement (`lib/widgets/motion.dart`) : transitions entre écrans en fondu et glissement, fondu entre
+onglets, solde qui défile jusqu'à sa valeur, entrée échelonnée des blocs, boutons qui s'enfoncent au
+toucher. Tout est coupé si le téléphone demande moins d'animations.
+
+Lancer et tester sur un PC équipé de Flutter : `scripts/flutter_setup` puis `scripts/flutter_run`
+(voir [../scripts/README.md](../scripts/README.md)).
 
 ## Écrans
 

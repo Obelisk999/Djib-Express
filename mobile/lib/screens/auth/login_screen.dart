@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
             FilledButton(
               onPressed: _busy ? null : _submit,
               child: _busy
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.black))
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.onPrimary))
                   : const Text('Se connecter'),
             ),
             const SizedBox(height: 24),

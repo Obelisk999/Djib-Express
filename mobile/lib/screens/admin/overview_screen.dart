@@ -101,7 +101,7 @@ class _Kpi extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Text(label, style: Theme.of(context).textTheme.bodySmall),
-              FittedBox(child: Text(value, style: Djib.display(26, color: accent ?? Djib.gold))),
+              FittedBox(child: Text(value, style: Djib.display(26, color: accent ?? Djib.primary))),
             ]),
           ),
         ),
