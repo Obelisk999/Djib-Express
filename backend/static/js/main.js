@@ -26,7 +26,7 @@
   const setTheme = (t) => {
     root.setAttribute("data-theme", t);
     try { localStorage.setItem("djib-theme-v2", t); } catch (_) { /* navigation privée */ }
-    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f3f6fc" : "#061436";
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#3a0fa8" : "#24096a";
     document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   };
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -70,6 +70,10 @@
     nav.addEventListener("mouseleave", home);
     addEventListener("resize", debounce(home, 150));
   }
+
+  /* 2 bis. barre du haut : opaque dès que la page défile sous le bandeau violet */
+  const onScrollTop = () => document.body.classList.toggle("scrolled", window.scrollY > 12);
+  addEventListener("scroll", onScrollTop, { passive: true }); onScrollTop();
 
   /* 3. progression entre pages ------------------------------------------------ */
   const bar = $("#routeBar");
@@ -247,7 +251,7 @@
   const chartTheme = () => {
     if (!window.Chart) return;
     const C = Chart.defaults;
-    C.color = cssVar("--text-2"); C.font.family = "Manrope, sans-serif"; C.font.weight = 600; C.borderColor = cssVar("--line");
+    C.color = cssVar("--text-2"); C.font.family = "'Plus Jakarta Sans', sans-serif"; C.font.weight = 600; C.borderColor = cssVar("--line");
     C.maintainAspectRatio = false; C.elements.arc.borderColor = cssVar("--surface"); C.elements.arc.borderWidth = 3;
     C.animation = reduced ? false : { duration: 1100, easing: "easeOutQuart" };
     C.plugins.tooltip.backgroundColor = cssVar("--surface-3"); C.plugins.tooltip.titleColor = cssVar("--text"); C.plugins.tooltip.bodyColor = cssVar("--text-2");

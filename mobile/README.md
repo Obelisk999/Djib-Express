@@ -1,7 +1,7 @@
 # Djib Express : application Flutter
 
 C'est l'application jumelle du site Django Djib Express. Elle reprend la même identité (palette
-blanc, bleu et turquoise en aplats ; Sora, Manrope, Share Tech Mono ; logo D traversé d'une flèche turquoise), les mêmes images, les mêmes écrans et la
+blanc, violet et encre bleu nuit ; police Plus Jakarta Sans ; logo D traversé d'une flèche lilas), les mêmes images, les mêmes écrans et la
 même API REST v1 (`backend/api/`). Le moteur anti-fraude tourne côté serveur : l'espace client ne
 parle que de sécurité, le Centre de Contrôle (administrateurs) voit les alertes. Les nouvelles règles
 publiées par l'agent IA s'appliquent sans mise à jour du store.
