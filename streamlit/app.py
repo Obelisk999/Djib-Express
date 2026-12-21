@@ -1,17 +1,25 @@
-import streamlit as st
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
-import seaborn as sns
-from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import IsolationForest
-from sklearn.neighbors import LocalOutlierFactor
-from sklearn.svm import OneClassSVM
-from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, precision_score, recall_score, f1_score
-from sklearn.decomposition import PCA
-from sklearn.model_selection import train_test_split
 import warnings
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from sklearn.decomposition import PCA
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import (
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import OneClassSVM
+
+import streamlit as st
+
 warnings.filterwarnings('ignore')
 
 # ─── Helper: interpretation card ────────────────────────────────────────────
@@ -539,7 +547,7 @@ def plot_distributions(df):
     df2 = df.copy()
     df2['Amount'] = pd.to_numeric(df2['Amount'], errors='coerce')
     bp_data = [df2[df2['Class']==0]['Amount'].dropna(), df2[df2['Class']==1]['Amount'].dropna()]
-    bp = axes[1,1].boxplot(bp_data, labels=['Normal', 'Fraude'],
+    axes[1,1].boxplot(bp_data, labels=['Normal', 'Fraude'],
                       boxprops=dict(color=BROWN_DARK),
                       medianprops=dict(color=RUST, linewidth=2),
                       whiskerprops=dict(color=BROWN_MID),
@@ -558,7 +566,6 @@ def plot_correlation(df):
     corr = df_corr.corr()
     fig, ax = plt.subplots(figsize=(11, 7))
     mask = np.triu(np.ones_like(corr, dtype=bool))
-    cmap = sns.diverging_palette(20, 40, s=60, l=70, as_cmap=True)
     sns.heatmap(corr, annot=True, fmt='.2f', cmap='RdYlBu_r', center=0,
                 mask=mask, linewidths=0.5, annot_kws={'size':8}, ax=ax,
                 linecolor=BEIGE_BG)
@@ -1260,7 +1267,7 @@ with tabs[2]:
     st.pyplot(fig, use_container_width=True); plt.close()
 
     # ── Interprétation auto : PCA ──
-    show_interpretation(f"""
+    show_interpretation("""
     La projection <b>PCA 2D</b> compresse les 30 dimensions d'origine en 2 axes qui conservent
     le maximum de variance. C'est une approximation visuelle, pas la « vraie » structure des données,
     mais elle permet de voir si les anomalies forment des groupes isolés ou si elles sont dispersées
@@ -1358,7 +1365,7 @@ with tabs[3]:
     en production : au lieu de classer toutes les transactions en fraude/pas fraude, on priorise
     les k plus suspectes pour une revue humaine.
     <br><br>
-    {'✓ <b>Résultat satisfaisant</b> : le modèle arrive à concentrer les vraies fraudes en tête de liste.' if _hit_rate_top >= 50 else '⚠ <b>À nuancer</b> : beaucoup de transactions du top 10 ne sont pas de vraies fraudes. Essayez de réduire le taux de contamination ou d\'augmenter le dataset.'}
+    {'✓ <b>Résultat satisfaisant</b> : le modèle arrive à concentrer les vraies fraudes en tête de liste.' if _hit_rate_top >= 50 else '⚠ <b>À nuancer</b> : beaucoup de transactions du top 10 ne sont pas de vraies fraudes. Essayez de réduire le taux de contamination ou d’augmenter le dataset.'}
     """, title="Interprétation — Top 10 anomalies")
 
     c1, c2, c3 = st.columns(3)
@@ -1420,7 +1427,7 @@ with tabs[4]:
         ({m_iso['roc_auc']:.3f} vs {m_lof['roc_auc']:.3f})
         <br><br>
         L'écart de ROC-AUC entre les deux modèles est de <span class="highlight">{_gap_auc:.3f}</span>
-        — {'c\'est un écart significatif' if _gap_auc > 0.05 else 'les deux modèles sont très proches en performance globale'}.
+        — {'c’est un écart significatif' if _gap_auc > 0.05 else 'les deux modèles sont très proches en performance globale'}.
         <br><br>
         <b>Protocole :</b> les deux modèles sont ajustés sur le train et évalués sur
         <u>le même jeu de test</u> ({len(r['y_test']):,} lignes, jamais vues à l'apprentissage).
