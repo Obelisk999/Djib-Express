@@ -20,9 +20,13 @@ class WelcomeScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
           children: [
             Row(children: [
-              Text('DJIB', style: Djib.display(24, color: Djib.primary)),
-              const SizedBox(width: 6),
-              Text('EXPRESS', style: Djib.mono(13, color: Djib.muted)),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset('assets/images/logo_mark.png', width: 38, height: 38),
+              ),
+              const SizedBox(width: 10),
+              Text('Djib ', style: Djib.display(22)),
+              Text('Express', style: Djib.display(22, color: Djib.primary)),
             ]),
             const SizedBox(height: 22),
             Container(
