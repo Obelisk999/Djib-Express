@@ -1,44 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
-  <!-- Outer circle background -->
-  <circle cx="300" cy="280" r="250" fill="#E5C89F" opacity="0.3"/>
-
-  <!-- Main circle with stroke -->
-  <circle cx="300" cy="280" r="240" fill="none" stroke="#6B4226" stroke-width="35"/>
-
-  <!-- Hand/arc at bottom -->
-  <path d="M 150 420 Q 200 480 300 490 Q 400 480 450 420" fill="#6B4226" stroke="none"/>
-
-  <!-- Phone -->
-  <rect x="180" y="160" width="80" height="140" rx="8" fill="#E5C89F" stroke="#6B4226" stroke-width="4"/>
-  <circle cx="220" cy="195" r="8" fill="#D4A76A"/>
-  <line x1="195" y1="215" x2="245" y2="215" stroke="#6B4226" stroke-width="2"/>
-  <line x1="195" y1="225" x2="245" y2="225" stroke="#6B4226" stroke-width="2"/>
-  <text x="220" y="250" font-size="24" font-weight="bold" fill="#6B4226" text-anchor="middle" font-family="Orbitron">D</text>
-
-  <!-- Arrow -->
-  <path d="M 270 220 Q 320 180 360 200" fill="none" stroke="#8B5E3C" stroke-width="6" stroke-linecap="round" marker-end="url(#arrowhead)"/>
-
-  <!-- Money/Card -->
-  <rect x="340" y="160" width="110" height="70" rx="6" fill="#D4A76A" stroke="#6B4226" stroke-width="4"/>
-  <circle cx="395" cy="180" r="20" fill="none" stroke="#6B4226" stroke-width="3"/>
-  <text x="395" y="190" font-size="14" font-weight="bold" fill="#6B4226" text-anchor="middle" font-family="Orbitron">FC</text>
-  <line x1="360" y1="210" x2="380" y2="210" stroke="#6B4226" stroke-width="2"/>
-  <line x1="360" y1="220" x2="380" y2="220" stroke="#6B4226" stroke-width="2"/>
-
-  <!-- Arrow marker definition -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-label="Djib Express">
   <defs>
-    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-      <polygon points="0 0, 10 3, 0 6" fill="#8B5E3C"/>
-    </marker>
+    <linearGradient id="lx-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F6BF0"/><stop offset=".5" stop-color="#2747D6"/><stop offset="1" stop-color="#16238F"/>
+    </linearGradient>
+    <linearGradient id="lx-or" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#F2A516"/>
+    </linearGradient>
   </defs>
-
-  <!-- Text: Djib Expresse -->
-  <text x="300" y="560" font-size="72" font-weight="bold" fill="#6B4226" text-anchor="middle" font-family="Orbitron" letter-spacing="2">Djib Expresse</text>
-
-  <!-- Tagline -->
-  <text x="300" y="610" font-size="20" fill="#8B5E3C" text-anchor="middle" font-family="Rajdhani" letter-spacing="1">TRANSFÉREZ VOTRE ARGENT, EN UN CLIN D'ŒIL</text>
-
-  <!-- Decorative underline -->
-  <line x1="280" y1="630" x2="320" y2="630" stroke="#D4A76A" stroke-width="4"/>
-  <circle cx="300" cy="630" r="3" fill="#D4A76A"/>
+  <g transform="translate(4 4) scale(1.1667)">
+    <rect width="48" height="48" rx="13" fill="url(#lx-bg)"/>
+    <path fill="#fff" fill-rule="evenodd" d="M15 11.5h9.6c7.6 0 12.9 5.1 12.9 12.5s-5.3 12.5-12.9 12.5H15zM20.4 16.6v14.8h4c4.6 0 7.7-2.9 7.7-7.4s-3.1-7.4-7.7-7.4z"/>
+    <path d="M14.6 24h11.1" fill="none" stroke="#2846D2" stroke-width="7"/>
+    <path d="M8.5 24h17.2m-5-5 5 5-5 5" fill="none" stroke="url(#lx-or)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path fill="#FFD36B" d="M39 6.6l.95 1.95 2.15.31-1.55 1.51.37 2.14L39 11.5l-1.92 1.01.37-2.14-1.55-1.51 2.15-.31z"/>
+  </g>
+  <text x="76" y="41" font-family="Sora, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-.5" fill="#0F1533">Djib <tspan fill="#2747D6">Express</tspan></text>
+  <rect x="77" y="49" width="34" height="3.5" rx="1.75" fill="#F2A516"/>
 </svg>

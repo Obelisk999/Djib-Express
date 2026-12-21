@@ -1,8 +1,8 @@
 /// Design system Djib Express, identique au site (`backend/static/css/main.css`).
 ///
-/// Palette « Lagon » : blanc, bleu de confiance et turquoise (le golfe de
-/// Tadjourah). Thème clair : fond blanc bleuté, cartes blanches, bleu pour les
-/// actions, turquoise pour les accents, bleu nuit pour la carte de solde.
+/// Palette « Bleu roi & Or » : blanc, bleu roi (confiance, actions) et or
+/// ambre (montants, accents, rappel de l'étoile du logo). Thème clair : fond
+/// blanc, cartes blanches, carte de solde en dégradé bleu roi.
 /// Trois polices, chacune avec un rôle :
 ///  * Sora pour les titres et les montants,
 ///  * Manrope pour l'interface,
@@ -17,29 +17,29 @@ import 'widgets/motion.dart';
 
 class Djib {
   // Fond et surfaces (du fond de page aux surfaces les plus marquées).
-  static const bg = Color(0xFFF5F8FD);
+  static const bg = Color(0xFFF6F7FB);
   static const s1 = Color(0xFFFFFFFF);
-  static const s2 = Color(0xFFF3F7FD);
-  static const s3 = Color(0xFFE9F0FB);
-  static const s4 = Color(0xFFDCE7F8);
-  static const s5 = Color(0xFFC9D8F2);
-  static const border = Color(0xFFE1E8F3);
+  static const s2 = Color(0xFFF4F5FC);
+  static const s3 = Color(0xFFECEEFA);
+  static const s4 = Color(0xFFDFE3F8);
+  static const s5 = Color(0xFFCBD1F2);
+  static const border = Color(0xFFE3E6F3);
 
-  // Bleu (actions), turquoise (accents), bleu nuit (carte de solde).
-  static const primary = Color(0xFF1F4FD8);
-  static const primaryDark = Color(0xFF173CA8);
-  static const primaryLight = Color(0xFF3B74F0);
+  // Bleu roi (actions), or ambre (accents, montants), bleu nuit (carte de solde).
+  static const primary = Color(0xFF2747D6);
+  static const primaryDark = Color(0xFF1D36B0);
+  static const primaryLight = Color(0xFF4F6BF0);
   static const onPrimary = Color(0xFFFFFFFF);
-  static const accent = Color(0xFF0D9488);
-  static const accentLight = Color(0xFF5EEAD4);
-  static const navy = Color(0xFF0B1F4D);
-  static const navyDeep = Color(0xFF061233);
+  static const accent = Color(0xFFB8730A);
+  static const accentLight = Color(0xFFF5B021);
+  static const navy = Color(0xFF0E1442);
+  static const navyDeep = Color(0xFF080B2B);
 
   // Texte.
-  static const ink = Color(0xFF0B1A36);
-  static const body = Color(0xFF2C3D5E);
-  static const muted = Color(0xFF5B6E91);
-  static const faint = Color(0xFF8796B3);
+  static const ink = Color(0xFF0F1533);
+  static const body = Color(0xFF2E3455);
+  static const muted = Color(0xFF5C6285);
+  static const faint = Color(0xFF8D92AD);
 
   // États.
   static const success = Color(0xFF15803D);
@@ -55,7 +55,7 @@ class Djib {
 
   /// Dégradé de la carte de solde et des bandeaux de marque.
   static const cardGradient = LinearGradient(
-    colors: [Color(0xFF2F6BFF), Color(0xFF1838A8), navyDeep],
+    colors: [Color(0xFF4F6BF0), Color(0xFF2747D6), navy],
     stops: [0, .55, 1],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

@@ -5,7 +5,7 @@
 ///   lib/
 ///   ├── api/api_client.dart   ← unique point d'accès réseau (API REST v1)
 ///   ├── state/session.dart    ← utilisateur + version des règles (ChangeNotifier)
-///   ├── theme.dart            ← design system du site : blanc, bleu, turquoise
+///   ├── theme.dart            ← design system du site : blanc, bleu roi, or ambre
 ///   ├── format.dart           ← montants, dates, libellés
 ///   ├── widgets/              ← jauge, lignes de transaction, wallets, mouvement…
 ///   └── screens/
@@ -62,9 +62,9 @@ class _Splash extends StatelessWidget {
         backgroundColor: Djib.bg,
         body: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('DJIB', style: Djib.display(42, color: Djib.primary)),
-            const SizedBox(height: 4),
-            Text('EXPRESS', style: Djib.mono(14, color: Djib.accent)),
+            Image.asset('assets/images/logo_mark.png', width: 96, height: 96),
+            const SizedBox(height: 16),
+            Text('Djib Express', style: Djib.display(26)),
           ]),
         ),
       );

@@ -33,7 +33,7 @@ Ce qui a été ajouté par-dessus :
 * **21 règles versionnées**, combinées au modèle comportemental.
 * **Centre de Contrôle étendu** : tableau de bord en graphiques, alertes IA, règles, modèles (promotion, retour arrière),
   monitoring, veille IA et simulateur de scénarios.
-* **Interface modernisée** : palette blanc, bleu et turquoise (« Lagon »), thème clair par défaut et thème nuit,
+* **Interface modernisée** : palette blanc, bleu roi et or ambre, nouveau logo (un D traversé par une flèche or, avec l'étoile du drapeau), thème clair par défaut et thème nuit,
   typographie Sora / Manrope, transitions entre pages et animations discrètes, pages adaptées au mobile.
 
 ## Résultats clés

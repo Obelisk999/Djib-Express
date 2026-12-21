@@ -5,16 +5,31 @@
     <span class="brand-word">Djib <b>Express</b><small>Banque mobile</small></span>
   </a>
 
+  {% comment %}Carte animée : entrée en 3D, reflet, ondes sans contact ; le nom se remplit pendant la saisie
+     et la carte se retourne pendant la saisie du mot de passe (voir main.js, section 6 bis).{% endcomment %}
   <div class="auth-orbit" aria-hidden="true">
-    <div class="vcard" data-tilt="7">
-      <div class="vcard-top">
-        <span class="vcard-brand"><img src="{% static 'images/mark.svg' %}" alt="">Djib Express</span>
-        <svg class="i vcard-nfc"><use href="#i-nfc"/></svg>
-      </div>
-      <div class="vcard-mid"><span class="chip-ic"></span></div>
-      <div class="vcard-bot">
-        <div class="vcard-holder">Titulaire<b>Votre nom ici</b></div>
-        <span class="vcard-net"><i></i><i></i></span>
+    <div class="card3d" id="authCard">
+      <div class="card3d-flip" data-tilt="7">
+        <div class="vcard card3d-front">
+          <div class="vcard-top">
+            <span class="vcard-brand"><img src="{% static 'images/mark.svg' %}" alt="">Djib Express</span>
+            <svg class="vcard-nfc nfc-waves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/>
+              <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>
+            </svg>
+          </div>
+          <div class="vcard-mid"><span class="chip-ic"></span><span class="vcard-number">Djib ••••• </span></div>
+          <div class="vcard-bot">
+            <div class="vcard-holder">Titulaire<b data-card-name data-default="Votre nom ici">Votre nom ici</b></div>
+            <span class="vcard-net"><i></i><i></i></span>
+          </div>
+          <span class="vcard-sheen"></span>
+        </div>
+        <div class="vcard card3d-back">
+          <span class="vcard-stripe"></span>
+          <div class="vcard-sign"><span>Code secret</span><b data-card-secret>••••••</b></div>
+          <p class="vcard-fine"><svg class="i"><use href="#i-lock"/></svg>Votre mot de passe est protégé : il n'est jamais enregistré en clair.</p>
+        </div>
       </div>
     </div>
   </div>

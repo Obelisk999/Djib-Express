@@ -26,7 +26,7 @@
   const setTheme = (t) => {
     root.setAttribute("data-theme", t);
     try { localStorage.setItem("djib-theme-v2", t); } catch (_) { /* navigation privée */ }
-    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f5f8fd" : "#050b18";
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f6f7fb" : "#070a1f";
     document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   };
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -142,6 +142,27 @@
     $$("[data-spot]").forEach((c) => c.addEventListener("pointermove", (e) => {
       const r = c.getBoundingClientRect(); c.style.setProperty("--sx", `${e.clientX - r.left}px`); c.style.setProperty("--sy", `${e.clientY - r.top}px`);
     }));
+  }
+
+  /* 6 bis. carte de connexion : nom du titulaire en direct, retournement au mot de passe */
+  const authCard = $("#authCard");
+  if (authCard) {
+    const nameEl = $("[data-card-name]", authCard), secret = $("[data-card-secret]", authCard);
+    const src = $("#id_full_name") || $("#id_username");
+    const showName = () => {
+      let v = src ? src.value.trim() : "";
+      if (src && src.id === "id_username") v = v.split("@")[0].replace(/[._-]+/g, " ");
+      v = v.slice(0, 24) || nameEl.dataset.default;
+      if (nameEl.textContent === v) return;
+      nameEl.textContent = v; nameEl.classList.toggle("tick", false); void nameEl.offsetWidth; nameEl.classList.toggle("tick", true);
+    };
+    if (src) { src.addEventListener("input", showName); showName(); }
+    $$("input[type=password]").forEach((p) => {
+      p.addEventListener("focus", () => authCard.classList.add("flipped"));
+      p.addEventListener("blur", () => authCard.classList.toggle("flipped", false));
+      /* seul le nombre de caractères est montré, jamais le mot de passe */
+      p.addEventListener("input", () => { secret.textContent = "•".repeat(Math.min(p.value.length, 12)) || "••••••"; });
+    });
   }
 
   /* 7. mot de passe ------------------------------------------------------------ */
