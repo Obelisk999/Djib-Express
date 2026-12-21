@@ -1,21 +1,29 @@
-{% extends 'base.html' %}
+{% extends 'base_public.html' %}
+{% load static %}
 {% block title %}Connexion{% endblock %}
-{% block body_class %}auth-page{% endblock %}
 {% block content %}
 <div class="auth">
-  <div class="auth-form"><div class="inner">
-    <h1>Connexion</h1>
-    <p class="sub">Accédez à votre espace bancaire sécurisé.</p>
-    <form method="post" class="form" novalidate>
-      {% csrf_token %}
-      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
-      {% include "partials/field.html" with f=form.username label="Email" %}
-      {% include "partials/field.html" with f=form.password label="Mot de passe" %}
-      {% if form.non_field_errors %}<div class="notice danger" role="alert"><div class="grow">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
-      <button type="submit" class="btn block">Se connecter</button>
-    </form>
-    <p class="alt">Pas encore de compte ? <a href="{% url 'register' %}">Créer un compte gratuitement</a></p>
-  </div></div>
-  {% include "partials/auth_visual.html" with image="images/auth_bg.jpg" %}
+  {% include "partials/auth_visual.html" with headline="Bon retour parmi nous." lead="Retrouvez votre solde, vos transferts et l'état de la protection de votre compte." %}
+  <section class="auth-panel">
+    <div class="auth-top">
+      <a class="auth-mini-brand" href="{% url 'landing' %}"><img src="{% static 'images/mark.svg' %}" alt="">Djib <b>Express</b></a>
+      <a class="back" href="{% url 'landing' %}"><svg class="i"><use href="#i-arrow"/></svg>Retour au site</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Changer de thème"><svg class="i theme-sun"><use href="#i-sun"/></svg><svg class="i theme-moon"><use href="#i-moon"/></svg></button>
+    </div>
+    <div class="auth-body"><div class="auth-card">
+      <h1>Connexion</h1>
+      <p class="sub">Accédez à votre espace bancaire sécurisé.</p>
+      <form method="post" class="form" novalidate>
+        {% csrf_token %}
+        {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+        {% include "partials/field.html" with f=form.username label="Adresse e-mail" icon="mail" %}
+        {% include "partials/field.html" with f=form.password label="Mot de passe" icon="lock" reveal=True %}
+        {% if form.non_field_errors %}<div class="notice danger" role="alert"><svg class="i"><use href="#i-alert"/></svg><div class="grow">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+        <button type="submit" class="btn lg block">Se connecter<svg class="i go"><use href="#i-arrow"/></svg></button>
+      </form>
+      <p class="alt">Pas encore de compte ? <a href="{% url 'register' %}"><b>Ouvrir un compte gratuitement</b></a></p>
+      <p class="secure"><svg class="i"><use href="#i-lock"/></svg>Chaque tentative de connexion est enregistrée</p>
+    </div></div>
+  </section>
 </div>
 {% endblock %}

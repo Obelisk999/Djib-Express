@@ -1,19 +1,37 @@
-{% load static %}
-<div class="auth-visual">
-  <img src="{% static image %}" alt="">
-  <div class="copy">
-    <h2>Votre argent, en sécurité maximale</h2>
-    <p>Djib Express utilise l'Intelligence Artificielle pour protéger chaque transaction. Connectez-vous et gérez votre argent en toute confiance.</p>
-    <ul>
-      <li>Chaque transfert contrôlé avant le débit</li>
-      <li>Transfert en 2 secondes</li>
-      <li>Waafi, Saba, CAC Bank, D-Money</li>
-    </ul>
-    <div class="row mt-2">
-      <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi" width="40" height="40" style="border-radius:9px">
-      <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba" width="40" height="40" style="border-radius:9px">
-      <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC Bank" width="40" height="40" style="border-radius:9px">
-      <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money" width="40" height="40" style="border-radius:9px">
+{% load static %}{# Panneau de marque des pages de connexion et d'inscription (toujours sombre, quel que soit le thème). #}
+<aside class="auth-brand">
+  <a class="brand" href="{% url 'landing' %}">
+    <img class="brand-mark" src="{% static 'images/mark.svg' %}" alt="" width="42" height="42">
+    <span class="brand-word">Djib <b>Express</b><small>Banque intelligente</small></span>
+  </a>
+
+  <div class="auth-orbit" aria-hidden="true">
+    <div class="vcard" data-tilt="7">
+      <div class="vcard-top">
+        <span class="vcard-brand"><img src="{% static 'images/mark.svg' %}" alt="">Djib Express</span>
+        <svg class="i vcard-nfc"><use href="#i-nfc"/></svg>
+      </div>
+      <div class="vcard-mid"><span class="chip-ic"></span></div>
+      <div class="vcard-bot">
+        <div class="vcard-holder">Titulaire<b>Votre nom ici</b></div>
+        <span class="vcard-net"><i></i><i></i></span>
+      </div>
     </div>
   </div>
-</div>
+
+  <div>
+    <h2>{{ headline|default:"Chaque transfert, contrôlé avant de partir." }}</h2>
+    <p>{{ lead|default:"21 règles anti-fraude et un modèle d'intelligence artificielle vérifient chaque opération avant le moindre débit." }}</p>
+    <ul class="auth-points mt-2">
+      <li><svg class="i"><use href="#i-shield-check"/></svg>Contrôle en temps réel, avant le débit</li>
+      <li><svg class="i"><use href="#i-bolt"/></svg>Transferts instantanés entre comptes Djib</li>
+      <li><svg class="i"><use href="#i-wallet"/></svg>Dépôts et retraits via vos wallets</li>
+    </ul>
+    <div class="auth-wallets mt-2" aria-label="Wallets compatibles">
+      <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi">
+      <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba">
+      <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC Bank">
+      <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money">
+    </div>
+  </div>
+</aside>

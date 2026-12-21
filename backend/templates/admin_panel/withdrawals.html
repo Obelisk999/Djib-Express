@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Gestion des retraits{% endblock %}
-{% block nav_withdrawals %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Gestion des retraits</h1><p>Le montant est déjà mis de côté sur le compte du client. Approuver l'envoie sur son wallet ; refuser le lui rend.</p></div></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-out"/></svg></span>
+  <div><h1>Gestion des retraits</h1><p>Le montant est déjà mis de côté sur le compte du client. Approuver l'envoie sur son wallet ; refuser le lui rend.</p></div></div></div>
 {% include "admin_panel/_status_tabs.html" %}
 <section class="card flush">
   {% if withdrawals %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Client</th><th>Plateforme</th><th>Numéro de réception</th><th class="num">Montant</th><th>Risque</th><th>Date</th><th>Statut</th><th></th></tr></thead>
     <tbody>{% for w in withdrawals %}<tr class="{% if w.transaction.risk.decision == 'hold' or w.transaction.risk.decision == 'block' %}flag{% endif %}">
-      <td class="cell-user"><b>{{ w.user.full_name }}</b><span class="mono">{{ w.user.djib_id }}</span></td>
-      <td>{{ w.get_platform_display }}</td><td class="mono">{{ w.receiver_number }}</td>
-      <td class="num"><b>{{ w.amount|fdj }} Fdj</b></td>
-      <td>{% if w.transaction.risk %}{{ w.transaction.risk.score|score }}{% else %}<span class="muted">—</span>{% endif %}</td>
-      <td>{{ w.created_at|date:"d/m/Y H:i" }}</td>
-      <td><span class="badge {{ w.status }}">{{ w.get_status_display }}</span></td>
-      <td class="num"><a href="{% url 'process_withdrawal' w.pk %}" class="btn sm {% if w.status != 'pending' %}ghost{% endif %}">{% if w.status == 'pending' %}Traiter{% else %}Voir{% endif %}</a></td>
+      <td data-label="Client" class="cell-user"><b>{{ w.user.full_name }}</b><span class="mono">{{ w.user.djib_id }}</span></td>
+      <td data-label="Plateforme">{{ w.get_platform_display }}</td><td data-label="Réception" class="mono">{{ w.receiver_number }}</td>
+      <td data-label="Montant" class="num"><b>{{ w.amount|fdj }} Fdj</b></td>
+      <td data-label="Risque">{% if w.transaction.risk %}{{ w.transaction.risk.score|score }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td data-label="Date">{{ w.created_at|date:"d/m/Y H:i" }}</td>
+      <td data-label="Statut"><span class="badge {{ w.status }}">{{ w.get_status_display }}</span></td>
+      <td class="num actions"><a href="{% url 'process_withdrawal' w.pk %}" class="btn sm {% if w.status != 'pending' %}ghost{% endif %}">{% if w.status == 'pending' %}Traiter{% else %}Voir{% endif %}</a></td>
     </tr>{% endfor %}</tbody>
   </table></div>
-  {% else %}<div class="empty"><p>Aucun retrait trouvé.</p></div>{% endif %}
+  {% else %}<div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-out"/></svg></span><p>Aucun retrait trouvé.</p></div>{% endif %}
 </section>
 {% endblock %}

@@ -1,104 +1,128 @@
 {% extends 'base.html' %}
 {% load static djib %}
-{% block title %}Mon Dashboard{% endblock %}
-{% block nav_dash %}active{% endblock %}
+{% block title %}Accueil{% endblock %}
 {% block content %}
-<div class="stack">
+<div class="page-head">
+  <div>
+    <h1>Bonjour, {{ user.full_name|firstname }}</h1>
+    <p>Voici l'état de votre compte, ce {% now "l j F Y" %}.</p>
+  </div>
+  {% if not user.is_blocked %}
+  <div class="actions">
+    <a href="{% url 'deposit' %}" class="btn ghost"><svg class="i"><use href="#i-in"/></svg>Déposer</a>
+    <a href="{% url 'transfer' %}" class="btn"><svg class="i"><use href="#i-send"/></svg>Envoyer de l'argent</a>
+  </div>
+  {% endif %}
+</div>
 
-  <div class="page-head" style="margin-bottom:0">
+{% if user.is_blocked %}
+<div class="notice danger" role="alert">
+  <svg class="i"><use href="#i-shield"/></svg>
+  <div class="grow"><strong>Compte bloqué</strong>
+    {{ user.blocked_reason|default:"Activité suspecte détectée. Contactez l'administrateur." }}
+    <div class="fine mt-1">Support : <span class="mono">{{ support_number }}</span></div></div>
+</div>
+{% endif %}
+
+{% if alerts %}
+<div class="notice warn">
+  <svg class="i"><use href="#i-alert"/></svg>
+  <div class="grow"><strong>{{ alerts.count }} alerte{{ alerts.count|pluralize }} de sécurité sur votre compte</strong>
+    Une opération est en cours de vérification par notre équipe.</div>
+  <a href="{% url 'my_alerts' %}" class="btn sm ghost">Voir le détail</a>
+</div>
+{% endif %}
+
+{% if held_tx %}
+<div class="notice info">
+  <svg class="i"><use href="#i-clock"/></svg>
+  <div class="grow"><strong>Transfert en cours de vérification</strong>
+    {% for t in held_tx %}{{ t.amount|fdj }} Fdj vers {{ t.receiver.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %} :
+    l'argent est réservé, pas perdu. Il part dès la validation, ou vous revient si l'opération n'était pas de vous.</div>
+</div>
+{% endif %}
+
+<div class="grid g-hero">
+  <div class="vcard" data-tilt="8" aria-label="Carte de solde">
+    <div class="vcard-top">
+      <span class="vcard-brand"><img src="{% static 'images/mark.svg' %}" alt="">Djib Express</span>
+      <svg class="i vcard-nfc"><use href="#i-nfc"/></svg>
+    </div>
     <div>
-      <h1>Bonjour, {{ user.full_name }}</h1>
-      <p>{% now "l j F Y" %}</p>
+      <div class="vcard-label">Solde disponible</div>
+      <div class="vcard-amount"><span data-count="{{ user.balance|floatformat:'0u' }}">{{ user.balance|fdj }}</span><small>Fdj</small></div>
+      {% if user.held_balance %}<div class="vcard-held">{{ user.held_balance|fdj }} Fdj réservés le temps d'un contrôle</div>{% endif %}
+    </div>
+    <div class="vcard-bot">
+      <div class="vcard-holder">Titulaire<b>{{ user.full_name|truncatechars:22 }}</b>
+        <span class="vcard-id mono mt-1" style="display:inline-flex">{{ user.djib_id }}
+          <button type="button" data-copy="{{ user.djib_id }}" aria-label="Copier mon ID Djib" title="Copier mon ID Djib"><svg class="i" style="width:15px;height:15px"><use href="#i-copy"/></svg></button></span></div>
+      <span class="vcard-net" aria-hidden="true"><i></i><i></i></span>
     </div>
   </div>
 
-  {% if user.is_blocked %}
-  <div class="notice danger" role="alert">
-    <svg width="22" height="22" class="text-danger"><use href="#i-shield"/></svg>
-    <div class="grow"><strong>Compte bloqué</strong>
-      {{ user.blocked_reason|default:"Activité suspecte détectée. Contactez l'administrateur." }}
-      <div class="fine mt-1">Support : {{ support_number }}</div></div>
-  </div>
-  {% endif %}
-
-  {% if alerts %}
-  <div class="notice warn">
-    <svg width="22" height="22" class="text-warn"><use href="#i-alert"/></svg>
-    <div class="grow"><strong>{{ alerts.count }} alerte(s) de sécurité détectée(s) sur votre compte.</strong>
-      Une opération est en cours de vérification par notre équipe.</div>
-    <a href="{% url 'my_alerts' %}" class="btn sm ghost">Voir les alertes</a>
-  </div>
-  {% endif %}
-
-  <div class="grid g-main">
-    <div class="balance-card">
-      <div class="label">Solde disponible</div>
-      <div class="amount">{{ user.balance|fdj }} <small>Fdj</small></div>
-      {% if user.held_balance %}<div class="held">{{ user.held_balance|fdj }} Fdj réservés le temps d'un contrôle</div>{% endif %}
-      <div class="id-pill"><span class="fine" style="color:var(--cream)">Votre ID</span>
-        <span class="mono">{{ user.djib_id }}</span>
-        <button class="btn sm ghost" type="button" data-copy="{{ user.djib_id }}">Copier</button></div>
+  <div class="grid g-2 stagger" style="align-content:stretch">
+    <div class="stat">
+      <div class="stat-top"><span class="label">Dépôts en attente</span><span class="stat-ic"><svg class="i"><use href="#i-in"/></svg></span></div>
+      <span class="value" data-count="{{ pending_deposits }}">{{ pending_deposits }}</span>
+      <a class="foot" href="{% url 'my_deposits' %}">Suivre mes dépôts<svg class="i" style="width:1em;height:1em"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="grid g-2" style="gap:.9rem">
-      <div class="stat"><span class="label">Dépôts en attente</span><span class="value">{{ pending_deposits }}</span>
-        <a class="foot" href="{% url 'my_deposits' %}">Voir tous</a></div>
-      <div class="stat"><span class="label">Retraits en attente</span><span class="value">{{ pending_withdrawals }}</span>
-        <a class="foot" href="{% url 'my_withdrawals' %}">Voir tous</a></div>
-      <div class="stat {% if alerts %}alert{% endif %}" style="grid-column:1/-1">
-        <span class="label">Statut sécurité</span>
-        <span class="value">{% if alerts %}{{ alerts.count }} alerte(s){% else %}<span class="text-ok">Sécurisé</span>{% endif %}</span>
-        <a class="foot" href="{% url 'my_alerts' %}">Appareils et connexions</a></div>
+    <div class="stat">
+      <div class="stat-top"><span class="label">Retraits en attente</span><span class="stat-ic"><svg class="i"><use href="#i-out"/></svg></span></div>
+      <span class="value" data-count="{{ pending_withdrawals }}">{{ pending_withdrawals }}</span>
+      <a class="foot" href="{% url 'my_withdrawals' %}">Suivre mes retraits<svg class="i" style="width:1em;height:1em"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="stat {% if alerts %}alert{% else %}good{% endif %}" style="grid-column:1/-1">
+      <div class="stat-top"><span class="label">Statut de sécurité</span><span class="stat-ic"><svg class="i"><use href="#i-shield-check"/></svg></span></div>
+      <span class="value" style="font-size:1.55rem">{% if alerts %}{{ alerts.count }} alerte{{ alerts.count|pluralize }} à suivre{% else %}<span class="text-ok">Compte protégé</span>{% endif %}</span>
+      <a class="foot" href="{% url 'my_alerts' %}">Appareils, connexions et alertes<svg class="i" style="width:1em;height:1em"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
+</div>
 
-  <section aria-labelledby="qa">
-    <h2 id="qa" class="sr-only">Actions rapides</h2>
-    <div class="quick">
-      {% if not user.is_blocked %}
-      <a href="{% url 'transfer' %}"><img src="{% static 'images/action_send.jpg' %}" alt=""><span>Envoyer<small>Vers un ID Djib</small></span></a>
-      <a href="{% url 'deposit' %}"><img src="{% static 'images/action_deposit.jpg' %}" alt=""><span>Dépôt<small>Waafi, Saba, CAC, D-Money</small></span></a>
-      <a href="{% url 'withdraw' %}"><img src="{% static 'images/action_withdraw.jpg' %}" alt=""><span>Retrait<small>Vers votre wallet</small></span></a>
-      {% else %}
-      <div class="off" style="grid-column:span 3"><svg width="22" height="22" class="text-danger"><use href="#i-shield"/></svg><span>Compte bloqué<small>Les opérations sont suspendues</small></span></div>
-      {% endif %}
-      <a href="{% url 'transaction_history' %}"><img src="{% static 'images/action_history.jpg' %}" alt=""><span>Historique<small>Toutes vos opérations</small></span></a>
-    </div>
+<section aria-labelledby="qa">
+  <h2 id="qa" class="sr-only">Actions rapides</h2>
+  <div class="dock stagger">
+    {% if not user.is_blocked %}
+    <a href="{% url 'transfer' %}"><span class="dk-ic"><svg class="i"><use href="#i-send"/></svg></span><span>Envoyer<small>Vers un ID Djib</small></span></a>
+    <a href="{% url 'deposit' %}"><span class="dk-ic"><svg class="i"><use href="#i-in"/></svg></span><span>Déposer<small>Waafi, Saba, CAC, D-Money</small></span></a>
+    <a href="{% url 'withdraw' %}"><span class="dk-ic"><svg class="i"><use href="#i-out"/></svg></span><span>Retirer<small>Vers votre wallet</small></span></a>
+    {% else %}
+    <div class="off"><span class="dk-ic" style="background:var(--danger);color:#fff"><svg class="i"><use href="#i-lock"/></svg></span><span>Compte bloqué<small>Les opérations sont suspendues</small></span></div>
+    {% endif %}
+    <a href="{% url 'transaction_history' %}"><span class="dk-ic"><svg class="i"><use href="#i-history"/></svg></span><span>Historique<small>Toutes vos opérations</small></span></a>
+  </div>
+</section>
+
+<div class="grid g-main">
+  <section class="card">
+    <div class="card-head"><h2>Dernières opérations</h2><a href="{% url 'transaction_history' %}">Tout voir<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    {% if recent_tx %}
+    <ul class="tx-list">{% for tx in recent_tx %}{% include "transactions/_tx_row.html" %}{% endfor %}</ul>
+    {% else %}
+    <div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-wallet"/></svg></span><p>Aucune opération pour le moment. Alimentez votre compte pour commencer.</p>
+      {% if not user.is_blocked %}<a href="{% url 'deposit' %}" class="btn sm">Faire un premier dépôt</a>{% endif %}</div>
+    {% endif %}
   </section>
 
-  {% if held_tx %}
-  <div class="notice info">
-    <svg width="22" height="22" style="color:var(--info)"><use href="#i-clock"/></svg>
-    <div class="grow"><strong>Transfert en cours de vérification</strong>
-      {% for t in held_tx %}{{ t.amount|fdj }} Fdj vers {{ t.receiver.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %} :
-      l'argent est réservé, pas perdu. Il part dès la validation, ou vous revient si l'opération n'était pas de vous.</div>
-  </div>
-  {% endif %}
-
-  <div class="grid g-main">
-    <section class="card">
-      <div class="card-head"><h2>Transactions récentes</h2><a href="{% url 'transaction_history' %}">Voir tout</a></div>
-      {% if recent_tx %}
-      <ul class="tx-list">{% for tx in recent_tx %}{% include "transactions/_tx_row.html" %}{% endfor %}</ul>
-      {% else %}
-      <div class="empty"><p>Aucune transaction pour le moment.</p>
-        {% if not user.is_blocked %}<a href="{% url 'deposit' %}" class="btn sm">Faire un premier dépôt</a>{% endif %}</div>
-      {% endif %}
-    </section>
-
-    <section class="card" id="alerts">
-      <div class="card-head"><h2>Alertes de sécurité</h2><a href="{% url 'my_alerts' %}">Détail</a></div>
-      {% for a in alerts|slice:":4" %}
-      <div class="notice warn" style="margin-bottom:.6rem">
-        <div class="grow"><strong>{{ a.transaction.amount|fdj }} Fdj · {{ a.created_at|date:"d/m/Y H:i" }}</strong>
-          <span class="fine">{{ a.reason|truncatechars:110 }}</span></div>
-      </div>
-      {% empty %}
-      <div class="empty" style="padding:1.2rem 0">
-        <svg width="34" height="34" class="text-ok" style="margin:0 auto .6rem;display:block"><use href="#i-shield"/></svg>
-        <p style="margin:0">Aucune alerte. Chaque opération est contrôlée par nos 21 règles et notre modèle IA avant d'être exécutée.</p>
-      </div>
-      {% endfor %}
-    </section>
-  </div>
+  <section class="card" id="alerts">
+    <div class="card-head"><h2>Protection du compte</h2><a href="{% url 'my_alerts' %}">Détail<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    {% for a in alerts|slice:":4" %}
+    <div class="notice warn" style="margin-bottom:.7rem">
+      <svg class="i"><use href="#i-alert"/></svg>
+      <div class="grow"><strong>{{ a.transaction.amount|fdj }} Fdj, le {{ a.created_at|date:"d/m/Y H:i" }}</strong>
+        <span class="fine">{{ a.reason|truncatechars:110 }}</span></div>
+    </div>
+    {% empty %}
+    <div class="sec-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="f" cx="60" cy="60" r="52" fill="none" stroke-width="9"/></svg>
+      <div class="c"><svg class="i"><use href="#i-shield-check"/></svg></div></div>
+    <p class="mt-2" style="text-align:center"><b>Aucune alerte</b></p>
+    <ul class="bullets mt-1">
+      <li>Chaque opération passe par 21 règles anti-fraude</li>
+      <li>Un modèle d'IA détecte les comportements inhabituels</li>
+      <li>Les fonds suspects sont réservés, jamais perdus</li>
+    </ul>
+    {% endfor %}
+  </section>
 </div>
 {% endblock %}

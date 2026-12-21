@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Mes retraits{% endblock %}
-{% block nav_with %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Mes demandes de retrait</h1></div>
-  <a href="{% url 'withdraw' %}" class="btn sm">Nouveau retrait</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-out"/></svg></span>
+    <div><h1>Mes demandes de retrait</h1><p>Le statut de chaque retrait et la note de l'administrateur.</p></div></div>
+  <div class="actions"><a href="{% url 'withdraw' %}" class="btn sm"><svg class="i"><use href="#i-plus"/></svg>Nouveau retrait</a></div>
 </div>
 <section class="card flush">
   {% if withdrawals %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Date</th><th>Plateforme</th><th>Numéro de réception</th><th class="num">Montant</th><th>Statut</th><th>Note de l'administrateur</th></tr></thead>
     <tbody>{% for w in withdrawals %}<tr>
-      <td>{{ w.created_at|date:"d/m/Y H:i" }}</td><td>{{ w.get_platform_display }}</td><td class="mono">{{ w.receiver_number }}</td>
-      <td class="num"><b>{{ w.amount|fdj }} Fdj</b></td>
-      <td><span class="badge {{ w.status }}">{{ w.get_status_display }}</span></td>
-      <td class="muted">{{ w.admin_note|default:"—" }}</td></tr>{% endfor %}</tbody>
+      <td data-label="Date">{{ w.created_at|date:"d/m/Y H:i" }}</td><td data-label="Plateforme">{{ w.get_platform_display }}</td><td data-label="Réception" class="mono">{{ w.receiver_number }}</td>
+      <td data-label="Montant" class="num"><b>{{ w.amount|fdj }} Fdj</b></td>
+      <td data-label="Statut"><span class="badge {{ w.status }}">{{ w.get_status_display }}</span></td>
+      <td data-label="Note" class="muted">{{ w.admin_note|default:"—" }}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% else %}
-  <div class="empty"><p>Aucune demande de retrait.</p></div>
+  <div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-out"/></svg></span><p>Aucune demande de retrait.</p><a href="{% url 'withdraw' %}" class="btn sm">Faire un retrait</a></div>
   {% endif %}
 </section>
 {% endblock %}

@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Veille IA{% endblock %}
-{% block nav_mlops %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Veille IA des méthodes de fraude</h1>
-  <p>L'agent lit les sources de sécurité, extrait la technique, propose une règle et la teste sur l'historique avant de vous la soumettre. Rien n'est publié en réservation ou refus sans un humain.</p></div></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-eye"/></svg></span>
+  <div><h1>Veille IA des méthodes de fraude</h1>
+  <p>L'agent lit les sources de sécurité, extrait la technique, propose une règle et la teste sur l'historique avant de vous la soumettre. Rien n'est publié en réservation ou refus sans un humain.</p></div></div></div>
 <nav class="tabs" aria-label="Filtrer">
   <a href="?" {% if not status %}aria-current="true"{% endif %}>Tout</a>
   <a href="?status=proposed" {% if status == 'proposed' %}aria-current="true"{% endif %}>Règles proposées</a>
@@ -21,9 +21,9 @@
       gravité <span class="badge {{ i.severity }}">{{ i.get_severity_display }}</span> · pertinence Djibouti {{ i.relevance|pct }} %
       {% if i.url %}· <a href="{{ i.url }}" target="_blank" rel="noopener">source</a>{% endif %}</p>
     <p>{{ i.summary }}</p>
-    {% if i.indicators %}<div class="chips mt-1">{% for x in i.indicators %}<span class="chip" style="cursor:default">{{ x }}</span>{% endfor %}</div>{% endif %}
+    {% if i.indicators %}<div class="chips mt-1">{% for x in i.indicators %}<span class="chip static">{{ x }}</span>{% endfor %}</div>{% endif %}
     {% if i.proposed_rule %}{% with r=i.proposed_rule b=i.backtest %}
-    <div style="background:var(--s2);border-radius:var(--r-s);padding:1rem;margin-top:1rem">
+    <div class="proposal">
       <b>Règle proposée : {{ r.name }}</b> <small class="mono">({{ r.id }})</small><br>
       <code>{{ r.when|cond }}</code>
       <div class="fine mt-1">score {{ r.score|pct }} · action <span class="badge {{ r.action }}">{{ r.action }}</span></div>
@@ -37,7 +37,7 @@
       </dl>{% endif %}
       {% if i.status == "proposed" or i.status == "analysed" %}
       <form method="post" class="row mt-2">{% csrf_token %}<input type="hidden" name="pk" value="{{ i.pk }}">
-        {% if b.safe %}<button class="btn sm" name="action" value="approve"><svg><use href="#i-check"/></svg>Publier la règle</button>
+        {% if b.safe %}<button class="btn sm" name="action" value="approve"><svg class="i"><use href="#i-check"/></svg>Publier la règle</button>
         {% else %}<button class="btn ghost sm" name="action" value="approve" title="Le backtest juge cette règle trop bruyante">Publier malgré le garde-fou</button>{% endif %}
         <button class="btn ghost sm" name="action" value="reject">Rejeter</button></form>
       {% endif %}
@@ -46,13 +46,13 @@
     <p class="fine mt-1">Analyse : {{ i.analysis_engine|default:"—" }}</p>
   </section>
   {% empty %}
-  <section class="card"><div class="empty"><p>Aucune menace pour ce filtre. L'agent tourne toutes les heures ; pour le lancer à la main : <code>python -m agent run</code>.</p></div></section>
+  <section class="card"><div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-eye"/></svg></span><p>Aucune menace pour ce filtre. L'agent tourne toutes les heures ; pour le lancer à la main : <code>python -m agent run</code>.</p></div></section>
   {% endfor %}
   </div>
   <section class="card">
     <h3 style="margin-bottom:.6rem">Dernières exécutions de l'agent</h3>
     {% for r in runs %}
-    <div style="padding:.6rem 0;border-top:1px solid var(--border);font-size:.88rem">
+    <div class="run">
       <b>{{ r.started_at|date:"d/m H:i" }}</b> · {{ r.engine|default:"—" }}<br>
       <small>{{ r.fetched }} lus · {{ r.new_items }} nouveaux · {{ r.proposals }} règles proposées · {{ r.published }} publiées</small>
     </div>

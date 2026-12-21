@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Règles anti-fraude{% endblock %}
-{% block nav_mlops %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Règles anti-fraude</h1>
-    <p>Version active <b class="mono text-gold">{{ engine.version }}</b> · {{ rows|length }} règles. Chaque changement crée une nouvelle version, publiée à chaud sur le site et l'application mobile, et réversible en un clic.</p></div>
-  <a class="btn ghost sm" href="{% url 'ruleset_yaml' engine.version %}">Voir le YAML</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-sliders"/></svg></span>
+    <div><h1>Règles anti-fraude</h1>
+    <p>Version active <b class="mono text-gold">{{ engine.version }}</b> · {{ rows|length }} règles. Chaque changement crée une nouvelle version, publiée à chaud sur le site et l'application mobile, et réversible en un clic.</p></div></div>
+  <div class="actions"><a class="btn ghost sm" href="{% url 'ruleset_yaml' engine.version %}"><svg class="i"><use href="#i-file"/></svg>Voir le YAML</a></div>
 </div>
-<section class="card flush" style="margin-bottom:1.2rem">
-  <div class="table-wrap"><table class="data">
+<section class="card flush">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Règle</th><th>Condition</th><th class="num">Score</th><th>Action</th><th class="num">Déclenchements 7 j</th><th>Origine</th><th></th></tr></thead>
-    <tbody>{% for row in rows %}{% with r=row.r %}<tr {% if not r.enabled %}style="opacity:.5"{% endif %}>
-      <td><b>{{ r.name }}</b><br><small class="mono">{{ r.id }}</small> <small>· {{ r.category }}</small></td>
-      <td style="max-width:360px"><code>{{ r.when|cond }}</code></td>
-      <td class="num">{{ r.score|pct }}</td>
-      <td><span class="badge {{ r.action }}">{{ r.action }}</span></td>
-      <td class="num">{{ row.fired }}</td>
-      <td>{% if r.origin == "agent" %}<span class="badge new">Agent IA</span>{% else %}<small>Équipe</small>{% endif %}</td>
-      <td class="num"><form method="post">{% csrf_token %}<input type="hidden" name="toggle" value="{{ r.id }}">
+    <tbody>{% for row in rows %}{% with r=row.r %}<tr class="{% if not r.enabled %}is-off{% endif %}">
+      <td data-label="Règle"><b>{{ r.name }}</b><br><small class="mono">{{ r.id }}</small> <small>· {{ r.category }}</small></td>
+      <td data-label="Condition" style="max-width:360px"><code>{{ r.when|cond }}</code></td>
+      <td data-label="Score" class="num">{{ r.score|pct }}</td>
+      <td data-label="Action"><span class="badge {{ r.action }}">{{ r.action }}</span></td>
+      <td data-label="Déclenchements" class="num">{{ row.fired }}</td>
+      <td data-label="Origine">{% if r.origin == "agent" %}<span class="badge new">Agent IA</span>{% else %}<small>Équipe</small>{% endif %}</td>
+      <td class="num actions"><form method="post">{% csrf_token %}<input type="hidden" name="toggle" value="{{ r.id }}">
         {% if r.enabled %}<input type="hidden" name="enabled" value="0"><button class="btn ghost sm">Désactiver</button>
         {% else %}<input type="hidden" name="enabled" value="1"><button class="btn sm">Activer</button>{% endif %}</form></td>
     </tr>{% endwith %}{% endfor %}</tbody>
@@ -26,13 +26,13 @@
 </section>
 <section class="card flush">
   <div class="card-head"><h3>Versions publiées</h3></div>
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Version</th><th>Source</th><th>Changement</th><th>Auteur</th><th>Date</th><th></th></tr></thead>
     <tbody>{% for v in versions %}<tr>
-      <td><a class="mono" href="{% url 'ruleset_yaml' v.version %}">{{ v.version }}</a> {% if v.is_active %}<span class="badge production">active</span>{% endif %}</td>
-      <td>{{ v.get_source_display }}</td><td>{{ v.changelog|truncatechars:80 }}</td><td>{{ v.created_by.full_name|default:"—" }}</td>
-      <td>{{ v.created_at|date:"d/m H:i" }}</td>
-      <td class="num">{% if not v.is_active %}<form method="post">{% csrf_token %}<button class="btn ghost sm" name="activate" value="{{ v.version }}"><svg><use href="#i-undo"/></svg>Revenir à cette version</button></form>{% endif %}</td>
+      <td data-label="Version"><a class="mono" href="{% url 'ruleset_yaml' v.version %}">{{ v.version }}</a> {% if v.is_active %}<span class="badge production">active</span>{% endif %}</td>
+      <td data-label="Source">{{ v.get_source_display }}</td><td data-label="Changement">{{ v.changelog|truncatechars:80 }}</td><td data-label="Auteur">{{ v.created_by.full_name|default:"—" }}</td>
+      <td data-label="Date">{{ v.created_at|date:"d/m H:i" }}</td>
+      <td class="num actions">{% if not v.is_active %}<form method="post">{% csrf_token %}<button class="btn ghost sm" name="activate" value="{{ v.version }}"><svg class="i"><use href="#i-undo"/></svg>Revenir à cette version</button></form>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
 </section>

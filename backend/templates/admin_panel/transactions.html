@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Toutes les transactions{% endblock %}
-{% block nav_tx %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Toutes les transactions</h1></div></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-history"/></svg></span>
+  <div><h1>Toutes les transactions</h1><p>Le registre complet des mouvements. Les lignes en surbrillance sont celles que le moteur a jugées anormales.</p></div></div></div>
 <nav class="tabs" aria-label="Filtrer">
   <a href="?" {% if not anomaly_only and not status %}aria-current="true"{% endif %}>Toutes</a>
   <a href="?anomaly=1" {% if anomaly_only %}aria-current="true"{% endif %}>Anomalies uniquement</a>
@@ -12,18 +12,18 @@
 </nav>
 <section class="card flush">
   {% if transactions %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Référence</th><th>Date</th><th>Type</th><th>Émetteur</th><th>Destinataire</th><th class="num">Montant</th><th>Statut</th><th>Contrôle</th></tr></thead>
     <tbody>{% for tx in transactions %}<tr class="{% if tx.is_anomaly %}flag{% endif %}">
-      <td class="mono">{{ tx.reference|default:"—" }}</td>
-      <td>{{ tx.created_at|date:"d/m/Y H:i" }}</td><td>{{ tx.get_transaction_type_display }}</td>
-      <td>{% if tx.sender %}<a class="mono" href="{% url 'user_detail' tx.sender.pk %}">{{ tx.sender.djib_id }}</a>{% else %}<span class="muted">Djib Express</span>{% endif %}</td>
-      <td>{% if tx.receiver %}<a class="mono" href="{% url 'user_detail' tx.receiver.pk %}">{{ tx.receiver.djib_id }}</a>{% else %}<span class="muted">Wallet</span>{% endif %}</td>
-      <td class="num"><b>{{ tx.amount|fdj }} Fdj</b></td>
-      <td><span class="badge {{ tx.status }}">{{ tx.get_status_display }}</span></td>
-      <td>{% if tx.is_anomaly %}<span title="{{ tx.anomaly_reason }}">{{ tx.anomaly_score|score }}</span>{% else %}<span class="badge ok">Normal</span>{% endif %}</td>
+      <td data-label="Référence" class="mono">{{ tx.reference|default:"—" }}</td>
+      <td data-label="Date">{{ tx.created_at|date:"d/m/Y H:i" }}</td><td data-label="Type">{{ tx.get_transaction_type_display }}</td>
+      <td data-label="Émetteur">{% if tx.sender %}<a class="mono" href="{% url 'user_detail' tx.sender.pk %}">{{ tx.sender.djib_id }}</a>{% else %}<span class="muted">Djib Express</span>{% endif %}</td>
+      <td data-label="Destinataire">{% if tx.receiver %}<a class="mono" href="{% url 'user_detail' tx.receiver.pk %}">{{ tx.receiver.djib_id }}</a>{% else %}<span class="muted">Wallet</span>{% endif %}</td>
+      <td data-label="Montant" class="num"><b>{{ tx.amount|fdj }} Fdj</b></td>
+      <td data-label="Statut"><span class="badge {{ tx.status }}">{{ tx.get_status_display }}</span></td>
+      <td data-label="Contrôle">{% if tx.is_anomaly %}<span title="{{ tx.anomaly_reason }}">{{ tx.anomaly_score|score }}</span>{% else %}<span class="badge ok">Normal</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
-  {% else %}<div class="empty"><p>Aucune transaction trouvée.</p></div>{% endif %}
+  {% else %}<div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-history"/></svg></span><p>Aucune transaction trouvée.</p></div>{% endif %}
 </section>
 {% endblock %}

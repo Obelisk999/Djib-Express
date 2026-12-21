@@ -33,9 +33,8 @@ def fg(n): return str(FIGS / n)
 def og(n): return str(ORIGINE / n)
 
 
-MEMBRES = ["Kenedid Yacin Boulaleh", "Abdoulrazak Houssein Mahamoud",
-           "Asma Ahmed Abdillahi", "Samira Abdourahman Aboulwasse"]
-ENCADRANT = "Dr. Moubarek Barre Hassan"
+MEMBRES = ["Kenedid Yacin Boulaleh", "Abdoulrazak Houssein Mahamoud"]
+ENCADRANT = "Pr. Mephu"
 
 # ─── Couleurs Djib Express ───────────────────────────────────────────────────
 C_DARK   = RGBColor(0x18, 0x10, 0x08)   # Fond très sombre
@@ -243,7 +242,7 @@ add_txt(slide, "Apprentissage Non Supervisé, Règles Robustes et MLOps", 0.55, 
         size=17, italic=True, color=C_GOLD)
 add_txt(slide, "De l'analyse de données au déploiement de Djib Express : site, API, mobile et agent IA de veille",
         0.55, 3.22, 12.5, 0.5, size=14, italic=True, color=C_MUTED)
-add_txt(slide, "GROUPE", 0.55, 3.85, 3.5, 0.35, size=11, bold=True, color=C_GOLD)
+add_txt(slide, "BINÔME", 0.55, 3.85, 3.5, 0.35, size=11, bold=True, color=C_GOLD)
 for i, m in enumerate(MEMBRES):
     add_rect(slide, 0.55, 4.26 + i * 0.38, 0.1, 0.1, C_GOLD)
     add_txt(slide, m, 0.75, 4.18 + i * 0.38, 5.5, 0.38, size=12.5, color=C_CREAM)
@@ -807,7 +806,7 @@ add_rect(slide, 0.25, 3.5, 13.08, 0.05, C_GOLD)
 add_txt(slide, "Merci pour votre attention", 0.55, 1.2, 12.5, 1.5, size=44, bold=True, color=C_CREAM,
         align=PP_ALIGN.CENTER, font="Georgia")
 add_txt(slide, "Questions & Discussion", 0.55, 2.7, 12.5, 0.7, size=24, italic=True, color=C_GOLD, align=PP_ALIGN.CENTER)
-add_txt(slide, "Kenedid Yacin Boulaleh  ·  Abdoulrazak Houssein Mahamoud\nAsma Ahmed Abdillahi  ·  Samira Abdourahman Aboulwasse",
+add_txt(slide, "Kenedid Yacin Boulaleh  ·  Abdoulrazak Houssein Mahamoud",
         0.55, 3.75, 12.5, 1.2, size=16, color=C_CREAM, align=PP_ALIGN.CENTER)
 add_txt(slide, f"Encadrant : {ENCADRANT}", 0.55, 4.95, 12.5, 0.5, size=15, italic=True, color=C_GOLD, align=PP_ALIGN.CENTER)
 add_txt(slide, "Université de Djibouti — Master IA & Modélisation des Données — 2025/2026", 0.55, 5.55, 12.5, 0.45,

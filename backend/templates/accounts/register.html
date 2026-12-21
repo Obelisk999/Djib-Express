@@ -1,26 +1,41 @@
-{% extends 'base.html' %}
-{% block title %}Créer un compte{% endblock %}
-{% block body_class %}auth-page{% endblock %}
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}Ouvrir un compte{% endblock %}
 {% block content %}
 <div class="auth">
-  <div class="auth-form"><div class="inner">
-    <h1>Créer un compte</h1>
-    <p class="sub">Rejoignez Djib Express et obtenez votre ID unique gratuit.</p>
-    <form method="post" class="form" novalidate>
-      {% csrf_token %}
-      {% include "partials/field.html" with f=form.full_name label="Nom complet" %}
-      <div class="grid g-2" style="gap:1rem">
-        {% include "partials/field.html" with f=form.email label="Email" %}
-        {% include "partials/field.html" with f=form.phone label="Téléphone" %}
-      </div>
-      {% include "partials/field.html" with f=form.address label="Adresse" %}
-      {% include "partials/field.html" with f=form.password label="Mot de passe" help="8 caractères minimum, pas uniquement des chiffres." %}
-      {% include "partials/field.html" with f=form.password2 label="Confirmer le mot de passe" %}
-      {% if form.non_field_errors %}<div class="notice danger" role="alert"><div class="grow">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
-      <button type="submit" class="btn block">Créer mon compte</button>
-    </form>
-    <p class="alt">Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
-  </div></div>
-  {% include "partials/auth_visual.html" with image="images/auth_secure.jpg" %}
+  {% include "partials/auth_visual.html" with headline="Ouvrez votre compte en deux minutes." lead="Vous recevez un identifiant Djib unique : il suffit à vos proches pour vous envoyer de l'argent." %}
+  <section class="auth-panel">
+    <div class="auth-top">
+      <a class="auth-mini-brand" href="{% url 'landing' %}"><img src="{% static 'images/mark.svg' %}" alt="">Djib <b>Express</b></a>
+      <a class="back" href="{% url 'landing' %}"><svg class="i"><use href="#i-arrow"/></svg>Retour au site</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Changer de thème"><svg class="i theme-sun"><use href="#i-sun"/></svg><svg class="i theme-moon"><use href="#i-moon"/></svg></button>
+    </div>
+    <div class="auth-body"><div class="auth-card">
+      <h1>Ouvrir un compte</h1>
+      <p class="sub">Gratuit, sans engagement. Votre ID Djib est créé à l'inscription.</p>
+      <form method="post" class="form" novalidate>
+        {% csrf_token %}
+        {% include "partials/field.html" with f=form.full_name label="Nom complet" icon="user" %}
+        <div class="grid g-2">
+          {% include "partials/field.html" with f=form.email label="Adresse e-mail" icon="mail" %}
+          {% include "partials/field.html" with f=form.phone label="Téléphone" icon="phone" %}
+        </div>
+        {% include "partials/field.html" with f=form.address label="Adresse" %}
+        <div class="field {% if form.password.errors %}has-error{% endif %}">
+          <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+          <div class="control has-icon has-reveal"><svg class="i ic"><use href="#i-lock"/></svg>{{ form.password }}
+            <button type="button" class="reveal-pw" data-reveal-pw aria-label="Afficher ou masquer le mot de passe" aria-pressed="false"><svg class="i on"><use href="#i-eye"/></svg><svg class="i off"><use href="#i-eye-off"/></svg></button></div>
+          <div class="pw-meter" id="pw-meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <span class="pw-label" id="pw-label" aria-live="polite"></span>
+          <span class="help">8 caractères minimum, pas uniquement des chiffres.</span>
+          {{ form.password.errors }}
+        </div>
+        {% include "partials/field.html" with f=form.password2 label="Confirmer le mot de passe" icon="lock" reveal=True %}
+        {% if form.non_field_errors %}<div class="notice danger" role="alert"><svg class="i"><use href="#i-alert"/></svg><div class="grow">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div></div>{% endif %}
+        <button type="submit" class="btn lg block">Créer mon compte<svg class="i go"><use href="#i-arrow"/></svg></button>
+      </form>
+      <p class="alt">Déjà un compte ? <a href="{% url 'login' %}"><b>Se connecter</b></a></p>
+    </div></div>
+  </section>
 </div>
 {% endblock %}

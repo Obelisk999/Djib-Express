@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Mes dépôts{% endblock %}
-{% block nav_dep %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Mes demandes de dépôt</h1></div>
-  <a href="{% url 'deposit' %}" class="btn sm">Nouveau dépôt</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-in"/></svg></span>
+    <div><h1>Mes demandes de dépôt</h1><p>Le statut de chaque dépôt et la note de l'administrateur.</p></div></div>
+  <div class="actions"><a href="{% url 'deposit' %}" class="btn sm"><svg class="i"><use href="#i-plus"/></svg>Nouveau dépôt</a></div>
 </div>
 <section class="card flush">
   {% if deposits %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Date</th><th>Plateforme</th><th>Numéro expéditeur</th><th class="num">Montant</th><th>Statut</th><th>Note de l'administrateur</th></tr></thead>
     <tbody>{% for d in deposits %}<tr>
-      <td>{{ d.created_at|date:"d/m/Y H:i" }}</td><td>{{ d.get_platform_display }}</td><td class="mono">{{ d.sender_number }}</td>
-      <td class="num"><b>{{ d.amount|fdj }} Fdj</b></td>
-      <td><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></td>
-      <td class="muted">{{ d.admin_note|default:"—" }}</td></tr>{% endfor %}</tbody>
+      <td data-label="Date">{{ d.created_at|date:"d/m/Y H:i" }}</td><td data-label="Plateforme">{{ d.get_platform_display }}</td><td data-label="Expéditeur" class="mono">{{ d.sender_number }}</td>
+      <td data-label="Montant" class="num"><b>{{ d.amount|fdj }} Fdj</b></td>
+      <td data-label="Statut"><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></td>
+      <td data-label="Note" class="muted">{{ d.admin_note|default:"—" }}</td></tr>{% endfor %}</tbody>
   </table></div>
   {% else %}
-  <div class="empty"><p>Aucune demande de dépôt.</p><a href="{% url 'deposit' %}" class="btn sm">Faire un dépôt</a></div>
+  <div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-in"/></svg></span><p>Aucune demande de dépôt.</p><a href="{% url 'deposit' %}" class="btn sm">Faire un dépôt</a></div>
   {% endif %}
 </section>
 {% endblock %}

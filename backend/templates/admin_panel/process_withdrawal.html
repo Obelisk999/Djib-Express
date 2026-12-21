@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Traiter un retrait{% endblock %}
-{% block nav_withdrawals %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Traiter la demande de retrait</h1><p>{{ withdrawal.user.full_name }} · <span class="mono text-gold">{{ withdrawal.user.djib_id }}</span></p></div>
-  <a href="{% url 'manage_withdrawals' %}" class="btn ghost sm">Retour</a></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-out"/></svg></span>
+  <div><h1>Traiter la demande de retrait</h1><p>{{ withdrawal.user.full_name }} · <span class="mono text-gold">{{ withdrawal.user.djib_id }}</span></p></div></div>
+  <div class="actions"><a href="{% url 'manage_withdrawals' %}" class="btn ghost sm">Retour</a></div></div>
 <div class="grid g-main">
   <div class="stack">
     <section class="card">
-      <h3 style="margin-bottom:.8rem">Informations de la demande</h3>
+      <h3 style="margin-bottom:1rem">Informations de la demande</h3>
       <dl class="kv">
         <dt>Montant</dt><dd class="text-gold">{{ withdrawal.amount|fdj }} Fdj</dd>
         <dt>Plateforme</dt><dd>{{ withdrawal.get_platform_display }}</dd>
@@ -21,7 +21,7 @@
     {% if risk %}
     <section class="card">
       <div class="card-head"><h3>Contrôle anti-fraude</h3><span class="badge {{ risk.decision }}">{{ risk.get_decision_display }}</span></div>
-      <p style="margin-bottom:.8rem">Score {{ risk.score|score }}</p>
+      <p style="margin-bottom:1rem">Score {{ risk.score|score }}</p>
       <ul class="why">{% for h in risk.hits %}<li class="{{ h.action }}"><b>{{ h.name }}</b><br><span class="muted">{{ h.description }}</span></li>
       {% empty %}<li>Aucune règle déclenchée : retrait habituel pour ce client.</li>{% endfor %}</ul>
     </section>
@@ -30,10 +30,10 @@
   {% if withdrawal.status == 'pending' %}
   <form method="post" class="card form">
     {% csrf_token %}
-    <p class="fine">Le montant est déjà réservé sur le compte du client depuis la demande.</p>
+    <div class="notice info"><svg class="i"><use href="#i-lock"/></svg><div class="grow">Le montant est déjà réservé sur le compte du client depuis la demande.</div></div>
     <div class="field"><label for="note">Note administrative</label>
       <textarea id="note" name="admin_note" rows="3" placeholder="Ex : retrait effectué via Waafi. Ou : retrait refusé."></textarea></div>
-    <button name="action" value="approve" class="btn safe block"><svg><use href="#i-check"/></svg>Approuver : envoyer {{ withdrawal.amount|fdj }} Fdj via {{ withdrawal.get_platform_display }}</button>
+    <button name="action" value="approve" class="btn safe block"><svg class="i"><use href="#i-check"/></svg>Approuver : envoyer {{ withdrawal.amount|fdj }} Fdj via {{ withdrawal.get_platform_display }}</button>
     <button name="action" value="reject" class="btn ghost block">Refuser et rendre le montant</button>
   </form>
   {% else %}

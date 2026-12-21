@@ -40,10 +40,8 @@ def og(name): return str(ORIGINE / name)
 MEMBRES = [
     'Kenedid Yacin Boulaleh',
     'Abdoulrazak Houssein Mahamoud',
-    'Asma Ahmed Abdillahi',
-    'Samira Abdourahman Aboulwasse',
 ]
-ENCADRANT = 'Dr. Moubarek Barre Hassan'
+ENCADRANT = 'Pr. Mephu'
 ANNEE = 'Année Académique 2025 – 2026'
 
 # ─── Couleurs ───────────────────────────────────────────────────────────────
@@ -382,7 +380,7 @@ no_border_table(tbl)
 left_cell, right_cell = tbl.rows[0].cells
 set_cell_bg(left_cell, 'EBF3FB'); set_cell_borders(left_cell, '2E75B6', 4)
 gp = left_cell.add_paragraph(); gp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-gr = gp.add_run('GROUPE DE TRAVAIL')
+gr = gp.add_run('BINÔME')
 gr.bold = True; gr.font.size = Pt(10); gr.font.color.rgb = NAVY; gr.font.name = 'Calibri'
 for m in MEMBRES:
     mp = left_cell.add_paragraph(); mp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -447,7 +445,7 @@ body(doc, 'Nous remercions également l\'ensemble du corps enseignant de la Facu
      'cours a guidé la refonte présentée dans ce rapport.')
 body(doc, 'Nos remerciements vont aussi à tous nos camarades de promotion, pour les échanges '
      'intellectuels, les séances de travail collaboratives, et l\'esprit d\'entraide qui a '
-     'caractérisé notre groupe.')
+     'caractérisé notre binôme.')
 body(doc, 'Enfin, nous remercions Allah le Tout-Puissant de nous avoir accordé la santé, la '
      'volonté et l\'intelligence nécessaires pour mener ce projet à son terme.')
 page_break(doc)

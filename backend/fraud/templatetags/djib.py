@@ -18,7 +18,7 @@ def fdj(value):
         n = round(float(value))
     except (TypeError, ValueError):
         return value
-    return f"{n:,}".replace(",", "\u202f")
+    return f"{n:,}".replace(",", "\u00a0")
 
 
 @register.filter
@@ -31,6 +31,13 @@ def money(value):
 def initials(name):
     parts = [p for p in str(name or "?").split() if p]
     return "".join(p[0] for p in parts[:2]).upper() or "?"
+
+
+@register.filter
+def firstname(name):
+    """Premier mot du nom complet : « Abdoulrazack Houssein » → « Abdoulrazack »."""
+    parts = str(name or "").split()
+    return parts[0] if parts else ""
 
 
 @register.filter

@@ -1,11 +1,10 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Historique{% endblock %}
-{% block nav_hist %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Historique des transactions</h1><p>Toutes vos opérations, avec le résultat du contrôle anti-fraude.</p></div>
-  <a href="{% url 'user_dashboard' %}" class="btn ghost sm">Retour</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-history"/></svg></span>
+    <div><h1>Historique des opérations</h1><p>Toutes vos opérations, avec le résultat du contrôle anti-fraude.</p></div></div>
 </div>
 <nav class="tabs" aria-label="Filtrer">
   <a href="?" {% if not kind %}aria-current="true"{% endif %}>Tout</a>
@@ -15,23 +14,23 @@
 </nav>
 <section class="card flush">
   {% if transactions %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Date</th><th>Type</th><th>Contrepartie</th><th>Référence</th><th class="num">Montant</th><th>Contrôle</th></tr></thead>
     <tbody>{% for tx in transactions %}
       <tr class="{% if tx.is_anomaly %}flag{% endif %}">
-        <td>{{ tx.created_at|date:"d/m/Y H:i" }}</td>
-        <td>{% if tx.transaction_type == 'transfer' %}{% if tx.sender_id == user.id %}<span class="badge">Envoyé</span>{% else %}<span class="badge ok">Reçu</span>{% endif %}
+        <td data-label="Date">{{ tx.created_at|date:"d/m/Y H:i" }}</td>
+        <td data-label="Type">{% if tx.transaction_type == 'transfer' %}{% if tx.sender_id == user.id %}<span class="badge">Envoyé</span>{% else %}<span class="badge ok">Reçu</span>{% endif %}
             {% elif tx.transaction_type == 'deposit' %}<span class="badge ok">Dépôt</span>{% else %}<span class="badge warn">Retrait</span>{% endif %}</td>
-        <td>{% if tx.transaction_type == 'transfer' %}{% if tx.sender_id == user.id %}{{ tx.receiver.full_name|default:"—" }}{% else %}{{ tx.sender.full_name|default:"Banque" }}{% endif %}{% else %}Djib Express{% endif %}</td>
-        <td>{% if tx.reference and tx.transaction_type == 'transfer' and tx.sender_id == user.id %}<a class="mono" href="{% url 'receipt' tx.reference %}">{{ tx.reference }}</a>{% else %}<span class="mono muted">{{ tx.reference|default:"—" }}</span>{% endif %}</td>
-        <td class="num"><b class="{% if tx.sender_id != user.id %}text-ok{% endif %}">{% if tx.sender_id == user.id %}−{% else %}+{% endif %}{{ tx.amount|fdj }} Fdj</b></td>
-        <td>{% if tx.status != 'completed' %}<span class="badge {{ tx.status }}">{{ tx.get_status_display }}</span>
+        <td data-label="Contrepartie">{% if tx.transaction_type == 'transfer' %}{% if tx.sender_id == user.id %}{{ tx.receiver.full_name|default:"—" }}{% else %}{{ tx.sender.full_name|default:"Banque" }}{% endif %}{% else %}Djib Express{% endif %}</td>
+        <td data-label="Référence">{% if tx.reference and tx.transaction_type == 'transfer' and tx.sender_id == user.id %}<a class="mono" href="{% url 'receipt' tx.reference %}">{{ tx.reference }}</a>{% else %}<span class="mono muted">{{ tx.reference|default:"—" }}</span>{% endif %}</td>
+        <td data-label="Montant" class="num"><b class="{% if tx.sender_id != user.id %}text-ok{% endif %}">{% if tx.sender_id == user.id %}−{% else %}+{% endif %}{{ tx.amount|fdj }} Fdj</b></td>
+        <td data-label="Contrôle">{% if tx.status != 'completed' %}<span class="badge {{ tx.status }}">{{ tx.get_status_display }}</span>
             {% elif tx.is_anomaly %}<span class="badge warn" title="{{ tx.anomaly_reason }}">Vérifiée</span>
             {% else %}<span class="badge ok">Normal</span>{% endif %}</td>
       </tr>{% endfor %}</tbody>
   </table></div>
   {% else %}
-  <div class="empty"><p>Aucune transaction trouvée.</p></div>
+  <div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-file"/></svg></span><p>Aucune opération trouvée pour ce filtre.</p></div>
   {% endif %}
 </section>
 {% endblock %}

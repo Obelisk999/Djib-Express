@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Alertes IA{% endblock %}
-{% block nav_alerts %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Alertes IA · Anomalies détectées</h1>
-    <p>Chaque alerte est une opération que le moteur a vérifiée, réservée ou refusée. Votre décision déplace l'argent et sert d'étiquette au prochain entraînement du modèle.</p></div>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-alert"/></svg></span>
+    <div><h1>Alertes IA</h1>
+    <p>Chaque alerte est une opération que le moteur a vérifiée, réservée ou refusée. Votre décision déplace l'argent et sert d'étiquette au prochain entraînement du modèle.</p></div></div>
 </div>
 <nav class="tabs" aria-label="Filtrer par statut">
   <a href="?status=open" {% if status == 'open' %}aria-current="true"{% endif %}>À traiter<span>{{ counts.open|default:0 }}</span></a>
@@ -16,19 +16,19 @@
 </nav>
 <section class="card flush">
   {% if alerts %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Priorité</th><th>Client</th><th>Opération</th><th>Raisons</th><th>Score</th><th>Décision</th><th>Date</th><th></th></tr></thead>
     <tbody>{% for a in alerts %}<tr>
-      <td><span class="badge {% if a.priority >= 4 %}critical{% elif a.priority == 3 %}high{% else %}medium{% endif %}">{{ a.get_priority_display }}</span></td>
-      <td class="cell-user"><a href="{% url 'user_detail' a.user.pk %}"><b>{{ a.user.full_name }}</b></a><span class="mono">{{ a.user.djib_id }}</span></td>
-      <td>{% if a.transaction %}<b>{{ a.transaction.amount|fdj }} Fdj</b><br><small>{{ a.transaction.get_transaction_type_display }}{% if a.transaction.receiver %} → {{ a.transaction.receiver.djib_id }}{% endif %}</small>{% else %}—{% endif %}</td>
-      <td style="max-width:320px"><small>{{ a.reason|truncatechars:110 }}</small></td>
-      <td>{{ a.score|score }}</td>
-      <td><span class="badge {{ a.decision }}">{{ a.get_decision_display }}</span></td>
-      <td>{{ a.created_at|date:"d/m H:i" }}</td>
-      <td class="num"><a href="{% url 'alert_detail' a.pk %}" class="btn sm {% if a.status != 'open' %}ghost{% endif %}">{% if a.status == 'open' %}Enquêter{% else %}Voir{% endif %}</a></td>
+      <td data-label="Priorité"><span class="badge {% if a.priority >= 4 %}critical{% elif a.priority == 3 %}high{% else %}medium{% endif %}">{{ a.get_priority_display }}</span></td>
+      <td data-label="Client" class="cell-user"><a href="{% url 'user_detail' a.user.pk %}"><b>{{ a.user.full_name }}</b></a><span class="mono">{{ a.user.djib_id }}</span></td>
+      <td data-label="Opération">{% if a.transaction %}<b>{{ a.transaction.amount|fdj }} Fdj</b><br><small>{{ a.transaction.get_transaction_type_display }}{% if a.transaction.receiver %} → {{ a.transaction.receiver.djib_id }}{% endif %}</small>{% else %}—{% endif %}</td>
+      <td data-label="Raisons" style="max-width:320px"><small>{{ a.reason|truncatechars:110 }}</small></td>
+      <td data-label="Score">{{ a.score|score }}</td>
+      <td data-label="Décision"><span class="badge {{ a.decision }}">{{ a.get_decision_display }}</span></td>
+      <td data-label="Date">{{ a.created_at|date:"d/m H:i" }}</td>
+      <td class="num actions"><a href="{% url 'alert_detail' a.pk %}" class="btn sm {% if a.status != 'open' %}ghost{% endif %}">{% if a.status == 'open' %}Enquêter{% else %}Voir{% endif %}</a></td>
     </tr>{% endfor %}</tbody>
   </table></div>
-  {% else %}<div class="empty"><p>Aucune alerte dans cette liste. Toutes les transactions semblent normales.</p></div>{% endif %}
+  {% else %}<div class="empty"><span class="empty-ic ok"><svg class="i"><use href="#i-shield-check"/></svg></span><p>Aucune alerte dans cette liste. Toutes les transactions semblent normales.</p></div>{% endif %}
 </section>
 {% endblock %}
