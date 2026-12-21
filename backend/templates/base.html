@@ -15,7 +15,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
   <a class="brand" href="{% if u.is_controller %}{% url 'admin_dashboard' %}{% else %}{% url 'user_dashboard' %}{% endif %}">
     <img class="brand-mark" src="{% static 'images/mark.svg' %}" alt="" width="38" height="38">
-    <span class="brand-word">Djib <b>Express</b><small>{% if u.is_controller %}Centre de contrôle{% else %}Banque intelligente{% endif %}</small></span>
+    <span class="brand-word">Djib <b>Express</b><small>{% if u.is_controller %}Centre de contrôle{% else %}Banque mobile{% endif %}</small></span>
   </a>
   <button class="side-close icon-btn" type="button" data-drawer-close aria-label="Fermer le menu"><svg class="i"><use href="#i-x"/></svg></button>
 
@@ -71,7 +71,7 @@
     <button class="icon-btn burger" type="button" id="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
     <div class="status-pill {% if u.is_blocked %}bad{% endif %}">
       <i class="pulse" aria-hidden="true"></i>
-      <span>{% if u.is_blocked %}Compte bloqué{% elif u.is_controller %}Surveillance IA<span class="sp-long"> active</span>{% else %}Protection<span class="sp-long"> anti-fraude</span> active{% endif %}</span>
+      <span>{% if u.is_blocked %}Compte bloqué{% elif u.is_controller %}Surveillance IA<span class="sp-long"> active</span>{% else %}Compte<span class="sp-long"> sécurisé</span>{% endif %}</span>
     </div>
     <div class="top-actions">
       <button class="icon-btn" type="button" id="themeBtn" aria-label="Changer de thème" title="Changer de thème">
@@ -94,7 +94,7 @@
   </main>
 
   <footer class="app-foot">
-    <span>&copy; {% now "Y" %} Djib Express · Transferts contrôlés par IA avant tout débit</span>
+    <span>&copy; {% now "Y" %} Djib Express · {% if u.is_controller %}Transferts contrôlés par IA avant tout débit{% else %}Transferts simples et sécurisés{% endif %}</span>
     <span>Support : <b class="mono">{{ support_number|default:"77280597" }}</b></span>
   </footer>
 </div>

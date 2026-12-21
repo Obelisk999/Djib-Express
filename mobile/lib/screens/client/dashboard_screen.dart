@@ -55,7 +55,7 @@ class DashboardScreen extends StatelessWidget {
                 Text(fdj(u['balance']), style: Djib.display(36, color: Djib.gold)),
                 if (heldBalance > 0) ...[
                   const SizedBox(height: 6),
-                  Text('${fdj(heldBalance)} réservés le temps d’un contrôle',
+                  Text('${fdj(heldBalance)} réservés, en cours de traitement',
                       style: const TextStyle(color: Djib.warning)),
                 ],
                 const SizedBox(height: 16),

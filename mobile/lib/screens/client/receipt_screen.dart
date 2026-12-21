@@ -1,12 +1,11 @@
-/// Reçu de transfert — `transactions/receipt.html`. Le statut dit ce que le moteur
-/// a décidé AVANT le débit : effectué, en vérification (fonds réservés) ou refusé.
+/// Reçu de transfert — `transactions/receipt.html` : effectué, en cours de
+/// traitement (montant réservé) ou non effectué. Aucun détail technique du contrôle.
 library;
 
 import 'package:flutter/material.dart';
 
 import '../../format.dart';
 import '../../theme.dart';
-import '../../widgets/risk_meter.dart';
 
 class ReceiptScreen extends StatelessWidget {
   const ReceiptScreen({super.key, required this.result});
@@ -20,12 +19,11 @@ class ReceiptScreen extends StatelessWidget {
     final decision = result['decision'] as String?;
     final cp = Map<String, dynamic>.from(tx['counterparty'] ?? const {});
     final (icon, title) = switch (tx['status']) {
-      'held' => (Icons.pause_circle_outline, 'Transfert en vérification'),
-      'rejected' => (Icons.block, 'Transfert refusé'),
+      'held' => (Icons.pause_circle_outline, 'Transfert en cours de traitement'),
+      'rejected' => (Icons.block, 'Transfert non effectué'),
       _ => (Icons.check_circle_outline, 'Transfert effectué'),
     };
     final color = Djib.decision(decision);
-    final reasons = List<dynamic>.from(result['reasons'] ?? const []);
     return Scaffold(
       appBar: AppBar(title: const Text('Reçu')),
       body: ListView(
@@ -47,17 +45,15 @@ class ReceiptScreen extends StatelessWidget {
               _row('Nouveau solde', fdj(result['balance'])),
             ]),
           ),
-          if (reasons.isNotEmpty) ...[
+          if (tx['status'] == 'held') ...[
             const SizedBox(height: 14),
-            RiskMeter(
-              title: 'Pourquoi ce contrôle',
-              showSplit: false,
-              data: {
-                'score': result['score'],
-                'decision': decision,
-                'hits': [for (final r in reasons) {'name': r is Map ? r['name'] : '$r', 'description': r is Map ? r['description'] : ''}],
-              },
-              fine: 'Un administrateur vérifie l’opération. Vous serez notifié dans l’onglet Alertes.',
+            const Card(
+              child: ListTile(
+                leading: Icon(Icons.verified_user_outlined, color: Djib.gold),
+                title: Text('Votre argent est à l’abri'),
+                subtitle: Text('Pour votre sécurité, ce transfert fait l’objet d’une vérification de routine. '
+                    'Il part dès qu’elle est terminée, généralement en moins de 30 minutes.'),
+              ),
             ),
           ],
           const SizedBox(height: 20),

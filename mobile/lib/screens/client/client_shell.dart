@@ -1,6 +1,5 @@
 /// Espace client : navigation basse identique à la `mobile-nav` du site
-/// (Accueil · Envoyer · Historique · Alertes · Sécurité).
-/// Affiche aussi l'annonce de mise à jour des règles publiée par l'agent IA.
+/// (Accueil · Envoyer · Historique · Suivi · Sécurité).
 library;
 
 import 'package:flutter/material.dart';
@@ -28,7 +27,7 @@ class _ClientShellState extends State<ClientShell> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<Session>();
+    context.watch<Session>(); // reconstruit les onglets quand la session change
     final pages = [
       DashboardScreen(onSend: () => go(1), onHistory: () => go(2)),
       TransferScreen(onDone: () => go(0)),
@@ -39,7 +38,6 @@ class _ClientShellState extends State<ClientShell> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          if (s.rulesNotice != null) RulesBanner(text: s.rulesNotice!, onClose: s.dismissNotice),
           Expanded(child: IndexedStack(index: _index, children: pages)),
         ]),
       ),
@@ -51,7 +49,7 @@ class _ClientShellState extends State<ClientShell> {
           NavigationDestination(icon: Icon(Icons.send_outlined), selectedIcon: Icon(Icons.send), label: 'Envoyer'),
           NavigationDestination(icon: Icon(Icons.schedule_outlined), selectedIcon: Icon(Icons.schedule), label: 'Historique'),
           NavigationDestination(
-              icon: Icon(Icons.notifications_outlined), selectedIcon: Icon(Icons.notifications), label: 'Alertes'),
+              icon: Icon(Icons.notifications_outlined), selectedIcon: Icon(Icons.notifications), label: 'Suivi'),
           NavigationDestination(icon: Icon(Icons.lock_outline), selectedIcon: Icon(Icons.lock), label: 'Sécurité'),
         ],
       ),

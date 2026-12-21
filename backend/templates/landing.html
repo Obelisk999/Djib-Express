@@ -41,9 +41,9 @@
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="pill"><span class="live-dot"></span>Banque de transfert intelligente, Djibouti</p>
-      <h1>L'argent qui circule,<br><span class="foil-text">la fraude qui s'arrête.</span></h1>
-      <p class="lead">Envoyez, déposez et retirez en francs djiboutiens. Avant que l'argent ne parte, chaque opération est examinée par 21 règles et un modèle d'IA, et vous voyez le résultat en direct.</p>
+      <p class="pill"><span class="live-dot"></span>Transferts d'argent à Djibouti</p>
+      <h1>Votre argent circule,<br><span class="foil-text">en toute sécurité.</span></h1>
+      <p class="lead">Envoyez, déposez et retirez en francs djiboutiens, depuis votre téléphone ou votre ordinateur. Le nom du destinataire s'affiche avant chaque envoi, et votre compte est protégé jour et nuit.</p>
       <div class="hero-cta">
         <a href="{% url 'register' %}" class="btn lg">Ouvrir un compte<svg class="i go"><use href="#i-arrow"/></svg></a>
         <a href="#comment" class="btn lg ghost">Voir comment ça marche</a>
@@ -61,35 +61,35 @@
 
     <div class="hero-stage" data-reveal="scale">
       <div class="phone-wrap">
-        <div class="float-chip fc-a" aria-hidden="true"><svg class="i"><use href="#i-bolt"/></svg><span><b>≈ 30 ms</b><small>par vérification</small></span></div>
-        <div class="float-chip fc-b" aria-hidden="true"><svg class="i"><use href="#i-shield-check"/></svg><span><b>21 règles</b><small>actives</small></span></div>
+        <div class="float-chip fc-a" aria-hidden="true"><svg class="i"><use href="#i-bolt"/></svg><span><b>Instantané</b><small>entre comptes Djib</small></span></div>
+        <div class="float-chip fc-b" aria-hidden="true"><svg class="i"><use href="#i-shield-check"/></svg><span><b>Compte protégé</b><small>24 h sur 24</small></span></div>
         <div class="phone" id="demo" data-state="idle">
           <span class="phone-btn" aria-hidden="true"></span>
           <div class="phone-screen">
-            <div class="ps-bar"><img src="{% static 'images/mark.svg' %}" width="22" height="22" alt=""><b>Nouveau transfert</b><span class="ps-status" id="demoStatus">Analyse</span></div>
+            <div class="ps-bar"><img src="{% static 'images/mark.svg' %}" width="22" height="22" alt=""><b>Nouveau transfert</b><span class="ps-status" id="demoStatus">Envoi</span></div>
             <div class="ps-amount"><small>Montant</small><div><b id="demoAmount">0</b><span>Fdj</span></div></div>
-            <div class="ps-to"><span class="ps-avatar" id="demoAv">H</span><div><b id="demoTo">Hodan A.</b><small id="demoNote">Destinataire habituel</small></div></div>
-            <div class="ps-gauge" role="img" aria-label="Score de risque">
+            <div class="ps-to"><span class="ps-avatar" id="demoAv">H</span><div><b id="demoTo">Hodan A.</b><small id="demoNote">Nom vérifié</small></div></div>
+            <div class="ps-gauge" role="img" aria-label="Progression de l'envoi">
               <svg viewBox="0 0 180 104" aria-hidden="true">
                 <path class="g-track" d="M10 90 A80 80 0 0 1 170 90" pathLength="100"/>
                 <path class="g-fill" id="demoArc" d="M10 90 A80 80 0 0 1 170 90" pathLength="100"/>
                 <g class="g-ticks"><path d="M90 10v12M137 25.3l-7 9.7M166.1 65.3l-11.4 3.7"/></g>
               </svg>
-              <div class="g-read"><b id="demoScore">0</b><small>/ 100</small></div>
+              <div class="g-read"><b id="demoScore">0</b><small>%</small></div>
               <span class="scanline" aria-hidden="true"></span>
             </div>
             <ul class="ps-hits" id="demoHits" aria-live="polite"></ul>
-            <div class="ps-verdict" id="demoVerdict"><svg class="i"><use href="#i-shield-check"/></svg><span>Autorisé</span></div>
+            <div class="ps-verdict" id="demoVerdict"><svg class="i"><use href="#i-shield-check"/></svg><span>Envoyé</span></div>
           </div>
         </div>
       </div>
-      <div class="demo-tabs" role="tablist" aria-label="Scénarios de démonstration">
-        <button type="button" role="tab" data-i="0" aria-selected="true">Transfert habituel</button>
-        <button type="button" role="tab" data-i="1" aria-selected="false">Montant inhabituel</button>
-        <button type="button" role="tab" data-i="2" aria-selected="false">SIM-swap récent</button>
-        <button type="button" role="tab" data-i="3" aria-selected="false">Liste de surveillance</button>
+      <div class="demo-tabs" role="tablist" aria-label="Exemples d'utilisation">
+        <button type="button" role="tab" data-i="0" aria-selected="true">Envoyer à un proche</button>
+        <button type="button" role="tab" data-i="1" aria-selected="false">Payer un loyer</button>
+        <button type="button" role="tab" data-i="2" aria-selected="false">Soutenir la famille</button>
+        <button type="button" role="tab" data-i="3" aria-selected="false">Retirer vers Waafi</button>
       </div>
-      <p class="fine demo-note">Démonstration animée : scénarios illustratifs, règles réelles du moteur.</p>
+      <p class="fine demo-note">Démonstration animée : noms et montants d'exemple.</p>
     </div>
   </div>
 </section>
@@ -99,20 +99,20 @@
   <div class="wrap">
     <header class="sec-head" data-reveal>
       <h2>Tout ce qu'il faut pour faire circuler votre argent</h2>
-      <p>Un compte, quatre wallets, et un moteur de contrôle qui travaille avant chaque mouvement de fonds.</p>
+      <p>Un compte, quatre wallets, et l'esprit tranquille à chaque mouvement de fonds.</p>
     </header>
     <div class="bento">
       <article class="bt bt-send" data-reveal data-spot>
         <div class="bt-copy">
           <span class="bt-ic"><svg class="i"><use href="#i-send"/></svg></span>
           <h3>Envoyer à un identifiant Djib</h3>
-          <p>Saisissez l'identifiant et le montant. Le nom du destinataire est vérifié et le niveau de risque s'affiche avant que vous confirmiez.</p>
+          <p>Saisissez l'identifiant et le montant. Le nom du destinataire s'affiche avant que vous confirmiez : pas d'erreur possible.</p>
         </div>
         <div class="bt-visual mini-transfer" aria-hidden="true">
           <div class="mt-row"><small>Montant</small><b><span data-count="25000" data-dur="1800">25 000</span> <i>Fdj</i></b></div>
           <div class="mt-row"><small>Vers</small><b>Amina O. <span class="ok-tick"><svg class="i"><use href="#i-check"/></svg></span></b></div>
           <div class="mt-meter"><span style="--v:14%"></span></div>
-          <div class="mt-foot"><span class="dot-ok"></span>Risque faible, envoi immédiat</div>
+          <div class="mt-foot"><span class="dot-ok"></span>Nom vérifié, envoi immédiat</div>
         </div>
       </article>
 
@@ -134,9 +134,9 @@
         <div class="bt-copy">
           <span class="bt-ic"><svg class="i"><use href="#i-out"/></svg></span>
           <h3>Retirer vers votre wallet</h3>
-          <p>Le montant est mis de côté dès la demande. Refusé, il vous est rendu.</p>
+          <p>Le montant est mis de côté dès la demande, puis envoyé sur votre wallet. S'il ne peut pas partir, il vous est rendu.</p>
         </div>
-        <ol class="bt-visual flow-steps" aria-hidden="true"><li class="on">Demande</li><li class="on">Contrôle</li><li>Envoi</li></ol>
+        <ol class="bt-visual flow-steps" aria-hidden="true"><li class="on">Demande</li><li class="on">Validation</li><li>Envoi</li></ol>
       </article>
 
       <article class="bt bt-receipt" data-reveal data-spot style="--d:.08s">
@@ -151,10 +151,10 @@
       <article class="bt bt-alert" data-reveal data-spot style="--d:.16s">
         <div class="bt-copy">
           <span class="bt-ic"><svg class="i"><use href="#i-bell"/></svg></span>
-          <h3>Des alertes qui s'expliquent</h3>
-          <p>Si une opération est vérifiée ou réservée, vous le voyez, avec la raison.</p>
+          <h3>Notifications en temps réel</h3>
+          <p>Argent reçu, transfert envoyé, retrait validé : vous suivez chaque mouvement de votre compte.</p>
         </div>
-        <div class="bt-visual mini-toast" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-shield"/></svg></span><div><b>Fonds réservés</b><small>Un analyste examine cette opération.</small></div></div>
+        <div class="bt-visual mini-toast" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-in"/></svg></span><div><b>Argent reçu</b><small>+ 15 000 Fdj de Hodan A.</small></div></div>
       </article>
     </div>
   </div>
@@ -164,8 +164,8 @@
 <section class="sec sec-alt" id="comment">
   <div class="wrap">
     <header class="sec-head" data-reveal>
-      <h2>Trois étapes, aucune zone d'ombre</h2>
-      <p>De l'ouverture du compte au premier envoi, chaque étape est visible et réversible tant qu'elle n'est pas validée.</p>
+      <h2>Trois étapes pour commencer</h2>
+      <p>De l'ouverture du compte au premier envoi, quelques minutes suffisent.</p>
     </header>
     <ol class="steps-l">
       <li data-reveal>
@@ -178,7 +178,7 @@
       </li>
       <li data-reveal style="--d:.16s">
         <span class="n">3</span>
-        <div><h3>Envoyez en confiance</h3><p>Le score de risque se met à jour pendant que vous saisissez. L'opération ne part que si elle passe les contrôles, et vous savez pourquoi quand elle ne passe pas.</p></div>
+        <div><h3>Envoyez en confiance</h3><p>Le nom du destinataire s'affiche pendant que vous saisissez. Vous confirmez, l'argent arrive, et votre reçu est prêt.</p></div>
       </li>
     </ol>
   </div>
@@ -188,45 +188,24 @@
 <section class="sec sec-dark" id="securite">
   <div class="wrap">
     <header class="sec-head light" data-reveal>
-      <h2>Le contrôle se fait avant le virement, pas après</h2>
-      <p>Chaque opération reçoit un score de 0 à 100. Ce score décide de ce qui se passe ensuite. Les seuils sont publics, déplacez le curseur pour voir.</p>
+      <h2>Votre sécurité, avant chaque envoi</h2>
+      <p>Votre argent ne part que lorsque tout est en ordre. Vous n'avez rien à faire : la protection travaille en silence, à chaque opération.</p>
     </header>
 
     <div class="pipe" data-reveal>
-      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-send"/></svg></span><b>Votre opération</b><small>montant, destinataire, appareil, historique</small></div>
-      <span class="pipe-arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span>
-      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-layers"/></svg></span><b>21 règles</b><small>vidage de compte, SIM-swap, mule, smurfing…</small></div>
+      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-lock"/></svg></span><b>Accès protégé</b><small>mot de passe jamais stocké en clair, connexions suivies</small></div>
       <span class="pipe-plus" aria-hidden="true">+</span>
-      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-cpu"/></svg></span><b>Modèle d'IA</b><small>repère un comportement inhabituel pour vous</small></div>
-      <span class="pipe-arrow" aria-hidden="true"><svg class="i"><use href="#i-chevron"/></svg></span>
-      <div class="pipe-node pn-score"><span class="pn-ic"><svg class="i"><use href="#i-activity"/></svg></span><b>Score 0 à 100</b><small>expliqué règle par règle</small></div>
-    </div>
-
-    <div class="decider" id="decider" data-level="review" data-reveal>
-      <div class="rng">
-        <div class="decider-bar" aria-hidden="true">
-          <span class="z z-allow" style="flex:50"></span><span class="z z-review" style="flex:20"></span><span class="z z-hold" style="flex:20"></span><span class="z z-block" style="flex:10"></span>
-        </div>
-        <label class="sr-only" for="decRange">Score de risque simulé</label>
-        <input type="range" id="decRange" min="0" max="100" value="62" aria-describedby="decOut">
-      </div>
-      <div class="decider-scale" aria-hidden="true"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:70%">70</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
-      <div class="decider-out" id="decOut" data-level="review" aria-live="polite">
-        <span class="do-score"><b id="decScore">62</b><small>/ 100</small></span>
-        <div><h3 id="decTitle">Revue de routine</h3><p id="decText">Le transfert part. Une vérification de routine est ouverte pour un analyste.</p></div>
-      </div>
-      <ul class="levels">
-        <li data-l="allow"><b>Moins de 50</b><span>Autorisé</span></li>
-        <li data-l="review"><b>50 à 69</b><span>Revue</span></li>
-        <li data-l="hold"><b>70 à 89</b><span>Fonds réservés</span></li>
-        <li data-l="block"><b>90 et plus</b><span>Refusé</span></li>
-      </ul>
+      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-user"/></svg></span><b>Bon destinataire</b><small>son nom s'affiche avant que vous confirmiez</small></div>
+      <span class="pipe-plus" aria-hidden="true">+</span>
+      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-shield-check"/></svg></span><b>Chaque opération vérifiée</b><small>avant que le moindre franc ne quitte votre compte</small></div>
+      <span class="pipe-plus" aria-hidden="true">+</span>
+      <div class="pipe-node pn-score"><span class="pn-ic"><svg class="i"><use href="#i-phone"/></svg></span><b>Une équipe à l'écoute</b><small>joignable 24 h sur 24 au {{ support_number }}</small></div>
     </div>
 
     <div class="facts">
-      <div data-reveal><b><span data-count="21">21</span></b><span>règles anti-fraude actives</span></div>
-      <div data-reveal style="--d:.08s"><b>≈ <span data-count="30">30</span> ms</b><span>par vérification (médiane)</span></div>
-      <div data-reveal style="--d:.16s"><b><span data-count="4">4</span></b><span>niveaux de décision</span></div>
+      <div data-reveal><b>100 %</b><span>des opérations vérifiées avant débit</span></div>
+      <div data-reveal style="--d:.08s"><b><span data-count="4">4</span></b><span>wallets pris en charge</span></div>
+      <div data-reveal style="--d:.16s"><b>Instantané</b><span>entre comptes Djib Express</span></div>
       <div data-reveal style="--d:.24s"><b>24/7</b><span>assistance au {{ support_number }}</span></div>
     </div>
   </div>
@@ -236,15 +215,15 @@
 <section class="sec" id="pourquoi">
   <div class="wrap why-grid">
     <header class="sec-head left sticky" data-reveal>
-      <h2>Une banque qui explique ses décisions</h2>
-      <p>Un système de détection n'a de valeur que si les personnes derrière l'écran peuvent le comprendre, le corriger et le contester.</p>
+      <h2>Pourquoi choisir Djib Express</h2>
+      <p>Une application pensée pour Djibouti : simple au quotidien, sérieuse quand il s'agit de votre argent.</p>
       <a href="{% url 'register' %}" class="btn">Ouvrir un compte<svg class="i go"><use href="#i-arrow"/></svg></a>
     </header>
     <ul class="why-list">
-      <li data-reveal><span class="w-ic"><svg class="i"><use href="#i-eye"/></svg></span><div><h3>Chaque décision a une raison</h3><p>Une opération réservée affiche les règles qui l'ont déclenchée et leur poids dans le score. Rien n'est opaque, ni pour vous, ni pour l'analyste.</p></div></li>
-      <li data-reveal style="--d:.06s"><span class="w-ic"><svg class="i"><use href="#i-users"/></svg></span><div><h3>Un humain tranche le risque élevé</h3><p>Le modèle propose, un analyste décide. Rembourser la victime, libérer des fonds légitimes ou escalader : chaque choix est consigné.</p></div></li>
-      <li data-reveal style="--d:.12s"><span class="w-ic"><svg class="i"><use href="#i-sliders"/></svg></span><div><h3>Des règles versionnées, réversibles</h3><p>Chaque changement crée une nouvelle version du jeu de règles. Un retour arrière prend un clic, et le modèle suit le même principe : champion, challenger, rollback.</p></div></li>
-      <li data-reveal style="--d:.18s"><span class="w-ic"><svg class="i"><use href="#i-search"/></svg></span><div><h3>Une veille qui apprend les nouvelles arnaques</h3><p>Un agent lit les sources de sécurité, propose une règle et la teste sur l'historique. Elle n'est publiée qu'après validation humaine.</p></div></li>
+      <li data-reveal><span class="w-ic"><svg class="i"><use href="#i-bolt"/></svg></span><div><h3>Rapide</h3><p>Un transfert entre comptes Djib Express arrive en quelques secondes, de jour comme de nuit.</p></div></li>
+      <li data-reveal style="--d:.06s"><span class="w-ic"><svg class="i"><use href="#i-shield-check"/></svg></span><div><h3>Sécurisé</h3><p>Chaque opération est vérifiée avant le débit. Si une vérification supplémentaire est nécessaire, vos fonds restent à l'abri sur votre compte.</p></div></li>
+      <li data-reveal style="--d:.12s"><span class="w-ic"><svg class="i"><use href="#i-file"/></svg></span><div><h3>Transparent</h3><p>Chaque opération a sa référence et son reçu. Votre historique complet est toujours à portée de main.</p></div></li>
+      <li data-reveal style="--d:.18s"><span class="w-ic"><svg class="i"><use href="#i-users"/></svg></span><div><h3>Proche de vous</h3><p>Une vraie équipe répond à vos questions, 24 h sur 24, au {{ support_number }}.</p></div></li>
     </ul>
   </div>
 </section>
@@ -258,14 +237,14 @@
     <div class="faq" data-reveal>
       <details><summary>Comment alimenter mon compte ?<svg class="i"><use href="#i-plus"/></svg></summary>
         <div class="faq-a"><p>Depuis la page Dépôt : choisissez votre wallet, indiquez le montant et le numéro d'envoi, puis joignez la capture d'écran du transfert. Un conseiller la vérifie avant de créditer votre solde.</p></div></details>
-      <details><summary>Pourquoi mes fonds sont-ils « réservés » ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Quand le score de l'opération atteint 70, l'argent est mis de côté en attendant qu'un analyste la vérifie. Si elle est légitime, les fonds sont libérés. Sinon, l'émetteur est remboursé. La raison est visible dans vos alertes.</p></div></details>
-      <details><summary>Qui décide qu'une opération est suspecte ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Le moteur calcule un score à partir de règles et d'un modèle statistique. Pour les cas à risque élevé, la décision finale revient à un analyste de l'équipe.</p></div></details>
+      <details><summary>Pourquoi mon transfert est-il « en cours de traitement » ?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>Pour votre sécurité, certaines opérations font l'objet d'une vérification supplémentaire. Le montant reste réservé sur votre compte, puis il est envoyé, généralement en moins de 30 minutes. Si l'opération ne peut pas aboutir, il vous est rendu intégralement.</p></div></details>
+      <details><summary>Combien de temps prend un transfert ?<svg class="i"><use href="#i-plus"/></svg></summary>
+        <div class="faq-a"><p>Entre deux comptes Djib Express, l'argent arrive en quelques secondes. Un retrait vers votre wallet est traité dès sa validation.</p></div></details>
       <details><summary>Mon mot de passe est-il protégé ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Votre mot de passe n'est jamais stocké en clair, et les connexions échouées en série sont détectées par le moteur anti-fraude. Choisissez un mot de passe long et unique.</p></div></details>
+        <div class="faq-a"><p>Votre mot de passe n'est jamais stocké en clair, et les tentatives de connexion répétées sont repérées. Choisissez un mot de passe long et unique, et ne le communiquez à personne, même à un conseiller.</p></div></details>
       <details><summary>Que faire si mon compte est bloqué ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Contactez l'assistance au <b>{{ support_number }}</b>. Un conseiller examine votre dossier et lève le blocage s'il n'y a pas de risque.</p></div></details>
+        <div class="faq-a"><p>Contactez l'assistance au <b>{{ support_number }}</b>. Un conseiller examine votre dossier avec vous et rétablit l'accès à votre compte.</p></div></details>
     </div>
   </div>
 </section>
@@ -274,8 +253,8 @@
 <section class="cta">
   <div class="wrap">
     <div class="cta-card" data-reveal data-spot>
-      <h2>Prêt à envoyer sans crainte ?</h2>
-      <p>Ouvrez un compte en quelques minutes. Votre premier transfert est déjà sous surveillance.</p>
+      <h2>Prêt à envoyer votre premier transfert ?</h2>
+      <p>Ouvrez un compte en quelques minutes. Votre argent est protégé dès le premier franc.</p>
       <div class="hero-cta center">
         <a href="{% url 'register' %}" class="btn lg">Ouvrir un compte<svg class="i go"><use href="#i-arrow"/></svg></a>
         <a href="{% url 'login' %}" class="btn lg ghost">J'ai déjà un compte</a>
@@ -288,7 +267,7 @@
   <div class="wrap lfoot-in">
     <div>
       <a href="{% url 'landing' %}" class="brand"><img src="{% static 'images/mark.svg' %}" width="34" height="34" alt=""><span>Djib <b>Express</b></span></a>
-      <p>Transferts et contrôle anti-fraude en francs djiboutiens.</p>
+      <p>Transferts d'argent simples et sécurisés en francs djiboutiens.</p>
     </div>
     <nav aria-label="Pied de page">
       <b>Le site</b>
@@ -304,7 +283,7 @@
     </div>
   </div>
   <div class="wrap lfoot-legal">
-    <span>Projet de Master 2, Déploiement des modèles d'IA · Kenedid Yacin Boulaleh et Abdoulrazak Houssein Mahamoud · Encadrement : Pr. Mephu</span>
+    <span>&copy; {% now "Y" %} Djib Express · Djibouti</span>
   </div>
 </footer>
 {% endblock %}

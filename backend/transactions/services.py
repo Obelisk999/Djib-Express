@@ -44,11 +44,11 @@ class Outcome:
 
 USER_MESSAGES = {
     "allow": "Transfert envoyé.",
-    "review": "Transfert envoyé. Il fera l'objet d'une vérification de routine.",
-    "hold": "Transfert en vérification : vos fonds sont réservés et seront envoyés après contrôle "
-            "(généralement moins de 30 minutes). Vous pouvez nous appeler au 1010 si ce n'est pas vous.",
-    "block": "Transfert refusé par notre protection anti-fraude. Aucun montant n'a été débité. "
-             "Si vous êtes à l'origine de cette opération, contactez le service client.",
+    "review": "Transfert envoyé.",
+    "hold": "Transfert en cours de traitement : le montant est réservé sur votre compte et sera envoyé "
+            "après une vérification de routine (généralement moins de 30 minutes).",
+    "block": "Ce transfert n'a pas pu être effectué et aucun montant n'a été débité. "
+             "Pour plus d'informations, contactez le service client.",
 }
 
 
@@ -105,7 +105,7 @@ def request_withdrawal(user: User, amount: Decimal, platform: str, number: str,
     res, ra, _ = score_operation(user, amount=amount, tx_type="withdrawal", device_id=device_id, country=country)
     if res.decision == "block":
         open_case_if_needed(ra)
-        return Outcome(None, "block", res.score, "Retrait refusé par la protection anti-fraude.", [h["name"] for h in ra.hits])
+        return Outcome(None, "block", res.score, "Ce retrait n'a pas pu être effectué. Aucun montant n'a été débité.", [h["name"] for h in ra.hits])
     label = dict(PLATFORM_CHOICES).get(platform, platform)
     with db.atomic():
         u = User.objects.select_for_update().get(pk=user.pk)

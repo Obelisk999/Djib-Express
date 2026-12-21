@@ -700,3 +700,16 @@ input.input.sm { min-height: 34px; padding: .35rem .65rem; font-size: .8rem; wid
 .delivery div { padding: .55rem 0; border-top: 1px solid var(--line); }
 .delivery dt { font-size: .74rem; color: var(--text-3); }
 .delivery dd { margin: .15rem 0 0; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Récapitulatif du transfert (espace client) */
+.recap { position: sticky; top: calc(var(--top-h) + 1rem); align-self: start; }
+.recap h3 { display: flex; align-items: center; gap: .55rem; margin-bottom: 1rem; }
+.recap h3 .i { color: var(--gold); }
+.recap .kv dd b { font-size: 1.05rem; }
+.recap-state { display: flex; align-items: center; gap: .6rem; margin: 1.2rem 0 .6rem; padding: .8rem 1rem; border-radius: var(--r-m, 12px);
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); font-weight: 600; }
+.recap-state .i { flex: none; color: var(--gold); }
+.recap-state.ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+.recap-state.ok .i { color: var(--success); }
+.recap-state.bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.recap-state.bad .i { color: var(--danger); }
