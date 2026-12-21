@@ -85,8 +85,8 @@
 
 ## Phase 8 — Livrables académiques 📄
 - [x] 3 notebooks commentés (EDA → modèles → pipeline MLOps)
-- [x] Rapport PDF de 5 pages (`reports/rapport_projet5.pdf`) + rapport technique DOCX de 29 pages (`reports/rapport_technique_projet5.docx`)
-- [x] Présentation PPTX de 13 diapositives avec notes de l'orateur (`reports/presentation_projet5.pptx`)
+- [x] Rapport Word + PDF de 55 pages au format du rapport d'origine : même page de garde, dédicaces, sommaire, parties I à VIII (`reports/Rapport_Detection_Fraude_Bancaire_MLOps.docx`), généré par `reports/src/build_rapport.py` à partir de notre `generate_rapport.py`
+- [x] Présentation de 51 diapositives au style de la présentation d'origine (fond brun, or, séparateurs « PARTIE ») (`reports/Presentation_Detection_Fraude_Djib_Express_MLOps.pptx` + PDF), générée par `reports/src/generate_pptx.py`
 - [x] README, guides d'installation, documentation de chaque module
 
 ## Phase 9 — Après livraison (pour aller plus loin)
