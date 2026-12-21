@@ -412,6 +412,9 @@ a.tx.link { color: var(--text); } a.tx.link:hover { color: var(--text); } a.tx.l
 .badge.danger, .badge.rejected, .badge.block, .badge.confirmed, .badge.alert, .badge.critical, .badge.reversed, .badge.drift { background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger); }
 .badge.info, .badge.open, .badge.analysed, .badge.new, .badge.low { background: var(--tint); color: var(--gold); }
 .badge.archived, .badge.irrelevant, .badge.muted { background: var(--surface-3); color: var(--text-3); }
+/* Badges posés sur le bandeau violet : fond clair opaque pour rester lisibles */
+.page-head .badge { background-color: #fff; background-image: none; box-shadow: 0 4px 14px rgba(20,8,70,.18); }
+.page-head .badge.danger, .page-head .badge.rejected, .page-head .badge.block, .page-head .badge.confirmed, .page-head .badge.alert, .page-head .badge.critical, .page-head .badge.reversed, .page-head .badge.drift { background: #fdecec; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
 
 /* Bandeaux d'information */
