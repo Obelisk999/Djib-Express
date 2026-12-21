@@ -38,7 +38,7 @@ analyste, un régulateur ou un client doit pouvoir comprendre. Le fichier source
 | `R10_PASS_THROUGH` | Transit rapide des fonds (mule) | network | 0.5 | hold | ≥ 80 % de l'argent reçu dans les 2 dernières heures est renvoyé aussitôt vers un destinataire jamais payé. |
 | `R11_ROUND_TRIP` | Aller-retour (round-tripping) | aml | 0.4 | review | Le destinataire a envoyé de l'argent à l'expéditeur dans les 24 h (circuit fermé). |
 | `R12_YOUNG_RECEIVER` | Destinataire très récent et montant élevé | network | 0.4 | review | Destinataire créé il y a moins de 3 jours et montant ≥ 50 000 Fdj. |
-| `R13_WATCHLIST` | Destinataire sur liste de surveillance | network | 0.9 | block | Le destinataire a déjà été confirmé frauduleux par un analyste. |
+| `R13_WATCHLIST` | Destinataire sur liste de surveillance | network | 0.9 | block | Le destinataire a déjà été confirmé frauduleux par un administrateur. |
 | `R14_ATO_SIGNALS` | Prise de contrôle de compte (ATO) | account_takeover | 0.75 | hold | Nouvel appareil + identifiants modifiés < 24 h (ou ≥ 3 échecs de connexion) + transfert vers un nouveau destinataire. |
 | `R15_SIM_SWAP` | SIM-swap récent | account_takeover | 0.8 | hold | Changement de carte SIM signalé par l'opérateur il y a moins de 72 h, puis transfert. |
 | `R16_CREDENTIAL_STUFFING` | Échecs de connexion en série | account_takeover | 0.45 | review | ≥ 5 échecs de connexion dans l'heure précédant l'opération. |

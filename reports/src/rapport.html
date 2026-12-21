@@ -88,8 +88,8 @@ vélocité, z-score robuste du montant par client, part du solde, éventail de d
 <h2>3. Méthodes</h2>
 <p><b>Protocole.</b> Split stratifié 70/20/10. Le <code>RobustScaler</code> est ajusté sur le train uniquement. Les
 étiquettes ne servent qu'à évaluer et à choisir le seuil sur la validation. Au lieu d'un paramètre
-<code>contamination</code> arbitraire, le seuil correspond à un <b>budget d'alertes</b> : la part des transactions que les
-analystes peuvent revoir (0,1 à 1&nbsp;%). Métriques : PR-AUC (le hasard vaut 0,0017), précision et rappel au budget,
+<code>contamination</code> arbitraire, le seuil correspond à un <b>budget d'alertes</b> : la part des transactions que l'équipe
+de contrôle peut revoir (0,1 à 1&nbsp;%). Métriques : PR-AUC (le hasard vaut 0,0017), précision et rappel au budget,
 montant de fraude manqué.</p>
 <ul>
   <li><b>Isolation Forest</b> (300 arbres, 4&nbsp;096 échantillons par arbre) : un point anormal est isolé en peu de
@@ -100,6 +100,9 @@ montant de fraude manqué.</p>
       points d'apprentissage, ce qui constituait une fuite.</li>
   <li><b>XGBoost supervisé</b>, uniquement comme plafond de référence.</li>
 </ul>
+<p>L'application Streamlit du projet d'origine (six onglets d'exploration) est gardée avec le même protocole corrigé :
+découpage avant normalisation, contamination fixée sans étiquettes, évaluation sur le seul jeu de test, ROC-AUC calculé
+sur le score continu. Le One-Class SVM y a été ajouté.</p>
 
 <h2>4. Résultats sur Kaggle</h2>
 <table>
@@ -116,7 +119,7 @@ montre l'écart réel entre les méthodes quand les fraudes sont rares.</figcapt
 
 <p><b>Lecture.</b> L'Isolation Forest est le meilleur modèle non supervisé et le plus rapide. LOF souffre de la
 dimension (31 variables) : la notion de voisinage s'y dilue. L'écart avec XGBoost (0,76) mesure la valeur des étiquettes.
-D'où l'intérêt de transformer chaque décision d'analyste en étiquette pour le ré-entraînement.</p>
+D'où l'intérêt de transformer chaque décision d'administrateur en étiquette pour le ré-entraînement.</p>
 <p><b>Tests de modèle.</b> Avec 1&nbsp;% de bruit gaussien ajouté, le classement reste stable (Spearman 0,999, perte de
 PR-AUC 0,002). En revanche, avec un <b>split chronologique</b> (passé pour apprendre, dernier jour pour tester), la PR-AUC
 tombe à 0,033. Le taux de fraude passe de 0,18&nbsp;% à 0,08&nbsp;% et les fraudes du dernier jour ressemblent moins à
@@ -125,14 +128,17 @@ toute la suite.</p>
 
 <h2>5. Du modèle au système : l'architecture MLOps</h2>
 <h3>5.1 Décision hybride, avant le débit</h3>
-<p>Dans l'ancienne application, le score était calculé <i>après</i> le débit : il constatait la fraude sans l'empêcher.
+<p>Nous sommes partis du site <b>Djib Expresse</b> livré avec le projet, sans le réécrire : ses applications Django,
+ses pages, ses textes, ses wallets (Waafi, Saba, CAC Bank, D-Money) et son identité noir et or sont conservés et
+modernisés. Une migration de données met à niveau une base existante sans perte. Dans cette application, le score était
+calculé <i>après</i> le débit : il constatait la fraude sans l'empêcher.
 Désormais, chaque transfert et chaque retrait est évalué avant tout mouvement d'argent. Le moteur combine
 <b>21 règles</b> déclaratives (YAML versionné, langage sans exécution de code) et le score de l'Isolation Forest,
 calibré en percentile du trafic normal :</p>
 <div class="formula">risque = 1 − (1 − score_règles) × (1 − 0,5 × score_ML)      score_règles = 1 − Π (1 − sᵢ)
 allow &lt; 0,50 ≤ review &lt; 0,70 ≤ hold (fonds réservés) &lt; 0,90 ≤ block</div>
 <p>Deux garde-fous découlent du cadre « IA à haut risque » du cours. D'abord, le ML seul ne peut jamais geler l'argent :
-sans règle lisible, la décision est au plus une revue. Ensuite, un compte n'est bloqué que par un analyste humain.</p>
+sans règle lisible, la décision est au plus une revue. Ensuite, un compte n'est bloqué que par un administrateur humain.</p>
 
 <table>
   <tr><th>Djib Express, période de test chronologique (23&nbsp;289 opérations, 332 fraudes)</th><th class="n">Précision</th><th class="n">Rappel</th><th class="n">PR-AUC</th><th class="n">Fraude manquée</th></tr>
@@ -156,7 +162,7 @@ clients légitimes voient leurs fonds réservés.</figcaption></figure>
   <li><b>Service</b> : le modèle tourne soit dans Django (<i>model-in-service</i>), soit derrière une API FastAPI
       (<i>model-as-a-service</i>), avec repli automatique. Le benchmark Kaggle est exporté en <b>ONNX</b> (écart avec
       scikit-learn : 3·10⁻⁷).</li>
-  <li><b>CI</b> : lint, 64 tests (données, règles, modèles, API, agent) et contrôle des métriques à chaque push.
+  <li><b>CI</b> : lint, 71 tests (données, règles, modèles, site, API, agent) et contrôle des métriques à chaque push.
       <b>CT</b> : ré-entraînement hebdomadaire ou à la demande, qui ouvre une <i>pull request</i>.
       <b>CM</b> : PSI par variable, taux d'alerte, latence p50/p95 (environ 30/48&nbsp;ms), précision des alertes tranchées.</li>
 </ul>
@@ -168,7 +174,7 @@ il déclenche une alerte, et non un ré-entraînement aveugle.</p>
 <p>La dérive observée sur Kaggle montre qu'il ne suffit pas de réentraîner : il faut aussi savoir <i>quoi</i> chercher.
 L'agent de veille lit des flux de cybersécurité (Krebs, BleepingComputer, The Hacker News, Google News). Il extrait la
 technique décrite avec Claude, dont la sortie est contrainte par un schéma JSON, ou avec un analyseur heuristique hors
-ligne. Il la traduit ensuite en règle dans le même langage. Avant toute présentation à un analyste, la règle est
+ligne. Il la traduit ensuite en règle dans le même langage. Avant toute présentation à un administrateur, la règle est
 <b>rejouée sur les 82&nbsp;557 opérations</b> étiquetées : clients honnêtes dérangés, fraudes touchées, nouvelles
 détections. Au-delà de 0,2&nbsp;% de faux positifs, la règle est marquée non publiable. Une technique sans exemple dans
 les données (un logiciel malveillant bancaire, par exemple) déclenche une demande de ré-entraînement (CT). Une fois la
@@ -176,17 +182,18 @@ règle approuvée, le site, le service de scoring et l'application Flutter la re
 redéploiement.</p>
 
 <figure class="shot"><img src="../assets/site_transfer.png" alt="Transfert avec jauge de risque">
-  <figcaption>Figure 3. Transfert de 150&nbsp;000&nbsp;Fdj avec un motif « douane urgent » : la jauge affiche la décision
-  et ses raisons avant la confirmation. La règle « Urgence familiale » a été proposée par l'agent puis validée par un analyste.</figcaption></figure>
-<figure class="shot"><img src="../assets/risk_case.png" alt="Dossier dans le centre de risque">
-  <figcaption>Figure 4. Centre de risque : dossier avec score, règles déclenchées, variables calculées et traçabilité
-  (versions des règles et du modèle, latence). La décision de l'analyste devient une étiquette pour le CT.</figcaption></figure>
+  <figcaption>Figure 3. Espace client du site Djib Expresse : transfert de 250&nbsp;000&nbsp;Fdj avec le motif « frais de
+  douane urgent » vers un destinataire jamais payé. Avant la confirmation, la jauge affiche le refus (score 94) et ses raisons.</figcaption></figure>
+<figure class="shot"><img src="../assets/risk_case.png" alt="Alerte IA dans le Centre de Contrôle">
+  <figcaption>Figure 4. Centre de Contrôle : alerte IA avec score, règles déclenchées, variables calculées et traçabilité
+  (versions des règles et du modèle). La décision de l'administrateur (fraude, faux positif, escalade) devient une
+  étiquette pour le CT.</figcaption></figure>
 
 <h2>6. Limites et perspectives</h2>
 <ul>
   <li>Les performances Djib portent sur des <b>données simulées</b>. Elles valident la cohérence du système, pas sa
       performance réelle. La première étape d'un déploiement serait de réentraîner sur des transactions réelles
-      étiquetées par les analystes, avec le même pipeline.</li>
+      étiquetées par les administrateurs, avec le même pipeline.</li>
   <li>Les 48&nbsp;heures du jeu Kaggle ne permettent pas d'estimer une dérive de long terme. Un split glissant sur
       plusieurs mois serait nécessaire.</li>
   <li>Le registre est versionné dans git pour la reproductibilité du rendu. En production, il irait sur un stockage

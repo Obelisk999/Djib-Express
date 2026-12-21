@@ -68,11 +68,11 @@ Le cours conclut qu'*« une stack courante combine plusieurs outils : collecte �
 | **Compression et empaquetage** (slide 29) : fichier sérialisé ONNX, image Docker | `export_onnx.py` et `infra/docker/*.Dockerfile` |
 | **Choix de stratégie de déploiement** (slide 30) | Le score de fraude pendant un paiement doit être faible en latence et toujours disponible. **Model-in-service** par défaut, **model-as-a-service** (FastAPI) pour la scalabilité. Le cours cite justement *« Score de fraude pendant un paiement → model-as-service »*. |
 | **Mise en production** (slide 31) : staging, **canary**, **shadow**, A/B | Le *challenger* tourne en **shadow** : il score chaque transaction sans décider, et les deux scores sont journalisés pour comparaison avant promotion |
-| **Monitoring et boucles de retour** (slide 32) : *data drift*, *model drift*, alertes, **rollback**, ré-entraînement | `monitoring.py` (PSI par feature), décisions des analystes réinjectées comme labels, `python -m fraudml.registry rollback` |
+| **Monitoring et boucles de retour** (slide 32) : *data drift*, *model drift*, alertes, **rollback**, ré-entraînement | `monitoring.py` (PSI par feature), décisions des administrateurs réinjectées comme labels, `python -m fraudml.registry rollback` |
 
 ### Piège d'examen appliqué
 - **Data drift** : la distribution des montants change, par exemple à la Tabaski. Le PSI de `amount` dépasse alors 0,2.
-- **Model drift** : la précision des alertes confirmées par les analystes baisse.
+- **Model drift** : la précision des alertes confirmées par les administrateurs baisse.
 Le premier précède souvent le second. Les deux sont suivis sur la page *MLOps* de l'admin.
 
 ## Partie 5 — IA à haut risque (slide 34)

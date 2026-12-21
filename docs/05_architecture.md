@@ -9,14 +9,14 @@
                                 │ HTML + /api/v1 (session)  │ /api/v1 (jeton, X-Device-Id)
                                 ▼                           ▼
 ┌──────────────────────────── backend/ (Django 6 + DRF) ─────────────────────────────┐
-│ accounts  wallet  fraud  intel  api  riskcenter                                     │
+│ accounts  transactions  admin_panel   (applis d'origine)  + fraud  intel  api       │
 │                                                                                      │
 │  transfert ──► fraud.services.score_operation ──► décision AVANT le débit            │
 │                    │ features (historique client en base)                            │
 │                    ├─ mode « local »  : FraudScorer en mémoire (model-in-service)     │
 │                    └─ mode « remote » : POST serving:/v1/score (model-as-a-service)   │
 │                                                                                      │
-│  RuleSetVersion (règles versionnées)   RiskAssessment   FraudCase   ThreatIntel      │
+│  RuleSetVersion (règles versionnées)   RiskAssessment   AnomalyAlert   ThreatIntel   │
 └──────────────┬──────────────────────────────────────────────▲────────────────────────┘
                │ GET /api/v1/agent/… (X-Agent-Token)           │ POST propositions + backtest
                ▼                                               │
@@ -31,6 +31,20 @@
 │ → registry (staging / production / archived) → export ONNX → monitoring (PSI)      │
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+## Le site d'origine et ce qui s'y branche
+
+| Application Django | Origine | Rôle |
+|---|---|---|
+| `accounts` | projet d'origine | utilisateurs à identifiant `DjibXXXXX`, inscription, connexion, profil ; ajout : appareils et journal de connexions |
+| `transactions` | projet d'origine | transferts, dépôts (capture du paiement), retraits, historique, `AnomalyAlert` ; ajout : référence `DX…`, statut, fonds réservés |
+| `admin_panel` | projet d'origine | Centre de Contrôle : dépôts, retraits, utilisateurs, alertes ; ajout : règles, modèles, monitoring, veille, simulateur |
+| `fraud` | ajoutée | moteur : features, 21 règles versionnées, appel du modèle, décision, liste de surveillance |
+| `intel` | ajoutée | menaces collectées et règles proposées par l'agent de veille |
+| `api` | ajoutée | API REST v1 pour l'app Flutter et la jauge en direct du site |
+
+`transactions/services.py` est le seul endroit où l'argent bouge. Toute opération y passe dans une transaction
+SQL, avec un verrou sur les soldes (`select_for_update`) et un score calculé **avant** le débit.
 
 ## Les deux modes de service (cours : *model-in-service* et *model-as-a-service*)
 
@@ -62,8 +76,8 @@ paiements : les règles restent appliquées.
 | `ct.yml` | hebdomadaire, changement des features / données / règles / params, ou demande de l'agent | régénère les données, réentraîne, applique les *quality gates*, ouvre une PR avec le modèle en *staging* |
 | `agent.yml` | toutes les heures | exécute l'agent de veille ; s'il demande un ré-entraînement, déclenche `ct.yml` |
 
-La surveillance continue (CM) est assurée par la page *Monitoring* du centre de risque : PSI par feature, taux
-d'alerte, latence p50 / p95, précision des alertes tranchées par les analystes, accord du modèle *shadow*.
+La surveillance continue (CM) est assurée par la page *MLOps → Monitoring* du Centre de Contrôle : PSI par feature,
+taux d'alerte, latence p50 / p95, précision des alertes tranchées par les administrateurs, accord du modèle *shadow*.
 
 ## Conteneurs (`docker-compose.yml`)
 
@@ -95,5 +109,6 @@ Les secrets sont lus uniquement depuis les variables d'environnement (`.env.exam
 
 * Les mots de passe sont hachés par Django (PBKDF2). Les jetons d'API sont gardés dans le stockage chiffré du téléphone.
 * L'agent a son propre jeton de service (`X-Agent-Token`), sans compte utilisateur. Il ne peut que proposer.
-* Le centre de risque est réservé aux comptes analystes. Toutes les décisions sont journalisées.
+* Le Centre de Contrôle est réservé aux administrateurs (`is_admin` d'origine ou `is_staff`). Toutes les décisions
+  (alerte tranchée, dépôt validé, compte bloqué) sont horodatées avec leur auteur.
 * Les règles proposées par une IA passent par un DSL sans exécution de code, sont filtrées puis rejouées.
