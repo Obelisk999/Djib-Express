@@ -69,7 +69,7 @@
   box-shadow: 0 0 0 1.5px rgba(160,170,240,.4), inset 0 0 0 1.5px rgba(0,0,0,.6), 0 70px 90px -34px rgba(0,0,0,.85), 0 0 90px -12px color-mix(in srgb, var(--gold) 36%, transparent); }
 .phone:hover { transform: rotate(0deg) translateY(-6px); }
 .phone-btn { position: absolute; right: -3px; top: 22%; width: 4px; height: 60px; border-radius: 3px; background: #1c2148; }
-.phone[data-state="allow"] { --sc: #f5b021; } .phone[data-state="review"] { --sc: #e8c36a; }
+.phone[data-state="allow"] { --sc: #2dd4bf; } .phone[data-state="review"] { --sc: #e8c36a; }
 .phone[data-state="hold"] { --sc: #f0a24a; } .phone[data-state="block"] { --sc: #f0766a; }
 .phone-screen { height: 100%; border-radius: 34px; overflow: hidden; position: relative; display: flex; flex-direction: column; gap: .75rem; padding: 1.05rem .95rem .95rem; color: #eef0ff;
   background: radial-gradient(120% 60% at 50% -8%, color-mix(in srgb, var(--sc) 22%, transparent), transparent 60%), linear-gradient(180deg, #0e1230, #070a1f); transition: background .8s; }
@@ -178,7 +178,7 @@
 /* 6 ─ SÉCURITÉ (bandeau toujours sombre) ─────────────────────────────────── */
 .sec-dark { --bg: #070a1f; --surface: #0f1433; --surface-2: #151b40; --surface-3: #1d2450; --line: rgba(160,170,240,.14); --line-2: rgba(160,170,240,.28);
   --text: #eef0ff; --text-2: #aab1d4; --text-3: #7a80a6; --gold: #7088ff; --gold-l: #a3b3ff; --success: #7bd36b; --danger: #f0766a; --warning: #edaa4b;
-  color: var(--text); background: radial-gradient(900px 520px at 85% 0%, rgba(51,85,230,.14), transparent 62%), radial-gradient(800px 500px at 0% 100%, rgba(242,165,22,.2), transparent 60%), linear-gradient(180deg, #130b06, #0a0503); }
+  color: var(--text); background: radial-gradient(900px 520px at 85% 0%, rgba(51,85,230,.14), transparent 62%), radial-gradient(800px 500px at 0% 100%, rgba(20,196,176,.2), transparent 60%), linear-gradient(180deg, #130b06, #0a0503); }
 .sec-dark .sec-head h2 { color: var(--text); }
 .pipe { display: flex; align-items: stretch; justify-content: center; gap: .9rem; flex-wrap: nowrap; margin-bottom: 2.6rem; }
 .pipe-node { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: .35rem; padding: 1.2rem 1.1rem; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); transition: transform .4s var(--spring), border-color .3s; }
@@ -306,3 +306,46 @@
   .phone { transform: none; }
   .faq details::details-content { transition: none; }
 }
+
+/* 11 ─ SYSTÈME « BLEU & TURQUOISE » : APLATS ───────────────────────────────── */
+.foil-text, [data-theme="light"] .foil-text { background: none; color: var(--brown); -webkit-text-fill-color: currentColor; }
+.hero-glow, .bt::before, .cta-card::before, .scanline { display: none; }
+.lnav .brand b, .lfoot .brand b { color: var(--gold); }
+.pill { backdrop-filter: none; }
+
+/* héros : un grand panneau bleu posé sous la navigation */
+.hero { padding-top: clamp(6rem, 9vw, 7.2rem); }
+.hero-grid { width: min(100% - 2.4rem, 1240px); padding: clamp(2rem, 5vw, 4rem); border-radius: 32px; background: #1747d6; position: relative; overflow: hidden; isolation: isolate;
+  --text: #ffffff; --text-2: #d3e0ff; --text-3: #a9bceb; --line-2: rgba(255,255,255,.3); --surface: #1f53e3; --gold: #ffffff; color: #fff; }
+.hero-grid::before { content: ""; position: absolute; z-index: -1; width: 46vw; max-width: 620px; aspect-ratio: 1; right: -12%; bottom: -48%; border-radius: 50%; background: var(--accent); }
+.hero-grid::after { content: ""; position: absolute; z-index: -1; width: 30vw; max-width: 380px; aspect-ratio: 1; left: 42%; top: -30%; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); }
+.hero .foil-text { color: var(--accent); }
+.hero h1 { color: #fff; }
+.hero .btn:not(.ghost) { background: var(--accent); color: var(--on-accent); }
+.hero .btn:not(.ghost):hover { background: #ffffff; color: #0b2a86; }
+.hero .btn.ghost { color: #fff; border-color: rgba(255,255,255,.4); }
+.hero .btn.ghost:hover { background: rgba(255,255,255,.1); color: #fff; border-color: #fff; }
+.hero .live-dot { background: var(--accent); }
+.float-chip { backdrop-filter: none; background: #ffffff; color: #0a1a3f; border-color: transparent; }
+.float-chip small { color: #66759a; } .float-chip .i { color: #1747d6; }
+
+/* téléphone : bleu nuit uni */
+.phone { background: #0a1a3f; }
+.ps-avatar { background: #e4ebf7; }
+.g-fill { filter: none; }
+.mt-meter span { background: var(--brown); }
+.pn-score { background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+
+/* bandeau sécurité et appel final : bleu plein */
+.sec-dark { background: #0b2a86; --bg: #0b2a86; --surface: #12379c; --surface-2: #1742b0; --surface-3: #1d4cc4;
+  --line: rgba(255,255,255,.14); --line-2: rgba(255,255,255,.26); --text: #ffffff; --text-2: #c8d6f7; --text-3: #9fb4e6; --gold: #2dd4bf; --gold-l: #7ff0e2; }
+.cta-card { background: #0b2a86; border-color: transparent; box-shadow: none; }
+.cta-card::after { content: ""; position: absolute; z-index: -1; width: 420px; aspect-ratio: 1; left: -120px; bottom: -260px; border-radius: 50%; background: var(--accent); }
+.cta-card p { color: #c8d6f7; }
+.cta-card .btn:not(.ghost) { background: var(--accent); color: var(--on-accent); }
+.facts b { background: none; color: var(--gold); -webkit-text-fill-color: currentColor; }
+.float-chip b { color: #0a1a3f; }
+.phone { box-shadow: 0 30px 60px -30px rgba(3,10,40,.7); }
+/* bulles : posées, sans flottement, hors du contenu du téléphone */
+.float-chip { animation: none; }
+.fc-a { display: none; }

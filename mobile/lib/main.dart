@@ -5,7 +5,7 @@
 ///   lib/
 ///   ├── api/api_client.dart   ← unique point d'accès réseau (API REST v1)
 ///   ├── state/session.dart    ← utilisateur + version des règles (ChangeNotifier)
-///   ├── theme.dart            ← design system du site : blanc, bleu roi, or ambre
+///   ├── theme.dart            ← design system du site : blanc, bleu, turquoise
 ///   ├── format.dart           ← montants, dates, libellés
 ///   ├── widgets/              ← jauge, lignes de transaction, wallets, mouvement…
 ///   └── screens/
