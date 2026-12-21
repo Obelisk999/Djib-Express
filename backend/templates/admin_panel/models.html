@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-cpu"/></svg></span>
   <div><h1>Registre des modèles</h1>
-  <p>Un modèle passe en production seulement s'il bat le champion et franchit les seuils de qualité. Le challenger tourne en shadow : il note chaque opération sans jamais décider.</p></div></div></div>
+  <p>Chaque nouvelle version doit franchir la porte de qualité (contrat de données, seuils, ligne de base, non-régression). Elle devient alors candidate : elle tourne en shadow et note chaque opération sans jamais décider. Seule une promotion approuvée et justifiée la met en production.</p></div></div></div>
 <div class="grid g-4">
   <div class="stat"><span class="label">Scores shadow (7 j)</span><span class="value" data-count="{{ stats.shadow_n }}">{{ stats.shadow_n }}</span></div>
   <div class="stat"><span class="label">Accord champion / challenger</span><span class="value">{% if stats.shadow_agreement is not None %}{{ stats.shadow_agreement|pct }} %{% else %}—{% endif %}</span></div>
@@ -13,20 +13,28 @@
 </div>
 {% for name, m in models.items %}
 <section class="card flush">
-  <div class="card-head"><h3>{{ name }}</h3><span class="fine">production <b class="mono text-gold">{{ m.production|default:"—" }}</b> · staging <b class="mono">{{ m.staging|default:"—" }}</b></span></div>
+  <div class="card-head"><h3>{{ name }}</h3><span class="fine">production <b class="mono text-gold">{{ m.production|default:"—" }}</b> · candidate <b class="mono">{{ m.staging|default:"—" }}</b></span></div>
+  {% if m.delivery.deployments %}<dl class="delivery">
+    <div><dt>Mises en production</dt><dd>{{ m.delivery.deployments }}</dd></div>
+    <div><dt>Délai médian création → production</dt><dd>{% if m.delivery.lead_time_h_median is not None %}{{ m.delivery.lead_time_h_median|floatformat:1 }} h{% else %}—{% endif %}</dd></div>
+    <div><dt>Taux d'échec des changements</dt><dd>{{ m.delivery.change_failure_rate|pct }} %</dd></div>
+    <div><dt>Temps de restauration médian</dt><dd>{% if m.delivery.time_to_restore_h_median is not None %}{{ m.delivery.time_to_restore_h_median|floatformat:1 }} h{% else %}aucun rollback{% endif %}</dd></div>
+  </dl>{% endif %}
   <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Version</th><th>Étape</th><th>Métriques clés</th><th>Données</th><th>Règles</th><th>Créé</th><th></th></tr></thead>
     <tbody>{% for v in m.versions reversed %}<tr>
       <td data-label="Version"><b class="mono">{{ v.version }}</b></td>
-      <td data-label="Étape"><span class="badge {{ v.stage }}">{{ v.stage }}</span></td>
+      <td data-label="Étape"><span class="badge {{ v.stage }}">{% if v.stage == "staging" %}candidate{% else %}{{ v.stage }}{% endif %}</span>{% if v.validation_status %}<small class="fine block">{{ v.validation_status }}</small>{% endif %}</td>
       <td data-label="Métriques" class="metrics">{% for k, val in v.metrics.items %}{% if forloop.counter <= 4 %}<span>{{ k }} <b>{{ val|floatformat:3 }}</b></span>{% endif %}{% endfor %}</td>
       <td data-label="Données"><small class="mono">{{ v.data_version }}</small></td><td data-label="Règles"><small class="mono">{{ v.rules_version|default:"—" }}</small></td>
       <td data-label="Créé"><small style="white-space:nowrap">{{ v.created_at|slice:":10" }} · {{ v.created_at|slice:"11:16" }}</small></td>
       <td class="num actions">{% if v.stage != "production" %}<form method="post">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="version" value="{{ v.version }}">
+        <input type="text" class="input sm" name="note" required maxlength="300" placeholder="Justification" aria-label="Justification de la promotion de {{ v.version }}">
         <button class="btn sm" name="action" value="promote">Promouvoir</button></form>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
   {% if m.versions|length > 1 %}<form method="post" class="card-foot">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}">
+    <input type="text" class="input sm" name="note" maxlength="300" placeholder="Motif de l'incident (facultatif)" aria-label="Motif du rollback">
     <button class="btn ghost sm" name="action" value="rollback"><svg class="i"><use href="#i-undo"/></svg>Rollback vers la version précédente</button></form>{% endif %}
 </section>
 {% empty %}

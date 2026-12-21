@@ -265,14 +265,15 @@ plans = [
     ("VI",   "Moteur Antifraude Hybride & MLOps — 21 règles, registre, CI/CT, monitoring"),
     ("VII",  "Agent IA de Veille — Les nouvelles méthodes de fraude en temps réel"),
     ("VIII", "Application Mobile Flutter — La même protection sur téléphone"),
-    ("IX",   "Conclusion & Perspectives"),
+    ("IX",   "Application du Cours MLOps — Séances, TD et TP appliqués au projet"),
+    ("X",    "Conclusion & Perspectives"),
 ]
 for i, (num, text) in enumerate(plans):
-    yp = 1.5 + i * 0.63
+    yp = 1.45 + i * 0.57
     add_rect(slide, 0.5, yp, 0.75, 0.46, C_GOLD)
     add_txt(slide, num, 0.5, yp + 0.04, 0.75, 0.4, size=13, bold=True, color=C_DARK, align=PP_ALIGN.CENTER)
     add_txt(slide, text, 1.45, yp + 0.04, 11.4, 0.42, size=14, color=C_CREAM)
-    add_rect(slide, 1.45, yp + 0.52, 11.0, 0.02, C_MID)
+    add_rect(slide, 1.45, yp + 0.5, 11.0, 0.02, C_MID)
 
 # ============================================================================
 # PARTIE I — CONTEXTE
@@ -302,8 +303,8 @@ table(slide, [
     ("Deployment gap", "Le modèle est enfin branché sur chaque transaction (site, API, mobile)"),
     ("CACE", "Chaque décision enregistre la version des règles et du modèle"),
     ("Version everything", "Code (git), données (SHA-256), modèles (registre), règles (versions)"),
-    ("CI / CT / CM", "71 tests à chaque push, ré-entraînement planifié, PSI et latence suivis"),
-    ("Quality gates & shadow", "Un challenger n'est promu que s'il bat le champion"),
+    ("CI / CT / CM", "88 tests à chaque push, ré-entraînement planifié, PSI et latence suivis"),
+    ("Quality gates & shadow", "Porte de qualité, candidate en shadow, promotion approuvée"),
     ("Model-in / as-a-service", "Moteur intégré à Django et service FastAPI séparé"),
     ("Rollback", "Retour à la version précédente du modèle ou des règles en un clic"),
     ("IA à haut risque", "Pas de blocage de compte automatique, explications, tests d'équité"),
@@ -671,18 +672,18 @@ content_image_slide("Registre de Modèles & Quality Gates", "Un modèle n'entre 
         "## Chaque version enregistre",
         "• Métriques, hyperparamètres, model card",
         "• Empreinte des données et commit git",
-        "## Quality gates",
-        "• PR-AUC ≥ 0,25, ROC-AUC ≥ 0,90 (Kaggle)",
-        "• Rappel ≥ 0,60 au budget (Djib)",
-        "• Perte de robustesse ≤ 0,05 et bat le champion",
+        "## Porte de qualité",
+        "• Contrat de données, seuils, ligne de base",
+        "• Non-régression Δ ≥ −0,02, robustesse",
         "## Déploiement",
-        "• Challenger en shadow, promotion et retour arrière en un clic",
+        "• Candidate en shadow, promotion justifiée",
+        "• Retour arrière en un clic",
     ],
     a("admin_models.png"))
 
 slide = new_slide("Intégration, Entraînement et Livraison Continus", "GitHub Actions, Docker, service de scoring")
 for i, (t, txt) in enumerate([
-    ("CI — ci.yml", "À chaque push : ruff et 71 tests (38 ML, 24 site, 4 service, 5 agent), build des images Docker."),
+    ("CI — ci.yml", "À chaque push : ruff et 88 tests (55 ML, 24 site, 4 service, 5 agent), build des images Docker."),
     ("CT — ct.yml", "Chaque semaine ou à la demande de l'agent : données → validation → entraînement → quality gates → registre."),
     ("CD — Docker", "Images reproductibles : site (Gunicorn), service FastAPI, agent ; docker-compose avec PostgreSQL."),
     ("Serving", "FastAPI recharge les règles toutes les 30 s ; modèle Kaggle en ONNX (écart 3·10⁻⁷) ; p50 30 ms, p95 48 ms."),
@@ -759,9 +760,84 @@ add_txt(slide, "Les 20 points d'entrée de l'API utilisés par l'application ré
         "la commande flutter run reste à lancer.", 0.7, 5.6, 11.9, 1.3, size=14, color=C_CREAM)
 
 # ============================================================================
+# PARTIE IX — APPLICATION DU COURS
+# ============================================================================
+section_divider("PARTIE IX", "Application du Cours MLOps",
+                "Séances 1 à 4, pièges du ML, PMML, TD et TP appliqués à Djib Express")
+
+slide = new_slide("Reproductibilité : Données, Environnement, Runs", "Séance 2 · TP01 · TP02")
+for i, (t, txt) in enumerate([
+    ("Contrat de données bloquant", "12 attentes Kaggle, 8 attentes Djib : l'entraînement s'arrête si une attente critique échoue."),
+    ("DVC", "CSV brut suivi par dvc add, pipeline figé dans dvc.lock, remote local. Restauration vérifiée par SHA-256."),
+    ("Manifeste de run", "Commit, SHA-256 des données, partitions, graine, paramètres, environnement et verdict de la porte."),
+    ("Dispersion, pas un chiffre", "5 graines : PR-AUC hybride 0,8225 ± 0,0031. Ré-entraînement à l'identique à la 4ᵉ décimale."),
+]):
+    card(slide, 0.5 + (i % 2) * 6.33, 1.55 + (i // 2) * 2.7, 6.0, 2.45, t, txt, size=14)
+notes(slide, "Détail : docs/07_application_cours.md, section 2.")
+
+slide = new_slide("Évaluation & Porte de Qualité", "Séance 3 · TP03 : comparer à une ligne de base, bloquer toute régression")
+stat_box(slide, 0.5, 1.55, 2.9, 1.8, "0,997", "accuracy de l'IF (trompeuse)", C_RED)
+stat_box(slide, 3.55, 1.55, 2.9, 1.8, "0,31", "MCC de l'IF", C_LGOLD)
+stat_box(slide, 6.6, 1.55, 2.9, 1.8, "0,824", "PR-AUC hybride", C_GREEN)
+stat_box(slide, 9.65, 1.55, 2.9, 1.8, "0,756", "PR-AUC règles seules", C_MUTED)
+table(slide, [
+    ("Condition (toutes bloquantes)", "Kaggle v2", "Djib v3"),
+    ("Contrat de données respecté", "✔", "✔"),
+    ("Seuil métier", "PR-AUC 0,279 ≥ 0,25", "rappel 0,858 ≥ 0,60"),
+    ("Strictement > ligne de base", "0,279 > 0,003", "0,824 > 0,756"),
+    ("Non-régression Δ ≥ −0,02", "Δ = 0,000", "Δ = 0,000"),
+    ("Garde-fou", "robustesse 0,003 ≤ 0,05", "0,40 % gelés < 1 %"),
+], 0.5, 3.65, [4.6, 3.85, 3.85], row_h=0.58, size=13)
+
+content_image_slide("Suivi MLflow & Promotion Approuvée", "Séance 4 · TD04 · TP04 : « changer un alias ne déploie pas »",
+    [
+        "## MLflow (SQLite local)",
+        "• Paramètres, métriques, tags, manifeste",
+        "• Modèle signé + exemple d'entrée",
+        "## Registre et alias",
+        "• Porte franchie → alias candidate",
+        "• validation_status = pending",
+        "## Promotion",
+        "• Justification obligatoire",
+        "• Alias champion déplacé, rollback tracé",
+    ],
+    a("admin_models.png"))
+
+slide = new_slide("Pièges du ML : Audit du Projet", "Lones, « Éviter les pièges du ML »")
+table(slide, [
+    ("Piège", "Ce que nous avons trouvé et fait"),
+    ("Choisir sur le test", "Le meilleur modèle était choisi sur le test : il l'est maintenant sur la validation"),
+    ("Un chiffre sans dispersion", "IC 95 % de la PR-AUC Kaggle : [0,170 ; 0,429], seulement 47 fraudes au test"),
+    ("Ordre du temps ignoré", "Split temporel Kaggle : PR-AUC 0,279 → 0,033, limite assumée"),
+    ("Comparaison sans test", "McNemar règles vs hybride : p ≈ 8·10⁻⁷¹"),
+], 0.5, 1.5, [3.4, 8.9], row_h=0.62, size=13, left=True)
+add_rect(slide, 0.5, 4.75, 12.33, 2.2, C_MID)
+add_txt(slide, "L'arbitrage révélé par McNemar", 0.7, 4.85, 11.9, 0.45, size=15, bold=True, color=C_GOLD, font="Georgia")
+add_txt(slide, "L'hybride intercepte 17 fraudes de plus que les règles seules (285 contre 268), au prix de 310 "
+        "fausses alertes de plus (418 contre 108). Ce sont des revues a posteriori : seuls 0,40 % des clients "
+        "légitimes voient une opération gelée. Plus de fraudes stoppées, plus de travail pour les analystes.",
+        0.7, 5.35, 11.9, 1.5, size=14, color=C_CREAM)
+
+content_image_slide("Incident & Monitoring (TD01)", "Que faire quand la performance chute ?",
+    [
+        "## Diagnostic sur 4 niveaux",
+        "• Intégrité des entrées, PSI des scores",
+        "• Taux d'alerte, latence p95",
+        "• Précision des alertes (analystes)",
+        "## Runbook",
+        "• Rollback immédiat vers le champion",
+        "• Ré-entraînement → candidate en shadow",
+        "• Remise en production approuvée",
+        "## PMML",
+        "• Circuit appliqué avec ONNX (écart 2,8·10⁻⁷)",
+        "• Export PMML non fait : Java absent",
+    ],
+    a("monitoring_incident.png"))
+
+# ============================================================================
 # CONCLUSION
 # ============================================================================
-section_divider("PARTIE IX", "Conclusion & Perspectives",
+section_divider("PARTIE X", "Conclusion & Perspectives",
                 "Du modèle dans un notebook à un système qui se teste, se surveille et s'améliore")
 
 slide = new_slide("Ce que Nous Avons Réalisé", "Le même projet, refait avec les outils du cours MLOps")
@@ -769,7 +845,7 @@ bilans = [
     ("Modèles évalués honnêtement", "IF : ROC-AUC 0,960, 38 % des fraudes pour 0,2 % revues ; OCSVM et LOF comparés"),
     ("Moteur hybride", "21 règles + modèle comportemental avant le débit : 86 % des fraudes, 0,4 % de clients gênés"),
     ("Nos applications", "Site Djib Express et Streamlit conservés, modernisés et corrigés"),
-    ("Chaîne MLOps", "Versionnement, registre, quality gates, CI/CT, monitoring, FastAPI, ONNX, Docker, 71 tests"),
+    ("Chaîne MLOps", "Versionnement, registre, quality gates, CI/CT, monitoring, FastAPI, ONNX, DVC, MLflow, 88 tests"),
     ("Agent IA de veille", "Nouvelles méthodes de fraude → règles testées → ré-entraînement"),
     ("Mobile", "Application Flutter branchée sur le même moteur"),
 ]

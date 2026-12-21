@@ -2,6 +2,8 @@
 
 Chaque notion du cours (slides *Intro to MLOps* de B. Cergol, cours de synthèse, comparatif des 15 logiciels de data mining) est mise en correspondance avec **un fichier concret** du dépôt.
 
+Les séances 1 à 4, le cours « Principes, méthodes et architectures », Lones, PMML, les TD et les TP sont traités dans [07_application_cours.md](07_application_cours.md).
+
 ## Partie 1 — Pourquoi le MLOps (slides 4 à 12)
 
 | Notion du cours | Application au projet de détection de fraude | Où dans le dépôt |

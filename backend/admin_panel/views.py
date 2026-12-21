@@ -324,15 +324,24 @@ def ruleset_yaml(request, version):
 def models_view(request):
     if request.method == "POST":
         name = request.POST["name"]
-        if request.POST.get("action") == "rollback":
-            v = registry.rollback(name)
-            messages.success(request, f"Retour arrière : {name} {v} est de nouveau en production.")
-        elif request.POST.get("action") == "promote":
-            registry.set_stage(name, request.POST["version"], "production")
-            messages.success(request, f"{name} {request.POST['version']} promu en production.")
+        approver = request.user.get_full_name() or request.user.get_username()
+        note = request.POST.get("note", "").strip()
+        try:
+            if request.POST.get("action") == "rollback":
+                v = registry.rollback(name, approver=approver, note=note)
+                messages.success(request, f"Retour arrière : {name} {v} est de nouveau en production.")
+            elif request.POST.get("action") == "promote":
+                # Politique de promotion (séance 4) : approbation documentée obligatoire
+                registry.promote(name, request.POST["version"], approver, note)
+                messages.success(request, f"{name} {request.POST['version']} promu en production "
+                                          f"(approuvé par {approver}).")
+        except (ValueError, RuntimeError) as exc:
+            messages.error(request, str(exc))
         reset_cache()
         return redirect("models")
-    return render(request, "admin_panel/models.html", {"models": registry.load_index()["models"],
+    models = {name: {**entry, "delivery": registry.delivery_metrics(name)}
+              for name, entry in registry.load_index()["models"].items()}
+    return render(request, "admin_panel/models.html", {"models": models,
                                                        "stats": monitoring.production_stats(7)})
 
 
@@ -340,6 +349,7 @@ def models_view(request):
 def monitoring_view(request):
     return render(request, "admin_panel/monitoring.html", {
         "stats": monitoring.production_stats(7), "drift": monitoring.data_drift(7),
+        "checks": monitoring.incident_checks(7),
         "hist": json.dumps(monitoring.score_histogram(7))})
 
 

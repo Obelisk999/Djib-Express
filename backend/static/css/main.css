@@ -689,3 +689,14 @@ body.public { background-attachment: scroll; }
 /* topbar pill: version courte sur téléphone */
 .status-pill { white-space: nowrap; }
 @media (max-width: 480px) { .status-pill .sp-long { display: none; } }
+
+/* Registre : promotion approuvée + indicateurs de livraison (séance 4, DORA) */
+td.actions form { display: flex; flex-direction: column; gap: .4rem; align-items: stretch; width: 10.5rem; margin-left: auto; }
+input.input.sm { min-height: 34px; padding: .35rem .65rem; font-size: .8rem; width: 100%; }
+.card-foot input.input.sm { width: 15rem; }
+.card-foot { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.fine.block { display: block; margin-top: .25rem; }
+.delivery { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .1rem 1.4rem; margin: 0; padding: .2rem 1.4rem 1rem; }
+.delivery div { padding: .55rem 0; border-top: 1px solid var(--line); }
+.delivery dt { font-size: .74rem; color: var(--text-3); }
+.delivery dd { margin: .15rem 0 0; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }

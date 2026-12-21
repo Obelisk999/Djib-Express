@@ -12,6 +12,8 @@ venv/
 #     (principe DVC : le fichier vit dans un stockage externe, git garde l'empreinte)
 data/raw/*
 !data/raw/README.md
+!data/raw/*.dvc
+!data/raw/.gitignore
 data/processed/*.parquet
 data/synthetic/_*.parquet
 
@@ -48,3 +50,8 @@ Thumbs.db
 agent/state/*
 !agent/state/.gitkeep
 reports/src/build/
+
+# Suivi MLflow local (serveur SQLite + artefacts) — non versionné
+ml/mlflow.db
+ml/mlartifacts/
+mlruns/

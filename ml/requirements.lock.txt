@@ -1,0 +1,23 @@
+# Fichier de verrouillage de l'environnement ML (séance 2 / TP01 : « capturer l'environnement »).
+# Versions EXACTES avec lesquelles les modèles du registre et les rapports ont été produits.
+# Python 3.13.9 · Windows 11 · AMD64
+# Installer :  python -m pip install -r ml/requirements.lock.txt
+# Régénérer :  python -m pip freeze  (puis ne garder que les paquets ci-dessous)
+
+numpy==2.3.4
+pandas==2.3.3
+pyarrow==23.0.0
+scikit-learn==1.8.0
+scipy==1.17.0
+joblib==1.5.3
+PyYAML==6.0.3
+matplotlib==3.10.8
+xgboost==3.2.0
+skl2onnx==1.21.0
+onnxruntime==1.30.0
+onnx==1.24.0
+seaborn==0.13.2
+mlflow==3.19.0
+dvc==3.67.1
+pytest==9.2.0
+ruff==0.17.8

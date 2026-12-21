@@ -51,6 +51,19 @@ quality_gates:                 # conditions de promotion en production
   kaggle_min_roc_auc: 0.90
   djib_min_recall_at_budget: 0.60
   max_robustness_drop: 0.05
+  max_regression: 0.02         # non-régression : Δ métrique ≥ −0,02 vs champion (séance 3)
+  max_normal_hold_rate: 0.01   # garde-fou métier : < 1 % de clients légitimes gelés
+
+evaluation:                    # variabilité (séance 2, Lones) — on rapporte moyenne ± écart-type
+  seeds: [0, 1, 2, 3, 4]       # ré-entraînements avec des graines différentes
+  bootstrap: 1000              # ré-échantillonnages pour l'IC 95 % de la PR-AUC test
+
+registry:
+  # Politique de promotion (séance 4) : une nouvelle version devient CANDIDATE
+  # (staging/shadow, validation_status=pending). La mise en production exige
+  # une approbation documentée : `python -m fraudml.registry promote …
+  # --approver … --note …` ou le bouton « Promouvoir » de la console admin.
+  auto_promote: false
 
 monitoring:
   psi_warning: 0.10
