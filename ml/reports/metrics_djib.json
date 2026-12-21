@@ -2,6 +2,62 @@
   "n_train": 54340,
   "n_test": 23289,
   "fraud_test": 332,
+  "split": "temporel 70/30 (train = pass\u00e9, test = futur)",
+  "data_contract": {
+    "dataset": "djib_transactions",
+    "n_rows": 82557,
+    "success": true,
+    "results": [
+      {
+        "name": "colonnes obligatoires pr\u00e9sentes",
+        "success": true,
+        "critical": true,
+        "details": "manquantes=[]"
+      },
+      {
+        "name": "tx_id unique",
+        "success": true,
+        "critical": true,
+        "details": ""
+      },
+      {
+        "name": "montants > 0",
+        "success": true,
+        "critical": true,
+        "details": ""
+      },
+      {
+        "name": "montants \u2264 5 000 000 Fdj",
+        "success": true,
+        "critical": true,
+        "details": "max=1,114,090"
+      },
+      {
+        "name": "types connus",
+        "success": true,
+        "critical": true,
+        "details": ""
+      },
+      {
+        "name": "horodatages valides",
+        "success": true,
+        "critical": true,
+        "details": ""
+      },
+      {
+        "name": "pas d'auto-transfert",
+        "success": true,
+        "critical": true,
+        "details": ""
+      },
+      {
+        "name": "taux de fraude \u2208 [0,1 % ; 15 %]",
+        "success": true,
+        "critical": false,
+        "details": "taux=1.10%"
+      }
+    ]
+  },
   "comparison": {
     "rules": {
       "threshold": 0.5,
@@ -9,6 +65,9 @@
       "precision": 0.7127659574468085,
       "recall": 0.8072289156626506,
       "f1": 0.7570621468926554,
+      "mcc": 0.7548314582339315,
+      "balanced_accuracy": 0.9012622341087135,
+      "accuracy": 0.9926145390527717,
       "tp": 268,
       "fp": 108,
       "fn": 64,
@@ -25,6 +84,9 @@
       "precision": 0.4875239923224568,
       "recall": 0.7650602409638554,
       "f1": 0.5955451348182884,
+      "mcc": 0.6039320815045185,
+      "balanced_accuracy": 0.8767149007232484,
+      "accuracy": 0.985186139379106,
       "tp": 254,
       "fp": 267,
       "fn": 78,
@@ -41,6 +103,9 @@
       "precision": 0.40540540540540543,
       "recall": 0.858433734939759,
       "f1": 0.5507246376811594,
+      "mcc": 0.5821371127495304,
+      "balanced_accuracy": 0.9201128904694004,
+      "accuracy": 0.9800334922066212,
       "tp": 285,
       "fp": 418,
       "fn": 47,
@@ -119,6 +184,58 @@
       "rules": 0.975,
       "ml": 0.987,
       "hybrid": 0.975
+    }
+  },
+  "baselines": {
+    "hasard": {
+      "roc_auc": 0.4893702527144777,
+      "pr_auc": 0.014397185214677598
+    },
+    "r\u00e8gles seules (syst\u00e8me actuel)": {
+      "roc_auc": 0.9323425382498762,
+      "pr_auc": 0.7562480535224689
+    }
+  },
+  "mcnemar_rules_vs_hybrid": {
+    "a_right_b_wrong": 310,
+    "a_wrong_b_right": 17,
+    "p_value": 7.962467459647705e-71,
+    "significant_5pct": true
+  },
+  "variability": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "hybrid_pr_auc_by_seed": [
+      0.8198225416403053,
+      0.8273929528487862,
+      0.8207859239798218,
+      0.8209353301888564,
+      0.8236745653211265
+    ],
+    "hybrid_pr_auc_mean": 0.8225222627957793,
+    "hybrid_pr_auc_std": 0.003077058034974789,
+    "bootstrap_hybrid_pr_auc": {
+      "point": 0.824194134515581,
+      "mean": 0.8244888310757282,
+      "std": 0.018083394779770348,
+      "ci_low": 0.787757853316217,
+      "ci_high": 0.8582683528220101,
+      "level": 0.95,
+      "n_boot": 1000
+    },
+    "bootstrap_rules_pr_auc": {
+      "point": 0.7562480535224689,
+      "mean": 0.7564970541312038,
+      "std": 0.021634954081266547,
+      "ci_low": 0.7147416927246967,
+      "ci_high": 0.7969009561422257,
+      "level": 0.95,
+      "n_boot": 1000
     }
   },
   "drift_train_vs_test": {
@@ -260,12 +377,66 @@
     ]
   },
   "quality_gates": {
+    "contrat de donn\u00e9es respect\u00e9": true,
     "hybrid_recall \u2265 min": true,
+    "hybrid_pr_auc > r\u00e8gles seules (ligne de base)": true,
+    "non-r\u00e9gression \u0394hybrid_pr_auc vs champion": true,
     "taux de gel des clients l\u00e9gitimes < 1 %": true
   },
-  "registry": {
-    "version": "v2",
-    "decision": "staging/shadow (hybrid_pr_auc 0.8242 < champion 0.8280)"
+  "quality_gate": {
+    "gate": "djib-behavior",
+    "passed": true,
+    "checks": [
+      {
+        "name": "contrat de donn\u00e9es respect\u00e9",
+        "value": true,
+        "op": "==",
+        "threshold": true,
+        "passed": true
+      },
+      {
+        "name": "hybrid_recall \u2265 min",
+        "value": 0.858433734939759,
+        "op": ">=",
+        "threshold": 0.6,
+        "passed": true
+      },
+      {
+        "name": "hybrid_pr_auc > r\u00e8gles seules (ligne de base)",
+        "value": 0.824194134515581,
+        "op": ">",
+        "threshold": 0.7562480535224689,
+        "passed": true
+      },
+      {
+        "name": "non-r\u00e9gression \u0394hybrid_pr_auc vs champion",
+        "value": 0.0,
+        "op": ">=",
+        "threshold": -0.02,
+        "passed": true
+      },
+      {
+        "name": "taux de gel des clients l\u00e9gitimes < 1 %",
+        "value": 0.004007492268153504,
+        "op": "<",
+        "threshold": 0.01,
+        "passed": true
+      }
+    ]
   },
-  "duration_s": 35.1
+  "registry": {
+    "version": "v3",
+    "decision": "candidate/shadow \u2014 en attente d'approbation (hybrid_pr_auc 0.8242 vs champion v2=0.8242)"
+  },
+  "run_id": "djib-20261221T091812Z-4e1584",
+  "mlflow": {
+    "enabled": true,
+    "tracking_uri": "sqlite:///ml/mlflow.db",
+    "experiment": "djib-express-fraude",
+    "run_id": "aefce74504ee42ea9872f65be7b67e0c",
+    "registered_model": "DjibBehaviorModel",
+    "model_version": "1",
+    "alias": "candidate"
+  },
+  "duration_s": 80.9
 }

@@ -30,6 +30,18 @@
     <p class="fine mt-1">Échelle logarithmique. Les seuils 50 / 70 / 90 séparent revue, réservation et refus.</p>
   </section>
 </div>
+<section class="card flush">
+  <div class="card-head"><h3>Diagnostic d'incident</h3><span class="fine">Service, données, modèle, métier : les indicateurs à vérifier avant de décider entre rollback, investigation ou ré-entraînement.</span></div>
+  <div class="table-wrap"><table class="data responsive">
+    <thead><tr><th>Indicateur</th><th>Mesure</th><th>Statut</th><th>Que faire</th></tr></thead>
+    <tbody>{% for c in checks %}<tr>
+      <td data-label="Indicateur"><b>{{ c.name }}</b></td>
+      <td data-label="Mesure" class="num-cell">{{ c.value }}</td>
+      <td data-label="Statut"><span class="badge {{ c.status }}">{% if c.status == "ok" %}normal{% elif c.status == "warning" %}à surveiller{% elif c.status == "alert" %}alerte{% else %}données insuffisantes{% endif %}</span></td>
+      <td data-label="Que faire"><small>{{ c.action }}</small></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

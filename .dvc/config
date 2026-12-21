@@ -1,0 +1,7 @@
+[cache]
+    type = "hardlink,copy"
+[core]
+    analytics = false
+    remote = localremote
+['remote "localremote"']
+    url = ../../djib-dvc-remote

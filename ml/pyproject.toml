@@ -15,6 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 train = ["xgboost>=2.0", "skl2onnx>=1.16", "onnxruntime>=1.17", "seaborn>=0.13", "jupyter", "nbconvert"]
 dev = ["pytest>=8", "ruff>=0.5"]
+tracking = ["mlflow>=3.1", "dvc>=3.50"]
 
 [tool.setuptools.packages.find]
 include = ["fraudml*"]

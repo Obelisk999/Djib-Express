@@ -68,8 +68,24 @@ Comptes de démonstration :
 Autres commandes : `make data`, `make train`, `make test`, `make lint`, `make serve` (FastAPI sur :8001/docs),
 `make agent` (une passe de veille hors ligne), `make up` (pile Docker complète).
 
-Le CSV Kaggle n'est pas versionné : placez-le dans `data/raw/` (voir [data/raw/README.md](data/raw/README.md)).
+Le CSV Kaggle n'est pas dans git : il est suivi par **DVC** (`data/raw/creditcard.csv.dvc`). Récupérez-le avec
+`dvc pull` si vous avez accès au remote, sinon placez-le dans `data/raw/` (voir [data/raw/README.md](data/raw/README.md)).
 Les modèles entraînés sont fournis dans `ml/registry/`. Le site fonctionne donc sans réentraîner.
+
+### Cycle MLOps (application du cours)
+
+```bash
+python -m pip install -r ml/requirements.lock.txt      # environnement figé
+cd ml && dvc repro                                      # pipeline : contrat de données → entraînement → porte de qualité
+python -m mlflow ui --backend-store-uri sqlite:///ml/mlflow.db   # runs, modèles signés, alias candidate / champion
+python -m fraudml.registry list                         # versions : production, candidate, archivées
+python -m fraudml.registry promote djib-behavior v3 --approver "Nom" --note "justification"
+python -m fraudml.registry rollback djib-behavior --note "motif de l'incident"
+```
+
+Chaque entraînement écrit un manifeste dans `ml/reports/runs/` : commit, SHA-256 des données, graine,
+environnement, moyenne ± écart-type sur 5 graines et verdict de la porte de qualité. La version obtenue devient
+**candidate** (shadow). Elle ne passe en production qu'après une approbation justifiée.
 
 ## Organisation
 
@@ -91,16 +107,18 @@ reports/     rapport (DOCX + PDF) et présentation (PPTX + PDF) au format du pro
 ## Documentation
 
 1. [Audit du projet existant](docs/01_audit_existant.md)
-2. [Notions du cours appliquées au projet](docs/02_lien_cours_projet.md)
+2. [Notions du cours appliquées au projet (slides d'introduction)](docs/02_lien_cours_projet.md)
 3. [Plan de refonte](docs/03_plan_refonte.md)
 4. [Règles de détection des fraudes](docs/04_regles_fraude.md)
 5. [Architecture et déploiement](docs/05_architecture.md)
 6. [Agent IA de veille](docs/06_agent_veille.md)
-7. [Application mobile](mobile/README.md)
+7. [Application des séances, TD et TP au projet](docs/07_application_cours.md)
+8. [Runbook d'incident (TD01)](docs/08_runbook_incident.md)
+9. [Application mobile](mobile/README.md)
 
 ## Tests
 
-71 tests automatisés : 38 ML, 24 backend (site, API, Centre de Contrôle), 4 service de scoring, 5 agent (`make test`).
+88 tests automatisés : 55 ML (dont porte de qualité, non-régression, promotion approuvée, manifeste, parité ONNX), 24 backend (site, API, Centre de Contrôle), 4 service de scoring, 5 agent (`make test`).
 Ruff ne signale aucune erreur sur tout le dépôt.
 
 ## Limites connues
@@ -108,6 +126,8 @@ Ruff ne signale aucune erreur sur tout le dépôt.
 * Les données mobile money sont **synthétiques**. Les performances Djib mesurent la cohérence du système, pas une
   performance réelle. Il faudra réentraîner sur des transactions réelles étiquetées par les administrateurs.
 * L'app Flutter n'a pas été compilée sur la machine de développement (SDK absent) : voir [mobile/README.md](mobile/README.md).
+* L'export **PMML** du cours n'a pas été fait : `sklearn2pmml` exige Java, absent du poste. ONNX le remplace, avec un test de parité.
+* Le remote DVC et le serveur MLflow sont locaux (pas de stockage partagé).
 * Les images Docker n'ont pas été construites localement (démon Docker arrêté). Le CI les construit.
 * L'analyse par Claude demande des identifiants (`ant auth login` ou `ANTHROPIC_API_KEY`). Sans eux, l'agent
   utilise son analyseur heuristique.

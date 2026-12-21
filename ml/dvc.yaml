@@ -1,7 +1,13 @@
-# Pipeline déclaratif (compatible DVC : `dvc repro`).
+# Pipeline déclaratif DVC (séance 2 / TP02) — `dvc repro` depuis ml/.
 # Chaque étape déclare ses dépendances (code + données + paramètres) et ses
-# sorties : DVC ne ré-exécute que ce qui a changé → reproductibilité et
-# économie de calcul (principes « Version everything » et « Automate »).
+# sorties : DVC ne ré-exécute que ce qui a changé et `dvc.lock` fige les
+# empreintes (md5) de tout ce qui a produit un résultat → lignage complet.
+#
+#   * le CSV Kaggle brut (150 Mo) est suivi par `dvc add` (data/raw/creditcard.csv.dvc)
+#     et poussé vers le remote DVC ; git ne stocke que le petit fichier .dvc ;
+#   * le Parquet nettoyé est une sortie mise en cache par DVC ;
+#   * les fichiers déjà versionnés dans git (jeu synthétique, métriques, figures)
+#     sont déclarés `cache: false` : DVC en garde l'empreinte, git le contenu.
 stages:
   prepare:
     cmd: python -m fraudml.data
@@ -14,19 +20,24 @@ stages:
     cmd: python -m fraudml.synthetic
     deps: [fraudml/synthetic.py]
     params: [seed, djib.synthetic]
-    outs: [../data/synthetic/djib_transactions.parquet]
+    outs: [{../data/synthetic/djib_transactions.parquet: {cache: false}}]
 
   train_kaggle:
     cmd: python -m fraudml.train kaggle
-    deps: [../data/processed/creditcard.parquet, fraudml/train.py, fraudml/evaluate.py]
-    params: [kaggle, quality_gates]
+    deps: [../data/processed/creditcard.parquet, fraudml/train.py, fraudml/evaluate.py, fraudml/gates.py,
+           fraudml/tracking.py, fraudml/registry.py]
+    params: [seed, kaggle, quality_gates, evaluation, registry]
     metrics: [{reports/metrics_kaggle.json: {cache: false}}]
-    plots: [reports/figures/kaggle_pr_roc.png, reports/figures/kaggle_budget_recall.png]
+    plots:
+      - reports/figures/kaggle_pr_roc.png: {cache: false}
+      - reports/figures/kaggle_budget_recall.png: {cache: false}
 
   train_djib:
     cmd: python -m fraudml.train djib
     deps: [../data/synthetic/djib_transactions.parquet, fraudml/features.py, fraudml/rules/fraud_rules.yaml,
-           fraudml/scoring.py, fraudml/train.py]
-    params: [djib, decision, quality_gates]
+           fraudml/scoring.py, fraudml/train.py, fraudml/evaluate.py, fraudml/gates.py, fraudml/tracking.py,
+           fraudml/validation.py, fraudml/registry.py]
+    params: [seed, djib, decision, quality_gates, evaluation, registry]
     metrics: [{reports/metrics_djib.json: {cache: false}}]
-    plots: [reports/figures/djib_recall_by_scenario.png]
+    plots:
+      - reports/figures/djib_recall_by_scenario.png: {cache: false}

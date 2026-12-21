@@ -537,7 +537,7 @@ for obj in [
     'Industrialiser le modèle selon le cours : registre, quality gates, intégration continue, ré-entraînement continu, monitoring de dérive, service de scoring et conteneurs.',
     'Mettre en place un agent IA de veille qui lit les nouvelles techniques de fraude, propose des règles, mesure leur coût et déclenche le ré-entraînement.',
     'Rendre la même protection disponible sur mobile, avec une application Flutter identique au site.',
-    'Documenter et tester l\'ensemble : notebooks commentés, 71 tests automatisés, rapport et présentation.',
+    'Documenter et tester l\'ensemble : notebooks commentés, 88 tests automatisés, rapport et présentation.',
 ]:
     bullet(doc, obj)
 
@@ -551,6 +551,7 @@ for part in [
     'Partie VI — Moteur antifraude hybride et chaîne MLOps.',
     'Partie VII — Agent IA de veille sur les fraudes.',
     'Partie VIII — Application mobile Flutter.',
+    'Partie IX — Application du cours MLOps : séances, TD et TP appliqués au projet.',
 ]:
     bullet(doc, part)
 
@@ -640,7 +641,7 @@ data_table(doc, ['Notion du cours', 'Application dans le projet'], [
     ('Deployment gap', 'Le modèle est réellement branché sur chaque transaction du site, de l\'API et du mobile'),
     ('CACE (Changing Anything Changes Everything)', 'Chaque décision enregistre la version des règles et la version du modèle'),
     ('Version everything', 'Code (git), données (SHA-256), modèles (registre), règles (versions en base)'),
-    ('Continuous Integration', 'GitHub Actions : ruff et 71 tests à chaque push'),
+    ('Continuous Integration', 'GitHub Actions : ruff et 88 tests à chaque push'),
     ('Continuous Training', 'Ré-entraînement hebdomadaire ou déclenché par l\'agent de veille'),
     ('Continuous Monitoring', 'PSI par variable, taux d\'alertes, latence, précision des alertes'),
     ('Quality gates', 'Un modèle n\'est promu que s\'il bat le champion et franchit des seuils'),
@@ -1053,17 +1054,18 @@ add_img(doc, fg('djib_decisions.png'), width=6.0,
 
 heading(doc, '6.3 Registre de Modèles et Quality Gates', 2, NAVY)
 body(doc, 'Chaque entraînement enregistre une version du modèle avec ses métriques, ses '
-     'hyperparamètres, l\'empreinte des données, le commit git et une model card. Une version passe '
-     'en production seulement si elle franchit les quality gates : PR-AUC ≥ 0,25 et ROC-AUC ≥ 0,90 '
-     'sur Kaggle, rappel ≥ 0,60 au budget sur Djib, perte de robustesse ≤ 0,05, et si elle bat le '
-     'champion actuel. Sinon elle reste en staging. Le challenger tourne en shadow : il score chaque '
-     'opération sans décider, pour comparaison avant promotion.')
+     'hyperparamètres, l\'empreinte des données, le commit git et une model card. Une version doit '
+     'franchir la porte de qualité : contrat de données respecté, PR-AUC ≥ 0,25 et ROC-AUC ≥ 0,90 '
+     'sur Kaggle, rappel ≥ 0,60 au budget sur Djib, strictement meilleure que la ligne de base, '
+     'non-régression (Δ ≥ −0,02 contre le champion) et perte de robustesse ≤ 0,05. Elle devient alors '
+     'candidate : elle tourne en shadow, note chaque opération sans décider, et ne passe en production '
+     'qu\'après une approbation justifiée (Partie IX).')
 add_img(doc, a('admin_models.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : registre des modèles, étapes, métriques, promotion et retour arrière')
 
 heading(doc, '6.4 Intégration, Entraînement et Livraison Continus', 2, NAVY)
 data_table(doc, ['Pipeline', 'Contenu'], [
-    ('CI (ci.yml)', 'À chaque push : ruff, 38 tests ML, 24 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
+    ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 24 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
     ('CT (ct.yml)', 'Chaque semaine ou à la demande de l\'agent : données → validation → entraînement → quality gates → registre'),
     ('CD', 'Images Docker reproductibles (site Gunicorn, service FastAPI, agent) et docker-compose avec PostgreSQL'),
     ('Agent (agent.yml)', 'Exécution planifiée de la veille, qui peut déclencher le CT'),
@@ -1089,7 +1091,7 @@ body(doc, 'Bloquer un portefeuille revient à priver quelqu\'un de son argent : 
      'par tranche pour vérifier qu\'aucun segment n\'est sur-alerté, et la traçabilité des versions '
      'dans chaque décision.')
 data_table(doc, ['Suite de tests', 'Nombre', 'Ce qui est vérifié'], [
-    ('ml/tests', '38', 'Données, features sans fuite, chaque règle, score hybride, PSI, registre, quality gates'),
+    ('ml/tests', '55', 'Données, features sans fuite, chaque règle, score hybride, PSI, registre, porte de qualité, non-régression, promotion approuvée, manifeste, parité ONNX'),
     ('backend/webtests', '24', 'Pré-autorisation, idempotence, droits admin, Centre de Contrôle, API mobile, agent'),
     ('serving/tests', '4', 'Santé, scoring, SIM-swap en attente, ONNX, validation des entrées'),
     ('agent/tests', '5', 'Sortie de Claude filtrée, refus, pertinence, garde-fou de faux positifs, boucle complète'),
@@ -1167,6 +1169,77 @@ colored_box(doc, 'Ce qui a été vérifié',
     bg='FFF3E0', border='C8A020', title_color=BROWN_T)
 
 # ============================================================================
+# PARTIE IX — APPLICATION DU COURS MLOPS
+# ============================================================================
+section_title_page(doc, 'PARTIE IX', 'Application du Cours MLOps',
+                   'Séances 1 à 4, principes et architectures, pièges du ML, PMML, TD et TP appliqués au projet')
+
+heading(doc, '9.1 Problème Testable et Niveau de Maturité', 2, NAVY)
+body(doc, 'Le cours demande de définir le problème de façon testable avant toute expérience. Nos critères '
+     'sont fixés à l\'avance dans params.yaml : critère ML (PR-AUC hybride sur un test temporel supérieure '
+     'à celle des règles seules, rappel au budget ≥ 0,60), critère métier (moins de 1 % de clients '
+     'légitimes gelés) et critère de service (latence p95 < 150 ms). La surveillance couvre les quatre '
+     'niveaux du cours : service, données, modèle et métier. Le projet vise le niveau de maturité 1 : '
+     'pipeline automatisé et rejouable, mise en production soumise à une décision humaine, ce qui est '
+     'voulu pour un système à haut risque.')
+
+heading(doc, '9.2 Données et Reproductibilité', 2, NAVY)
+data_table(doc, ['Exigence (séance 2, TP01, TP02)', 'Application'], [
+    ('Contrat de données bloquant', 'Kaggle : 12 attentes ; Djib : 8 attentes ; l\'entraînement s\'arrête si une attente critique échoue'),
+    ('Partition adaptée', 'Kaggle stratifiée 70/20/10 ; Djib temporelle 70/30 (on prédit le futur)'),
+    ('Versionnement des données', 'DVC : CSV brut suivi par dvc add, pipeline dvc.yaml figé dans dvc.lock, remote local ; restauration vérifiée par SHA-256'),
+    ('Environnement', 'requirements.lock.txt (versions exactes) et versions relevées à chaque run'),
+    ('Manifeste de run', 'run_id, commit, SHA-256 des données, partitions, graine, paramètres, environnement, porte de qualité'),
+    ('Répétabilité', 'Ré-entraînement à l\'identique : mêmes métriques à la 4ᵉ décimale (djib v3 = v2, kaggle v2 = v1)'),
+    ('Limites d\'une graine', '5 graines : PR-AUC hybride 0,8225 ± 0,0031 ; Isolation Forest Kaggle 0,2636 ± 0,0189'),
+], left_cols=(1,))
+
+heading(doc, '9.3 Évaluation et Porte de Qualité', 2, NAVY)
+body(doc, 'Avec 0,17 % de fraudes, l\'accuracy trompe : celle de l\'Isolation Forest vaut 0,997, alors que '
+     'son exactitude équilibrée est de 0,69 et son MCC de 0,31. Nous rapportons donc la PR-AUC, le MCC et '
+     'l\'exactitude équilibrée, et nous comparons chaque modèle à une ligne de base évaluée sur le même test.')
+data_table(doc, ['Jeu', 'Ligne de base', 'PR-AUC', 'Modèle', 'PR-AUC'], [
+    ('Kaggle', 'hasard', '0,0019', 'Isolation Forest', '0,2789'),
+    ('Kaggle', 'montant élevé', '0,0026', '', ''),
+    ('Djib', 'hasard', '0,0144', 'hybride règles + ML', '0,8242'),
+    ('Djib', 'règles seules', '0,7562', '', ''),
+], left_cols=(1, 3), weights=[1.6, 3.4, 2.2, 4.6, 2.2])
+body(doc, 'La porte de qualité (fraudml/gates.py) réunit toutes les conditions, chacune bloquante : contrat de '
+     'données, seuils métier, victoire stricte sur la ligne de base, non-régression Δ ≥ −0,02 contre le '
+     'champion, robustesse et garde-fou métier. Chaque condition est enregistrée avec sa valeur, son seuil et '
+     'son verdict. Conformément au TP03, un test vérifie qu\'elle échoue réellement avec un seuil de 1,01.')
+
+heading(doc, '9.4 Suivi des Expériences, Registre et Promotion', 2, NAVY)
+body(doc, 'Chaque entraînement crée un run MLflow (serveur local SQLite) : paramètres, métriques, PR-AUC par '
+     'graine, tags (commit, SHA-256, verdict de la porte), jeu d\'entraînement et manifeste. Le modèle est '
+     'enregistré avec sa signature et un exemple d\'entrée dans le Model Registry. Si la porte passe, il '
+     'reçoit l\'alias candidate et le tag validation_status = pending. Comme le dit le cours, changer un '
+     'alias ne déploie pas : la mise en production exige une approbation justifiée (bouton Promouvoir avec '
+     'justification, ou commande registry promote avec approbateur et note). L\'alias champion suit alors. '
+     'Les deux versions issues du dernier entraînement (djib v3, kaggle v2) attendent cette approbation.')
+body(doc, 'La page Registre calcule aussi les quatre indicateurs de livraison à partir de l\'historique : '
+     'fréquence de mise en production, délai création → production, taux d\'échec des changements et temps '
+     'de restauration.')
+
+heading(doc, '9.5 Pièges du ML, Incident et PMML', 2, NAVY)
+data_table(doc, ['Piège (Lones)', 'Constat et correction'], [
+    ('Choisir sur le test', 'Corrigé : le meilleur modèle non supervisé était choisi sur la PR-AUC de test ; il l\'est désormais sur la validation'),
+    ('Un chiffre sans dispersion', 'IC 95 % bootstrap de la PR-AUC Kaggle : [0,170 ; 0,429], large car le test ne contient que 47 fraudes'),
+    ('Ordre du temps ignoré', 'Contrôle temporel Kaggle : PR-AUC 0,279 en split stratifié contre 0,033 en split temporel'),
+    ('Comparaison sans test', 'McNemar règles contre hybride : p ≈ 8·10⁻⁷¹'),
+], left_cols=(1,))
+body(doc, 'Le test de McNemar éclaire l\'arbitrage du moteur hybride : il intercepte 17 fraudes de plus que les '
+     'règles seules (285 contre 268), au prix de 310 fausses alertes supplémentaires (418 contre 108). Ces '
+     'alertes sont des revues a posteriori, pas des blocages : seuls 0,40 % des clients légitimes voient une '
+     'opération gelée. Le MCC des règles seules (0,755) reste supérieur à celui de l\'hybride (0,582) ; le choix '
+     'de l\'hybride est donc un arbitrage assumé entre fraudes stoppées et charge des analystes.')
+body(doc, 'Le TD01 est appliqué par un tableau « Diagnostic d\'incident » sur la page Monitoring (intégrité des '
+     'entrées, PSI des scores, taux d\'alerte, latence, précision des alertes) et par un runbook : rollback '
+     'immédiat, ré-entraînement en candidate, conditions de remise en production, preuves à conserver. Enfin, '
+     'le circuit PMML du cours (exporter, valider par parité, versionner, servir) est appliqué avec ONNX : '
+     'écart de 2,8·10⁻⁷ avec scikit-learn. L\'export PMML lui-même n\'a pas été réalisé, faute de Java.')
+
+# ============================================================================
 # CONCLUSION GÉNÉRALE
 # ============================================================================
 page_break(doc)
@@ -1183,7 +1256,7 @@ for item in [
     'Un protocole d\'évaluation corrigé : Isolation Forest à 0,960 de ROC-AUC, 38 % des fraudes trouvées avec 0,2 % de transactions revues, comparé au One-Class SVM, au LOF et à un plafond supervisé.',
     'Un moteur hybride de 21 règles robustes et d\'un modèle comportemental, appliqué avant le débit : 86 % des fraudes simulées interceptées, 0,4 % de clients légitimes gênés.',
     'Notre site Djib Express et notre application Streamlit conservés, modernisés et corrigés.',
-    'Une chaîne MLOps complète : versionnement, registre, quality gates, CI, CT, monitoring, service FastAPI, ONNX, Docker, 71 tests.',
+    'Une chaîne MLOps complète : versionnement, registre, quality gates, CI, CT, monitoring, service FastAPI, ONNX, Docker, DVC, MLflow, 88 tests.',
     'Un agent IA de veille qui transforme les nouvelles méthodes de fraude en règles testées et déclenche le ré-entraînement.',
     'Une application mobile Flutter branchée sur le même moteur.',
 ]:
@@ -1193,6 +1266,7 @@ for lim in [
     'Les données Djib Express sont synthétiques : les chiffres du moteur hybride devront être mesurés à nouveau sur des données réelles.',
     'L\'application Flutter n\'a pas encore été compilée, et les images Docker n\'ont pas été construites sur le poste de développement.',
     'Le modèle Kaggle se dégrade fortement d\'un jour à l\'autre : le ré-entraînement continu est indispensable.',
+    'L\'export PMML du cours n\'a pas été réalisé (sklearn2pmml exige Java, absent du poste) : ONNX le remplace, avec un test de parité. Le remote DVC et le serveur MLflow sont locaux.',
 ]:
     bullet(doc, lim)
 heading(doc, 'Perspectives', 3, NAVY)

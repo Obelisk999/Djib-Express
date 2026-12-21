@@ -15,8 +15,9 @@ hyperparamètres, version des DONNÉES (hash), commit git, version des règles.
 
 CLI :
     python -m fraudml.registry list
-    python -m fraudml.registry promote djib-behavior v3
+    python -m fraudml.registry promote djib-behavior v3 --approver "Nom" --note "justification"
     python -m fraudml.registry rollback djib-behavior
+    python -m fraudml.registry delivery djib-behavior
 """
 from __future__ import annotations
 
@@ -111,7 +112,8 @@ def _find(entry: dict, version: str) -> dict:
     raise KeyError(version)
 
 
-def set_stage(name: str, version: str, stage: str, root: Path = REGISTRY_DIR) -> None:
+def set_stage(name: str, version: str, stage: str, root: Path = REGISTRY_DIR,
+              approver: str = "", note: str = "", event: str = "") -> None:
     """stage ∈ {production, staging, archived}. Un seul modèle par stage actif."""
     idx = load_index(root)
     entry = idx["models"][name]
@@ -124,40 +126,77 @@ def set_stage(name: str, version: str, stage: str, root: Path = REGISTRY_DIR) ->
         if stage == "production" and entry.get("staging") == version:
             entry["staging"] = None
     target["stage"] = stage
-    target.setdefault("history", []).append(
-        {"stage": stage, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    h = {"stage": stage, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    if approver:
+        h["approver"] = approver
+    if note:
+        h["note"] = note
+    if event:
+        h["event"] = event
+    target.setdefault("history", []).append(h)
+    if stage == "staging":
+        target["validation_status"] = "pending"
+    elif stage == "production" and approver:
+        target["validation_status"] = "approved"
     (root / target["path"] / "model_card.md").write_text(_model_card(name, target), encoding="utf-8")
     save_index(idx, root)
 
 
 def champion_challenger(name: str, version: str, metric: str, gates_ok: bool,
-                        root: Path = REGISTRY_DIR) -> str:
+                        root: Path = REGISTRY_DIR, auto_promote: bool = True) -> str:
     """
     Continuous Delivery du modèle :
-      * gates KO                      → reste « none » (jamais déployé)
+      * gates KO                      → archivé (jamais déployé)
       * pas de modèle en production   → production
-      * meilleur que le champion      → production (l'ancien est archivé)
-      * sinon                         → staging (servi en SHADOW pour observation)
+      * auto_promote=False (politique du cours, séance 4) → staging = CANDIDAT
+        servi en SHADOW, validation_status=pending : la mise en production
+        exige une approbation documentée (`promote`, approbateur + note) ;
+      * auto_promote=True : meilleur que le champion → production, sinon staging.
     """
     if not gates_ok:
-        set_stage(name, version, "archived", root)
+        set_stage(name, version, "archived", root, event="rejected_by_gate")
         return "rejected (quality gates)"
     idx = load_index(root)
     entry = idx["models"][name]
     champ = entry.get("production")
     new_val = _find(entry, version)["metrics"].get(metric, 0)
     if champ is None:
-        set_stage(name, version, "production", root)
+        set_stage(name, version, "production", root, event="first_model")
         return "production (premier modèle)"
     champ_val = _find(entry, champ)["metrics"].get(metric, 0)
+    if not auto_promote:
+        set_stage(name, version, "staging", root, event="candidate")
+        return (f"candidate/shadow — en attente d'approbation ({metric} {new_val:.4f} "
+                f"vs champion {champ}={champ_val:.4f})")
     if new_val >= champ_val:
-        set_stage(name, version, "production", root)
+        set_stage(name, version, "production", root, event="auto_promotion")
         return f"production ({metric} {new_val:.4f} ≥ champion {champ}={champ_val:.4f})"
-    set_stage(name, version, "staging", root)
+    set_stage(name, version, "staging", root, event="candidate")
     return f"staging/shadow ({metric} {new_val:.4f} < champion {champ_val:.4f})"
 
 
-def rollback(name: str, root: Path = REGISTRY_DIR) -> str:
+def promote(name: str, version: str, approver: str, note: str, root: Path = REGISTRY_DIR) -> dict:
+    """
+    Promotion APPROUVÉE (séance 4, TD04) : candidat → production. Refusée sans
+    approbateur ni justification, ou si la version a été rejetée par la porte.
+    L'alias MLflow `champion` est déplacé sur la même version.
+    """
+    if not approver.strip() or not note.strip():
+        raise ValueError("Promotion refusée : approbateur et justification obligatoires.")
+    entry = load_index(root)["models"][name]
+    meta = _find(entry, version)
+    if any(h.get("event") == "rejected_by_gate" for h in meta.get("history", [])):
+        raise ValueError(f"{name} {version} a échoué à la porte de qualité : promotion interdite.")
+    set_stage(name, version, "production", root, approver=approver.strip(), note=note.strip(),
+              event="approved_promotion")
+    mlf = {}
+    if root == REGISTRY_DIR:
+        from .tracking import sync_alias
+        mlf = sync_alias(name, version, "champion", approver, note)
+    return {"model": name, "version": version, "approver": approver, "mlflow": mlf}
+
+
+def rollback(name: str, root: Path = REGISTRY_DIR, approver: str = "", note: str = "") -> str:
     """Revient à la dernière version archivée qui a été en production."""
     idx = load_index(root)
     entry = idx["models"][name]
@@ -167,8 +206,56 @@ def rollback(name: str, root: Path = REGISTRY_DIR) -> str:
     if not candidates:
         raise RuntimeError("Aucune version antérieure de production disponible.")
     target = candidates[-1]["version"]
-    set_stage(name, target, "production", root)
+    set_stage(name, target, "production", root, approver=approver, note=note or f"rollback depuis {current}",
+              event="rollback")
+    if root == REGISTRY_DIR:
+        from .tracking import sync_alias
+        sync_alias(name, target, "champion", approver, note or f"rollback depuis {current}")
     return target
+
+
+def delivery_metrics(name: str, root: Path = REGISTRY_DIR) -> dict:
+    """
+    Les quatre indicateurs de livraison (« Principes, méthodes et
+    architectures ») calculés sur l'historique du registre :
+      * fréquence de déploiement  : mises en production / semaine ;
+      * délai de mise en production : création → 1ʳᵉ mise en production (médiane) ;
+      * taux d'échec des changements : rollbacks / mises en production ;
+      * temps de restauration      : production défaillante → rollback (médiane).
+    """
+    entry = load_index(root)["models"].get(name)
+    if not entry:
+        return {}
+
+    def ts(s):
+        return datetime.fromisoformat(s)
+
+    deploys, leads, rollbacks = [], [], []
+    for v in entry["versions"]:
+        prod = [h for h in v.get("history", []) if h["stage"] == "production"]
+        for h in prod:
+            deploys.append(ts(h["at"]))
+            if h.get("event") == "rollback":
+                rollbacks.append(ts(h["at"]))
+        if prod:
+            leads.append((ts(prod[0]["at"]) - ts(v["created_at"])).total_seconds() / 3600)
+    if not deploys:
+        return {"deployments": 0}
+    deploys.sort()
+    span_weeks = max((deploys[-1] - deploys[0]).total_seconds() / (7 * 86400), 1.0)
+    restore = []
+    for r in rollbacks:
+        prev = [d for d in deploys if d < r]
+        if prev:
+            restore.append((r - prev[-1]).total_seconds() / 3600)
+
+    def med(x):
+        return float(sorted(x)[len(x) // 2]) if x else None
+
+    return {"deployments": len(deploys), "deploys_per_week": round(len(deploys) / span_weeks, 2),
+            "lead_time_h_median": med(leads), "rollbacks": len(rollbacks),
+            "change_failure_rate": round(len(rollbacks) / len(deploys), 3),
+            "time_to_restore_h_median": med(restore)}
 
 
 def load(name: str, stage: str = "production", root: Path = REGISTRY_DIR):
@@ -196,8 +283,11 @@ def _cli():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     p = sub.add_parser("promote"); p.add_argument("name"); p.add_argument("version")
-    p.add_argument("--stage", default="production")
+    p.add_argument("--approver", required=True, help="Nom de la personne qui approuve")
+    p.add_argument("--note", required=True, help="Justification documentée de la promotion")
     r = sub.add_parser("rollback"); r.add_argument("name")
+    r.add_argument("--approver", default=""); r.add_argument("--note", default="")
+    d = sub.add_parser("delivery"); d.add_argument("name")
     a = ap.parse_args()
     if a.cmd == "list":
         for name, e in load_index()["models"].items():
@@ -207,9 +297,11 @@ def _cli():
                 print(f"   {v['version']:>4}  {v['stage']:<10} {v['created_at']}  "
                       f"data={v['data_version']}  {key}={v['metrics'].get(key, 0):.4f}" if key else "")
     elif a.cmd == "promote":
-        set_stage(a.name, a.version, a.stage); print("OK")
+        print(json.dumps(promote(a.name, a.version, a.approver, a.note), indent=2, ensure_ascii=False))
     elif a.cmd == "rollback":
-        print("Rollback →", rollback(a.name))
+        print("Rollback →", rollback(a.name, approver=a.approver, note=a.note))
+    elif a.cmd == "delivery":
+        print(json.dumps(delivery_metrics(a.name), indent=2))
 
 
 if __name__ == "__main__":

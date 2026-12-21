@@ -1,0 +1,220 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m fraudml.data
+    deps:
+    - path: ../data/raw/creditcard.csv
+      hash: md5
+      md5: d7e00c80be9df9f950f3b8b2fcb432ac
+      size: 150543887
+    - path: fraudml/data.py
+      hash: md5
+      md5: 5d5c590a2c57bafb3109bd66927ca38e
+      size: 5250
+    - path: fraudml/validation.py
+      hash: md5
+      md5: a0cad2e7507765244d24022ecb65c63a
+      size: 5203
+    params:
+      params.yaml:
+        data:
+          raw_csv: data/raw/creditcard.csv
+          processed: data/processed/creditcard.parquet
+          manifest: data/processed/manifest.json
+          split:
+            train: 0.7
+            val: 0.2
+            test: 0.1
+    outs:
+    - path: ../data/processed/creditcard.parquet
+      hash: md5
+      md5: 17ca08ff4b913b2e7d04dfef31bf9250
+      size: 76678686
+    - path: ../data/processed/manifest.json
+      hash: md5
+      md5: 60b1413eb1001acbccfe2ab43437fc85
+      size: 2454
+  synthesize:
+    cmd: python -m fraudml.synthetic
+    deps:
+    - path: fraudml/synthetic.py
+      hash: md5
+      md5: eaf988773e358baab4a0bca7bf1f066b
+      size: 16848
+    params:
+      params.yaml:
+        djib.synthetic:
+          n_users: 1500
+          days: 60
+          fraud_campaigns: 220
+        seed: 42
+    outs:
+    - path: ../data/synthetic/djib_transactions.parquet
+      hash: md5
+      md5: 78101ec9bff6f5a0c6386142bc171057
+      size: 4412232
+  train_kaggle:
+    cmd: python -m fraudml.train kaggle
+    deps:
+    - path: ../data/processed/creditcard.parquet
+      hash: md5
+      md5: 17ca08ff4b913b2e7d04dfef31bf9250
+      size: 76678686
+    - path: fraudml/evaluate.py
+      hash: md5
+      md5: ff8a750127b3268163a39dc5854acaa1
+      size: 7121
+    - path: fraudml/gates.py
+      hash: md5
+      md5: ca7c815f0212d6eb7d23786f12633f6b
+      size: 2962
+    - path: fraudml/registry.py
+      hash: md5
+      md5: 4a45bc9aa4d751142ce943af37f429ed
+      size: 13903
+    - path: fraudml/tracking.py
+      hash: md5
+      md5: bd1de25148c4fd35755fd04a20a0d224
+      size: 11783
+    - path: fraudml/train.py
+      hash: md5
+      md5: 8f7f885fb342b1c5f7f966911d76e2e0
+      size: 32545
+    params:
+      params.yaml:
+        evaluation:
+          seeds:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          bootstrap: 1000
+        kaggle:
+          isolation_forest:
+            n_estimators: 300
+            max_samples: 4096
+            max_features: 1.0
+          ocsvm:
+            nystroem_components: 300
+            gamma: 0.02
+            nu: 0.01
+            fit_sample: 60000
+          lof:
+            n_neighbors: 35
+            fit_sample: 30000
+          alert_budgets:
+          - 0.001
+          - 0.002
+          - 0.005
+          - 0.01
+          operating_budget: 0.002
+        quality_gates:
+          kaggle_min_pr_auc: 0.25
+          kaggle_min_roc_auc: 0.9
+          djib_min_recall_at_budget: 0.6
+          max_robustness_drop: 0.05
+          max_regression: 0.02
+          max_normal_hold_rate: 0.01
+        registry:
+          auto_promote: false
+        seed: 42
+    outs:
+    - path: reports/figures/kaggle_budget_recall.png
+      hash: md5
+      md5: 89442eea87987d03061c987c89ec8d14
+      size: 61132
+    - path: reports/figures/kaggle_pr_roc.png
+      hash: md5
+      md5: bba1ff75a898418991b57c9f5cbb5fbc
+      size: 108980
+    - path: reports/metrics_kaggle.json
+      hash: md5
+      md5: 95235709fdffeb039602b7006eff694a
+      size: 23809
+  train_djib:
+    cmd: python -m fraudml.train djib
+    deps:
+    - path: ../data/synthetic/djib_transactions.parquet
+      hash: md5
+      md5: 78101ec9bff6f5a0c6386142bc171057
+      size: 4412232
+    - path: fraudml/evaluate.py
+      hash: md5
+      md5: ff8a750127b3268163a39dc5854acaa1
+      size: 7121
+    - path: fraudml/features.py
+      hash: md5
+      md5: 77c83bd46d7408f89061a679b7b5cf7c
+      size: 12013
+    - path: fraudml/gates.py
+      hash: md5
+      md5: ca7c815f0212d6eb7d23786f12633f6b
+      size: 2962
+    - path: fraudml/registry.py
+      hash: md5
+      md5: 4a45bc9aa4d751142ce943af37f429ed
+      size: 13903
+    - path: fraudml/rules/fraud_rules.yaml
+      hash: md5
+      md5: b638ea39af991de6af35d4d8d78ffebf
+      size: 10279
+    - path: fraudml/scoring.py
+      hash: md5
+      md5: 96f1f5ad719579a3419b74264a2a128b
+      size: 6233
+    - path: fraudml/tracking.py
+      hash: md5
+      md5: bd1de25148c4fd35755fd04a20a0d224
+      size: 11783
+    - path: fraudml/train.py
+      hash: md5
+      md5: 8f7f885fb342b1c5f7f966911d76e2e0
+      size: 32545
+    - path: fraudml/validation.py
+      hash: md5
+      md5: a0cad2e7507765244d24022ecb65c63a
+      size: 5203
+    params:
+      params.yaml:
+        decision:
+          review: 0.5
+          hold: 0.7
+          block: 0.9
+          ml_weight: 0.5
+        djib:
+          synthetic:
+            n_users: 1500
+            days: 60
+            fraud_campaigns: 220
+          isolation_forest:
+            n_estimators: 300
+            max_samples: 2048
+          operating_budget: 0.02
+        evaluation:
+          seeds:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          bootstrap: 1000
+        quality_gates:
+          kaggle_min_pr_auc: 0.25
+          kaggle_min_roc_auc: 0.9
+          djib_min_recall_at_budget: 0.6
+          max_robustness_drop: 0.05
+          max_regression: 0.02
+          max_normal_hold_rate: 0.01
+        registry:
+          auto_promote: false
+        seed: 42
+    outs:
+    - path: reports/figures/djib_recall_by_scenario.png
+      hash: md5
+      md5: 34de4e6d0d8fba227a7d4ca708dd4b4f
+      size: 49156
+    - path: reports/metrics_djib.json
+      hash: md5
+      md5: 32da0e7bd00d0f527318045bb412036f
+      size: 10561

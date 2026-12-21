@@ -12,16 +12,25 @@ d'accuracy… et ne sert à rien. On utilise :
 
 On y ajoute les tests de modèle demandés par le cours (slide 29) :
 slices & edges, robustesse au bruit, comportement.
+
+Compléments issus des séances 3-4 et de Lones (« Éviter les pièges du ML ») :
+  * MCC et exactitude équilibrée (l'accuracy cache l'échec sur classes rares) ;
+  * intervalle de confiance BOOTSTRAP (on rapporte une dispersion, pas un
+    chiffre unique) ;
+  * test de McNemar pour comparer deux classifieurs sur le MÊME jeu de test ;
+  * lignes de base (hasard / heuristique naïve) évaluées sur les mêmes données.
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
+from scipy.stats import binomtest, spearmanr
 from sklearn.metrics import (
     average_precision_score,
+    balanced_accuracy_score,
     confusion_matrix,
     f1_score,
+    matthews_corrcoef,
     precision_recall_curve,
     precision_score,
     recall_score,
@@ -44,6 +53,9 @@ def metrics_at_threshold(y, scores, thr, amounts=None) -> dict:
         "precision": float(precision_score(y, pred, zero_division=0)),
         "recall": float(recall_score(y, pred, zero_division=0)),
         "f1": float(f1_score(y, pred, zero_division=0)),
+        "mcc": float(matthews_corrcoef(y, pred)) if pred.min() != pred.max() else 0.0,
+        "balanced_accuracy": float(balanced_accuracy_score(y, pred)),
+        "accuracy": float((pred == np.asarray(y)).mean()),
         "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn),
     }
     if amounts is not None:
@@ -72,7 +84,46 @@ def full_report(y_val, s_val, y_test, s_test, budgets, amounts_test=None) -> dic
         rep["budgets"][str(b)] = metrics_at_threshold(y_test, s_test, thr, amounts_test)
     thr = best_f1_threshold(y_val, s_val)
     rep["best_f1_val_threshold"] = metrics_at_threshold(y_test, s_test, thr, amounts_test)
+    # Métriques de la VALIDATION : seules autorisées pour CHOISIR un modèle (Lones §4.3)
+    rep["val"] = ranking_metrics(y_val, s_val)
     return rep
+
+
+# ------------------------------------------------------------------ variabilité & comparaisons
+def bootstrap_ci(y, scores, metric=average_precision_score, n: int = 1000, alpha: float = 0.05,
+                 seed: int = 0) -> dict:
+    """
+    Intervalle de confiance percentile par ré-échantillonnage bootstrap du jeu de
+    test (stratifié : on ré-échantillonne positifs et négatifs séparément pour
+    garder la prévalence, indispensable avec 0,17 % de fraudes).
+    """
+    y, scores = np.asarray(y), np.asarray(scores)
+    rng = np.random.default_rng(seed)
+    pos, neg = np.where(y == 1)[0], np.where(y == 0)[0]
+    vals = np.empty(n)
+    for i in range(n):
+        idx = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+        vals[i] = metric(y[idx], scores[idx])
+    lo, hi = np.quantile(vals, [alpha / 2, 1 - alpha / 2])
+    return {"point": float(metric(y, scores)), "mean": float(vals.mean()), "std": float(vals.std(ddof=1)),
+            "ci_low": float(lo), "ci_high": float(hi), "level": 1 - alpha, "n_boot": n}
+
+
+def mcnemar(y, pred_a, pred_b) -> dict:
+    """
+    Test de McNemar (exact, binomial) : A et B se trompent-ils sur les MÊMES
+    transactions ? b = A juste / B faux, c = A faux / B juste. H0 : b = c.
+    """
+    y = np.asarray(y).astype(bool)
+    ok_a, ok_b = (np.asarray(pred_a).astype(bool) == y), (np.asarray(pred_b).astype(bool) == y)
+    b, c = int((ok_a & ~ok_b).sum()), int((~ok_a & ok_b).sum())
+    p = float(binomtest(min(b, c), b + c, 0.5).pvalue) if b + c else 1.0
+    return {"a_right_b_wrong": b, "a_wrong_b_right": c, "p_value": p, "significant_5pct": p < 0.05}
+
+
+def baseline_report(y, scores_by_name: dict[str, np.ndarray]) -> dict:
+    """Lignes de base évaluées sur le même test (le modèle doit faire strictement mieux)."""
+    return {k: ranking_metrics(y, s) for k, s in scores_by_name.items()}
 
 
 # ------------------------------------------------------------------ tests de modèle

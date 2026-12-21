@@ -6,12 +6,12 @@ help:            ## Liste des commandes
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 install:         ## Installe tout (ML + web + scoring + agent + dev)
-	$(PY) -m pip install -e "ml[train,dev]" -r backend/requirements.txt -r serving/requirements.txt -r agent/requirements.txt
+	$(PY) -m pip install -e "ml[train,dev,tracking]" -r backend/requirements.txt -r serving/requirements.txt -r agent/requirements.txt
 
 data:            ## Valide et prépare Kaggle + génère les données Djib synthétiques
 	cd ml && $(PY) -m fraudml.data && $(PY) -m fraudml.synthetic
 
-train:           ## Entraîne, évalue, enregistre (champion/challenger) les deux modèles
+train:           ## Entraîne, évalue, porte de qualité, manifeste + MLflow, version candidate
 	cd ml && $(PY) -m fraudml.train all
 
 test:            ## Tous les tests (ML, backend, scoring, agent)
@@ -34,4 +34,10 @@ agent:           ## Une passe de l'agent de veille (flux hors-ligne de démonstr
 up:              ## Pile complète Docker (Postgres, web, scoring, agent)
 	docker compose up --build
 
-.PHONY: help install data train test lint demo serve agent up
+.PHONY: help install data train test lint demo serve agent up repro mlflow-ui
+repro:           ## Rejoue le pipeline DVC (seules les étapes modifiées)
+	cd ml && dvc repro
+
+mlflow-ui:       ## Interface MLflow (runs, registre, alias)
+	$(PY) -m mlflow ui --backend-store-uri sqlite:///ml/mlflow.db
+

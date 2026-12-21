@@ -40,16 +40,22 @@ from . import registry
 from .config import FIGURES_DIR, REPORTS_DIR, load_params, params_hash, repo_path
 from .data import FEATURES_KAGGLE, build_kaggle_dataset, data_version, file_sha256, stratified_split, temporal_split
 from .evaluate import (
+    baseline_report,
+    bootstrap_ci,
     full_report,
+    mcnemar,
     metrics_at_threshold,
     ranking_metrics,
     robustness_test,
     slice_report,
 )
 from .features import ML_FEATURES, build_feature_frame
+from .gates import QualityGate, non_regression
 from .monitoring import drift_report
 from .rules import RuleEngine
 from .scoring import BehaviorModel, FraudScorer
+from .tracking import log_run, write_manifest
+from .validation import validate_djib
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -161,19 +167,52 @@ def train_kaggle() -> dict:
     # --- Figures -------------------------------------------------------------
     _kaggle_figures(df, tr, te, Xte, yte, S_te, results, iso, op_b, kp, slices)
 
-    # --- Registre + quality gates -------------------------------------------
+    # --- Choix du modèle : sur la VALIDATION, jamais sur le test (Lones §4.3) -----
+    best_unsup = max(("if", "ocsvm", "lof", "ens"), key=lambda k: results[k]["val"]["pr_auc"])
+    print(f"[sélection] meilleur non supervisé sur la validation : {LABELS[best_unsup]} "
+          f"(PR-AUC val={results[best_unsup]['val']['pr_auc']:.4f})")
+
+    # --- Lignes de base sur le MÊME test (séance 3 : comparer à un Dummy) -----------
+    baselines = baseline_report(yte, {"hasard": rng.random(len(yte)),
+                                      "montant élevé (heuristique naïve)": te.Amount.values})
+    baselines["hasard"]["pr_auc_theorique"] = float(yte.mean())
+    best_baseline = max(b["pr_auc"] for b in baselines.values())
+
+    # --- Variabilité : 5 graines + bootstrap (séance 2 : moyenne ± dispersion) ------
+    seeds, var_scores = P["evaluation"]["seeds"], []
+    for s in seeds:
+        m = IsolationForest(n_estimators=ip["n_estimators"], max_samples=ip["max_samples"],
+                            max_features=ip["max_features"], random_state=s, n_jobs=-1).fit(Xtr)
+        var_scores.append(ranking_metrics(yte, -m.score_samples(Xte))["pr_auc"])
+    boot = bootstrap_ci(yte, S_te["if"], n=P["evaluation"]["bootstrap"], seed=seed)
+    variability = {"seeds": seeds, "pr_auc_by_seed": var_scores, "pr_auc_mean": float(np.mean(var_scores)),
+                   "pr_auc_std": float(np.std(var_scores, ddof=1)), "bootstrap_pr_auc": boot}
+    print(f"[variabilité IF] PR-AUC = {variability['pr_auc_mean']:.4f} ± {variability['pr_auc_std']:.4f} "
+          f"(5 graines) · IC95 bootstrap [{boot['ci_low']:.4f} ; {boot['ci_high']:.4f}]")
+
+    # --- Porte de qualité (séance 3, TP03) -------------------------------------
     qg = P["quality_gates"]
-    best_unsup = max(("if", "ocsvm", "lof", "ens"), key=lambda k: results[k]["pr_auc"])
-    gates = {
-        "pr_auc ≥ min": results["if"]["pr_auc"] >= qg["kaggle_min_pr_auc"],
-        "roc_auc ≥ min": results["if"]["roc_auc"] >= qg["kaggle_min_roc_auc"],
-        "robustesse": robust["pr_auc_drop"] <= qg["max_robustness_drop"],
-    }
+    champ = registry.describe("kaggle-isoforest")
+    delta, delta_min = non_regression(results["if"]["pr_auc"], champ["metrics"].get("pr_auc") if champ else None,
+                                      qg["max_regression"])
+    manifest_data = json.loads(repo_path(P["data"]["manifest"]).read_text(encoding="utf-8"))
+    gate = (QualityGate("kaggle-isoforest")
+            .require("contrat de données respecté", bool(manifest_data["validation"]["success"]), "==", True)
+            .require("pr_auc ≥ min", results["if"]["pr_auc"], ">=", qg["kaggle_min_pr_auc"])
+            .require("roc_auc ≥ min", results["if"]["roc_auc"], ">=", qg["kaggle_min_roc_auc"])
+            .require("pr_auc > meilleure ligne de base", results["if"]["pr_auc"], ">", best_baseline)
+            .require("non-régression Δpr_auc vs champion", delta, ">=", delta_min)
+            .require("robustesse (chute PR-AUC sous bruit)", robust["pr_auc_drop"], "<=", qg["max_robustness_drop"]))
+    print(gate.summary())
+
     model = BehaviorModel(make_pipeline(scaler, iso), FEATURES_KAGGLE, -iso.score_samples(Xva),
                           name="kaggle-isoforest")
     flat = {"roc_auc": results["if"]["roc_auc"], "pr_auc": results["if"]["pr_auc"],
+            "pr_auc_val": results["if"]["val"]["pr_auc"],
+            "pr_auc_seed_mean": variability["pr_auc_mean"], "pr_auc_seed_std": variability["pr_auc_std"],
             "precision_at_budget": results["if"]["budgets"][op_b]["precision"],
             "recall_at_budget": results["if"]["budgets"][op_b]["recall"],
+            "mcc_at_budget": results["if"]["budgets"][op_b]["mcc"],
             "robust_spearman": robust["spearman"]}
     version = registry.register(
         "kaggle-isoforest", model, flat, kp, data_version=data_version(),
@@ -181,7 +220,8 @@ def train_kaggle() -> dict:
         params_hash=params_hash(kp),
         intended_use="Benchmark académique et endpoint /lab du service de scoring (format V1..V28).",
         limitations="Variables PCA anonymisées : non transposable aux transactions mobile money.")
-    decision = registry.champion_challenger("kaggle-isoforest", version, "pr_auc", all(gates.values()))
+    decision = registry.champion_challenger("kaggle-isoforest", version, "pr_auc", gate.passed,
+                                            auto_promote=P["registry"]["auto_promote"])
     print(f"[registre] kaggle-isoforest {version} → {decision}")
 
     try:
@@ -191,10 +231,30 @@ def train_kaggle() -> dict:
         onnx_info = {"error": str(exc)}
     print("[onnx]", onnx_info)
 
-    out = {"split": {"train": len(tr), "val": len(va), "test": len(te),
-                     "fraud_train": int(ytr.sum()), "fraud_val": int(yva.sum()), "fraud_test": int(yte.sum())},
-           "models": results, "best_unsupervised": best_unsup, "slices": slices.to_dict("records"),
-           "robustness": robust, "temporal_check": temporal, "quality_gates": gates, "registry": {"version": version, "decision": decision},
+    split = {"train": len(tr), "val": len(va), "test": len(te), "strategy": "stratifiée 70/20/10",
+             "fraud_train": int(ytr.sum()), "fraud_val": int(yva.sum()), "fraud_test": int(yte.sum())}
+    raw = repo_path(P["data"]["raw_csv"])
+    man = write_manifest(
+        "kaggle", data={"raw_path": P["data"]["raw_csv"], "sha256": manifest_data.get("raw_sha256", ""),
+                        "processed_path": P["data"]["processed"],
+                        "processed_sha256": manifest_data.get("processed_sha256", ""),
+                        "rows": int(len(df))},
+        split=split, seed=seed, params=kp, primary_metric="pr_auc (test, Isolation Forest)",
+        metrics={**flat, "best_unsupervised_on_val": best_unsup}, variability=variability,
+        quality_gate=gate.to_dict(), registry_info={"name": "kaggle-isoforest", "version": version,
+                                                    "decision": decision})
+    mlf = log_run(man, registry_name="kaggle-isoforest", registry_version=version,
+                  estimator=make_pipeline(scaler, iso), X_example=va[FEATURES_KAGGLE].values[:200],
+                  dataset_df=df[FEATURES_KAGGLE + ["Class"]].head(1000), dataset_source=str(raw),
+                  fold_scores={"pr_auc_seed": var_scores})
+    print("[mlflow]", mlf)
+
+    out = {"split": split, "models": results, "best_unsupervised": best_unsup,
+           "selection": "PR-AUC de validation (le test n'est utilisé qu'une fois, pour le rapport final)",
+           "baselines": baselines, "variability": variability, "slices": slices.to_dict("records"),
+           "robustness": robust, "temporal_check": temporal, "quality_gates": gate.as_flags(),
+           "quality_gate": gate.to_dict(), "registry": {"version": version, "decision": decision},
+           "run_id": man["run_id"], "mlflow": mlf,
            "onnx": onnx_info, "duration_s": round(time.time() - t0, 1)}
     (REPORTS_DIR / "metrics_kaggle.json").write_text(json.dumps(out, indent=2, default=float), encoding="utf-8")
     return out
@@ -304,7 +364,12 @@ def _kaggle_figures(df, tr, te, Xte, yte, S, results, iso, op_b, kp, slices):
 # =============================================================================
 #  2) PISTE DJIB EXPRESS — modèle de production
 # =============================================================================
-def load_djib_features(engine: RuleEngine) -> pd.DataFrame:
+def load_djib_features(engine: RuleEngine):
+    """
+    Charge les transactions Djib, applique le CONTRAT DE DONNÉES (bloquant :
+    séance 2 « un contrat qui bloque le pipeline et conserve un rapport »),
+    puis construit les features. Renvoie (features, sha256, rapport).
+    """
     P = load_params()
     raw = repo_path("data/synthetic/djib_transactions.parquet")
     if not raw.exists():
@@ -313,7 +378,11 @@ def load_djib_features(engine: RuleEngine) -> pd.DataFrame:
         raw.parent.mkdir(parents=True, exist_ok=True)
         generate(sp["n_users"], sp["days"], sp["fraud_campaigns"], P["seed"]).to_parquet(raw, index=False)
     df = pd.read_parquet(raw)
-    return build_feature_frame(df, engine.keyword_lists), file_sha256(raw)[:12]
+    report = validate_djib(df)
+    print(report.summary())
+    if not report.success:
+        raise ValueError("Contrat de données Djib non respecté — entraînement interrompu.")
+    return build_feature_frame(df, engine.keyword_lists), file_sha256(raw), report
 
 
 def train_djib() -> dict:
@@ -321,8 +390,10 @@ def train_djib() -> dict:
     seed, dp = P["seed"], P["djib"]
     t0 = time.time()
     engine = RuleEngine.default()
-    feats, dver = load_djib_features(engine)
+    feats, sha, contract = load_djib_features(engine)
+    dver = sha[:12]
     feats = feats[feats.tx_type.isin(["transfer", "withdrawal"])].sort_values("timestamp").reset_index(drop=True)
+    # Split TEMPOREL (Lones : respecter l'ordre du temps — on prédit le futur)
     cut = int(len(feats) * 0.7)
     tr, te = feats.iloc[:cut], feats.iloc[cut:]
     print(f"[djib] train={len(tr):,} ({tr.label.mean():.2%})  test={len(te):,} ({te.label.mean():.2%})")
@@ -342,37 +413,74 @@ def train_djib() -> dict:
     def detect(dec):
         return (dec != "allow").values
 
-    out = {"n_train": len(tr), "n_test": len(te), "fraud_test": int(y.sum())}
+    out = {"n_train": len(tr), "n_test": len(te), "fraud_test": int(y.sum()),
+           "split": "temporel 70/30 (train = passé, test = futur)", "data_contract": contract.to_dict()}
     # ML seul : alerte sur les `operating_budget` % les plus atypiques du train
     ml_flag = ml_risk >= model.pct_to_risk(np.array([1 - dp["operating_budget"]]))[0]
+    flags = {"rules": detect(rules_only.decision), "ml": ml_flag, "hybrid": detect(res.decision)}
     comp = {}
-    for name, flag, score in (
-        ("rules", detect(rules_only.decision), rules_only.score.values),
-        ("ml", ml_flag, ml_risk),
-        ("hybrid", detect(res.decision), res.score.values),
-    ):
-        m = metrics_at_threshold(y, flag.astype(float), 0.5, te.amount.values)
+    for name, score in (("rules", rules_only.score.values), ("ml", ml_risk), ("hybrid", res.score.values)):
+        m = metrics_at_threshold(y, flags[name].astype(float), 0.5, te.amount.values)
         m.update(ranking_metrics(y, score))
         comp[name] = m
     out["comparison"] = comp
     out["hybrid_decisions"] = res.decision.value_counts().to_dict()
     out["normal_hold_rate"] = float(((res.decision.isin(["hold", "block"])) & (y == 0)).sum() / max((y == 0).sum(), 1))
-    per_sc = te.assign(rules=detect(rules_only.decision), ml=ml_flag, hybrid=detect(res.decision))
+    per_sc = te.assign(**flags)
     sc_tab = per_sc[per_sc.label == 1].groupby("scenario")[["rules", "ml", "hybrid"]].mean()
     out["recall_by_scenario"] = sc_tab.round(3).to_dict("index")
-    print(pd.DataFrame(comp).T[["precision", "recall", "alert_rate", "pr_auc"]].round(3))
+    print(pd.DataFrame(comp).T[["precision", "recall", "mcc", "balanced_accuracy", "pr_auc"]].round(3))
+
+    # Lignes de base + test statistique (Lones §5 : comparaisons équitables)
+    rng = np.random.default_rng(seed)
+    out["baselines"] = baseline_report(y, {"hasard": rng.random(len(y)), "règles seules (système actuel)":
+                                           rules_only.score.values})
+    out["mcnemar_rules_vs_hybrid"] = mcnemar(y, flags["rules"], flags["hybrid"])
+    print(f"[McNemar règles vs hybride] p={out['mcnemar_rules_vs_hybrid']['p_value']:.2e}")
+
+    # Variabilité : 5 graines pour l'IF (les règles sont déterministes) + bootstrap
+    w, rs = float(P["decision"].get("ml_weight", 0.6)), rules_only.rule_score.values
+    by_seed = []
+    for s in P["evaluation"]["seeds"]:
+        m_s = IsolationForest(n_estimators=ip["n_estimators"], max_samples=ip["max_samples"],
+                              random_state=s, n_jobs=-1).fit(Xtr)
+        bm = BehaviorModel(m_s, ML_FEATURES, -m_s.score_samples(Xtr))
+        ml_s = bm.risk(te[ML_FEATURES].astype(float).values)
+        by_seed.append(ranking_metrics(y, 1 - (1 - rs) * (1 - w * ml_s))["pr_auc"])
+    out["variability"] = {"seeds": P["evaluation"]["seeds"], "hybrid_pr_auc_by_seed": by_seed,
+                          "hybrid_pr_auc_mean": float(np.mean(by_seed)),
+                          "hybrid_pr_auc_std": float(np.std(by_seed, ddof=1)),
+                          "bootstrap_hybrid_pr_auc": bootstrap_ci(y, res.score.values, n=P["evaluation"]["bootstrap"],
+                                                                  seed=seed),
+                          "bootstrap_rules_pr_auc": bootstrap_ci(y, rules_only.score.values,
+                                                                 n=P["evaluation"]["bootstrap"], seed=seed)}
+    v = out["variability"]
+    print(f"[variabilité hybride] PR-AUC = {v['hybrid_pr_auc_mean']:.4f} ± {v['hybrid_pr_auc_std']:.4f}")
 
     # Drift : référence (train) vs période récente (test) — démonstration du monitoring
     out["drift_train_vs_test"] = drift_report(tr, te, ML_FEATURES)
 
     qg = P["quality_gates"]
-    gates = {"hybrid_recall ≥ min": comp["hybrid"]["recall"] >= qg["djib_min_recall_at_budget"],
-             "taux de gel des clients légitimes < 1 %": out["normal_hold_rate"] < 0.01}
-    out["quality_gates"] = gates
+    champ = registry.describe("djib-behavior")
+    delta, delta_min = non_regression(comp["hybrid"]["pr_auc"],
+                                      champ["metrics"].get("hybrid_pr_auc") if champ else None, qg["max_regression"])
+    gate = (QualityGate("djib-behavior")
+            .require("contrat de données respecté", contract.success, "==", True)
+            .require("hybrid_recall ≥ min", comp["hybrid"]["recall"], ">=", qg["djib_min_recall_at_budget"])
+            .require("hybrid_pr_auc > règles seules (ligne de base)", comp["hybrid"]["pr_auc"], ">",
+                     comp["rules"]["pr_auc"])
+            .require("non-régression Δhybrid_pr_auc vs champion", delta, ">=", delta_min)
+            .require("taux de gel des clients légitimes < 1 %", out["normal_hold_rate"], "<",
+                     qg["max_normal_hold_rate"]))
+    print(gate.summary())
+    out["quality_gates"] = gate.as_flags()
+    out["quality_gate"] = gate.to_dict()
     flat = {"hybrid_recall_review": comp["hybrid"]["recall"], "hybrid_precision": comp["hybrid"]["precision"],
-            "hybrid_pr_auc": comp["hybrid"]["pr_auc"], "rules_recall": comp["rules"]["recall"],
-            "ml_pr_auc": comp["ml"]["pr_auc"], "normal_hold_rate": out["normal_hold_rate"],
-            "alert_rate": comp["hybrid"]["alert_rate"]}
+            "hybrid_pr_auc": comp["hybrid"]["pr_auc"], "hybrid_mcc": comp["hybrid"]["mcc"],
+            "hybrid_balanced_accuracy": comp["hybrid"]["balanced_accuracy"],
+            "hybrid_pr_auc_seed_std": v["hybrid_pr_auc_std"], "rules_recall": comp["rules"]["recall"],
+            "rules_pr_auc": comp["rules"]["pr_auc"], "ml_pr_auc": comp["ml"]["pr_auc"],
+            "normal_hold_rate": out["normal_hold_rate"], "alert_rate": comp["hybrid"]["alert_rate"]}
     ref = tr[ML_FEATURES].sample(min(20000, len(tr)), random_state=seed)
     version = registry.register(
         "djib-behavior", model, flat, ip, data_version=dver, rules_version=engine.version,
@@ -381,9 +489,28 @@ def train_djib() -> dict:
         intended_use="Score ML temps réel des transferts/retraits, fusionné avec le moteur de règles.",
         limitations="Entraîné sur données synthétiques : à ré-entraîner sur les transactions réelles "
                     "étiquetées par les analystes dès qu'elles sont disponibles.")
-    decision = registry.champion_challenger("djib-behavior", version, "hybrid_pr_auc", all(gates.values()))
+    decision = registry.champion_challenger("djib-behavior", version, "hybrid_pr_auc", gate.passed,
+                                            auto_promote=P["registry"]["auto_promote"])
     out["registry"] = {"version": version, "decision": decision}
     print(f"[registre] djib-behavior {version} → {decision}")
+
+    man = write_manifest(
+        "djib", data={"path": "data/synthetic/djib_transactions.parquet", "sha256": sha,
+                      "rows": int(len(feats)), "contract_ok": contract.success},
+        split={"train": len(tr), "test": len(te), "strategy": "temporelle 70/30",
+               "fraud_train": int(tr.label.sum()), "fraud_test": int(y.sum())},
+        seed=seed, params={"djib": dp, "decision": P["decision"]},
+        primary_metric="hybrid_pr_auc (test temporel)", metrics=flat, variability=v,
+        quality_gate=gate.to_dict(), registry_info={"name": "djib-behavior", "version": version,
+                                                    "decision": decision},
+        extra={"rules_version": engine.version})
+    out["run_id"] = man["run_id"]
+    out["mlflow"] = log_run(man, registry_name="djib-behavior", registry_version=version, estimator=iso,
+                            X_example=tr[ML_FEATURES].astype(float).values[:200],
+                            dataset_df=tr[ML_FEATURES + ["label"]].head(1000),
+                            dataset_source="data/synthetic/djib_transactions.parquet",
+                            fold_scores={"hybrid_pr_auc_seed": by_seed})
+    print("[mlflow]", out["mlflow"])
 
     _djib_figures(sc_tab, comp, res, te)
     out["duration_s"] = round(time.time() - t0, 1)

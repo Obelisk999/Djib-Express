@@ -63,8 +63,10 @@ paiements : les règles restent appliquées.
 
 * **Shadow.** La version en *staging* du registre (le *challenger*) est chargée automatiquement à côté du
   champion. Elle score chaque opération sans décider. La page *Monitoring* affiche l'écart moyen et le taux d'accord.
-* **Champion / challenger.** `registry.champion_challenger` ne promeut une version que si les *quality gates*
-  passent **et** qu'elle bat le champion sur la métrique cible. Sinon elle reste en *staging*.
+* **Champion / candidate.** `registry.champion_challenger` archive une version qui échoue à la porte de qualité
+  (`fraudml/gates.py`). Une version qui la franchit devient **candidate** (*staging*, `validation_status=pending`).
+  La mise en production exige une approbation documentée : `registry.promote` (approbateur + justification) ou
+  le bouton « Promouvoir ». L'alias MLflow `champion` suit (voir `docs/07_application_cours.md`).
 * **Rollback.** Pour un modèle : `python -m fraudml.registry rollback djib-behavior`, ou le bouton de la page
   *Modèles*. Pour les règles : le bouton « Revenir à cette version » de la page *Règles*.
 

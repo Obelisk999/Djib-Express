@@ -51,10 +51,66 @@
               "at": "2026-12-20T18:38:46+00:00"
             }
           ]
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-21T09:20:53+00:00",
+          "stage": "staging",
+          "path": "kaggle-isoforest/v2",
+          "metrics": {
+            "roc_auc": 0.959793348265859,
+            "pr_auc": 0.27892013713674707,
+            "pr_auc_val": 0.1912087875957164,
+            "pr_auc_seed_mean": 0.2636295788355243,
+            "pr_auc_seed_std": 0.018932787928233046,
+            "precision_at_budget": 0.2535211267605634,
+            "recall_at_budget": 0.3829787234042553,
+            "mcc_at_budget": 0.3102069217905984,
+            "robust_spearman": 0.9993315514088661
+          },
+          "params": {
+            "isolation_forest": {
+              "n_estimators": 300,
+              "max_samples": 4096,
+              "max_features": 1.0
+            },
+            "ocsvm": {
+              "nystroem_components": 300,
+              "gamma": 0.02,
+              "nu": 0.01,
+              "fit_sample": 60000
+            },
+            "lof": {
+              "n_neighbors": 35,
+              "fit_sample": 30000
+            },
+            "alert_budgets": [
+              0.001,
+              0.002,
+              0.005,
+              0.01
+            ],
+            "operating_budget": 0.002
+          },
+          "data_version": "4980ddff9b69",
+          "git_commit": "5a3af77437",
+          "rules_version": "",
+          "params_hash": "0d5d37370b59",
+          "description": "Isolation Forest non supervisé (dataset Kaggle Credit Card Fraud)",
+          "intended_use": "Benchmark académique et endpoint /lab du service de scoring (format V1..V28).",
+          "limitations": "Variables PCA anonymisées : non transposable aux transactions mobile money.",
+          "history": [
+            {
+              "stage": "staging",
+              "at": "2026-12-21T09:20:53+00:00",
+              "event": "candidate"
+            }
+          ],
+          "validation_status": "pending"
         }
       ],
       "production": "v1",
-      "staging": null
+      "staging": "v2"
     },
     "djib-behavior": {
       "versions": [
@@ -125,10 +181,48 @@
               "at": "2026-12-20T18:44:17+00:00"
             }
           ]
+        },
+        {
+          "version": "v3",
+          "created_at": "2026-12-21T09:18:12+00:00",
+          "stage": "staging",
+          "path": "djib-behavior/v3",
+          "metrics": {
+            "hybrid_recall_review": 0.858433734939759,
+            "hybrid_precision": 0.40540540540540543,
+            "hybrid_pr_auc": 0.824194134515581,
+            "hybrid_mcc": 0.5821371127495304,
+            "hybrid_balanced_accuracy": 0.9201128904694004,
+            "hybrid_pr_auc_seed_std": 0.003077058034974789,
+            "rules_recall": 0.8072289156626506,
+            "rules_pr_auc": 0.7562480535224689,
+            "ml_pr_auc": 0.7235891812537684,
+            "normal_hold_rate": 0.004007492268153504,
+            "alert_rate": 0.03018592468547383
+          },
+          "params": {
+            "n_estimators": 300,
+            "max_samples": 2048
+          },
+          "data_version": "dbca51248219",
+          "git_commit": "5a3af77437",
+          "rules_version": "2026.12.20-1",
+          "params_hash": "8d01be580af4",
+          "description": "Isolation Forest comportemental Djib Express (26 features) + calibration percentile",
+          "intended_use": "Score ML temps réel des transferts/retraits, fusionné avec le moteur de règles.",
+          "limitations": "Entraîné sur données synthétiques : à ré-entraîner sur les transactions réelles étiquetées par les analystes dès qu'elles sont disponibles.",
+          "history": [
+            {
+              "stage": "staging",
+              "at": "2026-12-21T09:18:12+00:00",
+              "event": "candidate"
+            }
+          ],
+          "validation_status": "pending"
         }
       ],
       "production": "v2",
-      "staging": null
+      "staging": "v3"
     }
   }
 }
