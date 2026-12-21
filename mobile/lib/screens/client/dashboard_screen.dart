@@ -9,6 +9,7 @@ import '../../format.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/motion.dart';
 import 'money_request_screens.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -41,22 +42,26 @@ class DashboardScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 18),
-            // Carte de solde : reprend `.balance-card` du site (surface sombre, liseré or).
-            Container(
+            // Carte de solde : reprend la carte virtuelle du site (dégradé bleu → bleu nuit).
+            FadeSlideIn(
+              index: 0,
+              child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Djib.s4, Djib.s1], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: Djib.cardGradient,
                 borderRadius: BorderRadius.circular(Djib.rL),
-                border: Border.all(color: Djib.gold.withValues(alpha: .35)),
+                boxShadow: [
+                  BoxShadow(color: Djib.primary.withValues(alpha: .28), blurRadius: 28, offset: const Offset(0, 14)),
+                ],
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Solde disponible', style: TextStyle(color: Djib.gray1)),
+                const Text('Solde disponible', style: TextStyle(color: Color(0xCCFFFFFF))),
                 const SizedBox(height: 4),
-                Text(fdj(u['balance']), style: Djib.display(36, color: Djib.gold)),
+                AnimatedAmount(asNum(u['balance']), format: fdj, style: Djib.display(36, color: Djib.onPrimary)),
                 if (heldBalance > 0) ...[
                   const SizedBox(height: 6),
                   Text('${fdj(heldBalance)} réservés, en cours de traitement',
-                      style: const TextStyle(color: Djib.warning)),
+                      style: const TextStyle(color: Color(0xFFFDE68A))),
                 ],
                 const SizedBox(height: 16),
                 Row(children: [
@@ -70,12 +75,16 @@ class DashboardScreen extends StatelessWidget {
                 ]),
               ]),
             ),
+            ),
             const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: _Stat('Envoyé ce mois', fdj(d['sent_month']))),
-              const SizedBox(width: 10),
-              Expanded(child: _Stat('Reçu ce mois', fdj(d['received_month']))),
-            ]),
+            FadeSlideIn(
+              index: 1,
+              child: Row(children: [
+                Expanded(child: _Stat('Envoyé ce mois', fdj(d['sent_month']))),
+                const SizedBox(width: 10),
+                Expanded(child: _Stat('Reçu ce mois', fdj(d['received_month']))),
+              ]),
+            ),
             if (asNum(d['pending_deposits']) + asNum(d['pending_withdrawals']) > 0) ...[
               const SizedBox(height: 10),
               Card(
@@ -103,10 +112,13 @@ class DashboardScreen extends StatelessWidget {
             if (recent.isEmpty)
               const EmptyState('Aucune opération', 'Votre premier transfert apparaîtra ici.')
             else
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Column(children: [for (final t in recent) TxTile(Map<String, dynamic>.from(t))]),
+              FadeSlideIn(
+                index: 2,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Column(children: [for (final t in recent) TxTile(Map<String, dynamic>.from(t))]),
+                  ),
                 ),
               ),
             const SizedBox(height: 16),
@@ -127,18 +139,17 @@ class _Quick extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: InkWell(
+        child: Pressable(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Djib.rM),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(children: [
               CircleAvatar(
-                backgroundColor: Djib.gold,
-                child: Icon(icon, color: Djib.black, size: 20),
+                backgroundColor: Djib.onPrimary,
+                child: Icon(icon, color: Djib.primary, size: 20),
               ),
               const SizedBox(height: 6),
-              Text(label, style: const TextStyle(color: Djib.cream, fontWeight: FontWeight.w700)),
+              Text(label, style: const TextStyle(color: Djib.onPrimary, fontWeight: FontWeight.w700)),
             ]),
           ),
         ),

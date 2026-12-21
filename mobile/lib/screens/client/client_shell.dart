@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/motion.dart';
 import 'alerts_screen.dart';
 import 'dashboard_screen.dart';
 import 'history_screen.dart';
@@ -38,7 +39,7 @@ class _ClientShellState extends State<ClientShell> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          Expanded(child: IndexedStack(index: _index, children: pages)),
+          Expanded(child: FadeIndexedStack(index: _index, children: pages)),
         ]),
       ),
       bottomNavigationBar: NavigationBar(
@@ -64,17 +65,17 @@ class RulesBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Djib.gold,
+        color: Djib.primary,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
           child: Row(children: [
-            const Icon(Icons.shield_outlined, color: Djib.black, size: 18),
+            const Icon(Icons.shield_outlined, color: Djib.onPrimary, size: 18),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: const TextStyle(color: Djib.black, fontWeight: FontWeight.w600))),
+            Expanded(child: Text(text, style: const TextStyle(color: Djib.onPrimary, fontWeight: FontWeight.w600))),
             IconButton(
               tooltip: 'Fermer',
               onPressed: onClose,
-              icon: const Icon(Icons.close, color: Djib.black, size: 18),
+              icon: const Icon(Icons.close, color: Djib.onPrimary, size: 18),
             ),
           ]),
         ),

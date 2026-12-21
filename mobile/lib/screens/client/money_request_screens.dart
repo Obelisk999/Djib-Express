@@ -264,8 +264,8 @@ class _Step extends StatelessWidget {
         child: Row(children: [
           CircleAvatar(
             radius: 13,
-            backgroundColor: Djib.gold,
-            child: Text('$n', style: const TextStyle(color: Djib.black, fontWeight: FontWeight.w800, fontSize: 13)),
+            backgroundColor: Djib.primary,
+            child: Text('$n', style: const TextStyle(color: Djib.onPrimary, fontWeight: FontWeight.w800, fontSize: 13)),
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),

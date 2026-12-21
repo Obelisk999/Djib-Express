@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/session.dart';
+import '../../widgets/motion.dart';
 import '../client/client_shell.dart' show RulesBanner;
 import 'alerts_admin_screen.dart';
 import 'intel_screen.dart';
@@ -39,7 +40,7 @@ class _AdminShellState extends State<AdminShell> {
       body: Column(children: [
         if (s.rulesNotice != null) RulesBanner(text: s.rulesNotice!, onClose: s.dismissNotice),
         Expanded(
-          child: IndexedStack(index: _index, children: [
+          child: FadeIndexedStack(index: _index, children: [
             OverviewScreen(onAlerts: () => go(1), onOperations: () => go(2), onUsers: () => go(3), onIntel: () => go(4)),
             const AlertsAdminScreen(),
             const OperationsScreen(),

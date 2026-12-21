@@ -8,3 +8,5 @@
 *.pptx binary
 *.pdf binary
 *.bat text eol=crlf
+# Les scripts shell doivent garder des fins de ligne Unix, même extraits sous Windows
+*.sh text eol=lf

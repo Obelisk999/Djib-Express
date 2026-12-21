@@ -83,7 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           FilledButton(
             onPressed: _busy ? null : _submit,
             child: _busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.black))
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.onPrimary))
                 : const Text('Créer mon compte'),
           ),
         ],

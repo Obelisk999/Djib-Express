@@ -79,7 +79,7 @@ class SecurityScreen extends StatelessWidget {
               child: const Text(
                 'Djib Express ne vous appellera jamais pour demander un code, un mot de passe ou un transfert « de test ». '
                 'Un appel urgent d’un proche qui réclame de l’argent ? Rappelez-le sur son numéro habituel.',
-                style: TextStyle(color: Djib.goldDark),
+                style: TextStyle(color: Djib.primaryDark),
               ),
             ),
             const SizedBox(height: 16),

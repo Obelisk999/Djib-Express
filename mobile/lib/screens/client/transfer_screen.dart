@@ -168,7 +168,7 @@ class _TransferScreenState extends State<TransferScreen> {
               _Line('Solde après envoi', fdj(balance - amount)),
               const SizedBox(height: 10),
               Row(children: [
-                const Icon(Icons.verified_user_outlined, color: Djib.gold, size: 20),
+                const Icon(Icons.verified_user_outlined, color: Djib.primary, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text('Transfert sécurisé : rien n’est débité avant votre confirmation.',
@@ -182,7 +182,7 @@ class _TransferScreenState extends State<TransferScreen> {
         FilledButton(
           onPressed: _sending || tooMuch ? null : _send,
           child: _sending
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.black))
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.onPrimary))
               : const Text('Envoyer'),
         ),
         const SizedBox(height: 10),
@@ -203,7 +203,7 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(children: [
-          Expanded(child: Text(label, style: const TextStyle(color: Djib.gray1))),
+          Expanded(child: Text(label, style: const TextStyle(color: Djib.muted))),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
       );

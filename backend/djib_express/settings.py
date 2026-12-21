@@ -160,7 +160,8 @@ FRAUD = {
 }
 
 if not DEBUG:
-    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    # false seulement pour une démo locale en http (téléphone sur le wifi, IP du PC)
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = env("DJANGO_SECURE_COOKIES", "true", bool)
     SECURE_CONTENT_TYPE_NOSNIFF = True
     STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
                 "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}
