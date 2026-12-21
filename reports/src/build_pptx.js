@@ -11,11 +11,12 @@ const FIG = (f) => path.join(ROOT, "ml/reports/figures", f);
 const SHOT = (f) => path.join(ROOT, "reports/assets", f);
 const OUT = path.join(ROOT, "reports/presentation_projet5.pptx");
 
-// Palette « Assal » (mêmes couleurs que le site et l'application)
-const HEX = { basalt: "17212B", ink2: "4A5866", salt: "F5F8F7", ghoubbet: "0B7A86", acacia: "1F9D5C",
-  amber: "D98A0B", etoile: "D7263D", lagon: "6AB2E7", mist: "DDF0EF", line: "D9E2DF" };
+// Palette du site Djib Expresse d'origine : noir chaud, or beige, bruns (mêmes couleurs que le site et l'app).
+// Les clés gardent leur rôle : basalt = fond sombre, ghoubbet = accent, lagon = accent sur fond sombre, etc.
+const HEX = { basalt: "0F0A05", ink2: "6B4226", salt: "FAF3EA", ghoubbet: "8B5E3C", acacia: "3F7D20",
+  amber: "B8742A", etoile: "B83A2E", lagon: "D4A76A", mist: "F5E6D5", line: "E5C89F" };
 const THEME = {
-  name: "Assal", headFontFace: "Calibri", bodyFontFace: "Calibri",
+  name: "Djib Express", headFontFace: "Cambria", bodyFontFace: "Calibri",
   colors: { dk1: HEX.basalt, lt1: "FFFFFF", dk2: HEX.ink2, lt2: HEX.salt,
     accent1: HEX.ghoubbet, accent2: HEX.acacia, accent3: HEX.amber, accent4: HEX.etoile,
     accent5: HEX.lagon, accent6: HEX.mist, hlink: HEX.ghoubbet, folHlink: HEX.ink2 },
@@ -95,7 +96,7 @@ text(s, [
   { text: "Pourquoi l'accuracy ne sert à rien ? ", options: { bold: true } },
   { text: "un modèle qui dit toujours « légitime » obtient 99,83 %.", options: { breakLine: true } },
   { text: "Notre métrique : ", options: { bold: true } },
-  { text: "PR-AUC et rappel pour un budget d'alertes que les analystes peuvent traiter." },
+  { text: "PR-AUC et rappel pour un budget d'alertes que l'équipe de contrôle peut traiter." },
 ], { x: M, y: 4.6, w: W - 2 * M, h: 2.0, fontSize: 19, paraSpaceAfter: 12 });
 s.addNotes("Le jeu Kaggle compte 284 807 transactions dont 492 fraudes. Avec ce déséquilibre, l'accuracy est trompeuse. Nous mesurons donc la PR-AUC et le rappel à budget d'alertes fixé. Pour relier le modèle à une vraie application, nous avons simulé 82 557 opérations mobile money djiboutiennes avec 12 scénarios de fraude.");
 
@@ -122,7 +123,7 @@ s = content("Chaque principe du cours a un fichier dans le dépôt", "Cours et m
 const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.basalt, fill: { color: HEX.mist } } });
 const rows = [
   [hdr("Notion du cours"), hdr("Mise en œuvre"), hdr("Où")],
-  ["Continuous Integration", "ruff + 64 tests + build Docker à chaque push", "ci.yml"],
+  ["Continuous Integration", "ruff + 71 tests + build Docker à chaque push", "ci.yml"],
   ["Continuous Training", "ré-entraînement hebdomadaire ou demandé par l'agent", "ct.yml"],
   ["Continuous Monitoring", "PSI par variable, taux d'alertes, latence p50 / p95", "monitoring.py"],
   ["Version everything", "hash des données, registre de modèles, règles versionnées", "registry.json"],
@@ -206,10 +207,10 @@ steps.forEach(([t, d], i) => {
 });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 4.2, w: W - 2 * M, h: 1.0, rectRadius: 0.12, fill: { color: HEX.basalt }, line: { color: HEX.basalt }, objectName: "boucle agent" });
 text(s, [{ text: "Agent IA de veille  ", options: { bold: true, color: HEX.lagon } },
-  { text: "lit les nouvelles méthodes de fraude → propose une règle → la rejoue sur 82 557 opérations → l'analyste valide → ré-entraînement si besoin", options: { color: "FFFFFF" } }],
+  { text: "lit les nouvelles méthodes de fraude → propose une règle → la rejoue sur 82 557 opérations → l'administrateur valide → ré-entraînement si besoin", options: { color: "FFFFFF" } }],
 { x: M + 0.3, y: 4.2, w: W - 2 * M - 0.6, h: 1.0, fontSize: 15, valign: "middle" });
 text(s, [
-  { text: "CI à chaque push · CT chaque semaine ou à la demande de l'agent · CM en continu dans le centre de risque", options: { breakLine: true } },
+  { text: "CI à chaque push · CT chaque semaine ou à la demande de l'agent · CM en continu dans le Centre de Contrôle", options: { breakLine: true } },
   { text: "Docker : 4 services (PostgreSQL, Django, FastAPI, agent). Les images sont écrites mais n'ont pas été construites localement." },
 ], { x: M, y: 5.5, w: W - 2 * M, h: 1.0, fontSize: 14, color: C.text2, paraSpaceAfter: 6 });
 s.addNotes("Voici la chaîne complète. Les données sont validées et hachées. Les features ont une seule définition pour l'entraînement et le service, ce qui évite le training/serving skew. Les modèles passent des quality gates avant d'entrer au registre. Le service charge la version production, la version staging tourne en shadow. Au-dessus, l'agent de veille ferme la boucle. Honnêtement : les Dockerfiles sont écrits mais Docker n'était pas lancé sur notre machine, le CI les construit.");
@@ -217,12 +218,12 @@ s.addNotes("Voici la chaîne complète. Les données sont validées et hachées.
 // ================================================================ 9. Site
 s = content("Le site : la protection visible avant chaque envoi", "Système");
 s.addImage({ ...fit(SHOT("site_transfer.png"), { x: M, y: 1.4, w: 5.95, h: 3.75 }), altText: "Espace client : envoi avec jauge de risque" });
-s.addImage({ ...fit(SHOT("risk_case.png"), { x: 6.78, y: 1.4, w: 5.95, h: 3.75 }), altText: "Centre de risque : dossier d'investigation" });
+s.addImage({ ...fit(SHOT("risk_case.png"), { x: 6.78, y: 1.4, w: 5.95, h: 3.75 }), altText: "Centre de Contrôle : alerte IA" });
 text(s, [{ text: "Espace client", options: { bold: true, breakLine: true } }, { text: "La jauge et les raisons s'affichent pendant la saisie, avant la confirmation." }],
   { x: M, y: 5.35, w: 5.95, h: 1.1, fontSize: 15, color: C.text2 });
-text(s, [{ text: "Centre de risque (analystes)", options: { bold: true, breakLine: true } }, { text: "Signaux calculés, règles déclenchées, versions : chaque décision est traçable." }],
+text(s, [{ text: "Centre de Contrôle (administrateurs)", options: { bold: true, breakLine: true } }, { text: "Signaux calculés, règles déclenchées, versions : chaque décision est traçable." }],
   { x: 6.78, y: 5.35, w: 5.95, h: 1.1, fontSize: 15, color: C.text2 });
-s.addNotes("Le site Django a été refait entièrement avec le design system Assal, inspiré des paysages de Djibouti : clair pour les clients, sombre pour les analystes. À gauche, le client voit la jauge de risque en direct. À droite, l'analyste voit pourquoi une opération a été retenue, avec la version des règles et du modèle.");
+s.addNotes("Nous sommes partis du site Djib Expresse livré avec le projet, sans le réécrire : mêmes pages, mêmes textes, mêmes wallets et la même identité noir et or, modernisée. À gauche, le client voit la jauge de risque en direct : ici 250 000 francs avec le motif frais de douane urgent, refusé avec un score de 94, et les raisons s'affichent avant la confirmation. À droite, l'administrateur voit dans le Centre de Contrôle pourquoi l'opération a été retenue, avec la version des règles et du modèle, et tranche : fraude, faux positif ou escalade.");
 
 // ================================================================ 10. Agent
 s = content("L'agent de veille transforme un article en règle testée", "Système");
@@ -243,14 +244,14 @@ s.addTable([
   ["Logiciel malveillant", "0", { text: "rappel nul → ré-entraînement", options: { color: HEX.amber, bold: true } }],
 ], { x: 5.9, y: 1.5, w: 6.83, colW: [2.6, 1.5, 2.73], fontSize: 15, color: HEX.basalt, rowH: 0.55, valign: "middle",
   border: { type: "solid", pt: 0.75, color: HEX.line }, margin: [0.05, 0.12, 0.05, 0.12] });
-text(s, "Sûr par construction : pas d'exécution de code, poids ≤ 0,6, jamais « block », publication après validation d'un analyste.",
+text(s, "Sûr par construction : pas d'exécution de code, poids ≤ 0,6, jamais « block », publication après validation d'un administrateur.",
   { x: 5.9, y: 5.15, w: 6.83, h: 0.9, fontSize: 14, italic: true, color: C.text2 });
 s.addNotes("L'agent répond à la consigne de suivre en temps réel les nouvelles méthodes de fraude. Il lit des flux de sécurité, extrait la technique, la traduit dans le langage de règles, puis mesure ses faux positifs sur 82 557 opérations avant de la proposer. Sur le flux de démonstration, la règle OTP est bloquée par le garde-fou de faux positifs, et le logiciel malveillant n'a aucun exemple : l'agent demande alors un ré-entraînement. Rien n'est publié sans validation humaine.");
 
 // ================================================================ 11. Mobile
 s = content("L'application Flutter : les mêmes écrans, la même API", "Système");
 const groups = [["Public", "Accueil « jouez le fraudeur », connexion, inscription"], ["Client", "Tableau de bord, envoi avec jauge, reçu, dépôts et retraits, historique, alertes, sécurité"],
-  ["Analyste", "Vue d'ensemble, dossiers et décision, veille IA et publication de règles"]];
+  ["Administrateur", "Centre de Contrôle : alertes IA, dépôts et retraits, utilisateurs, veille IA"]];
 groups.forEach(([t, d], i) => {
   const x = M + i * 4.1;
   card(s, x, 1.55, 3.8, 2.5, i === 2 ? HEX.basalt : HEX.salt, "espace " + i);
@@ -260,7 +261,7 @@ groups.forEach(([t, d], i) => {
 text(s, [
   { text: "Le moteur reste côté serveur : ", options: { bold: true } }, { text: "l'app reçoit les nouvelles règles de l'agent sans mise à jour du store (sondage de la version toutes les 30 s).", options: { breakLine: true } },
   { text: "Sécurité : ", options: { bold: true } }, { text: "jeton dans le stockage chiffré, identifiant d'appareil pour les règles de prise de contrôle de compte.", options: { breakLine: true } },
-  { text: "État : ", options: { bold: true } }, { text: "code complet, relu, mais non compilé (SDK Flutter absent de la machine). Première étape : flutter analyze." },
+  { text: "État : ", options: { bold: true } }, { text: "code complet, API vérifiée (20 points d’entrée), mais app non compilée (SDK Flutter absent). Première étape : flutter analyze." },
 ], { x: M, y: 4.4, w: W - 2 * M, h: 2.2, fontSize: 16, paraSpaceAfter: 8 });
 s.addNotes("L'application Flutter reprend les écrans du site et utilise la même API REST. Le point clé est que le moteur de décision reste côté serveur : quand l'agent publie une règle, l'application la reçoit sans nouvelle version sur le store. Pour être transparents : le SDK Flutter n'était pas installé, le code a été écrit et relu mais pas encore compilé.");
 
@@ -282,14 +283,14 @@ s.addNotes("Nos limites. Les données Djib sont simulées. La dérive temporelle
 // ================================================================ 13. Conclusion
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Conclusion" });
 s.addText("Du notebook au système : la fraude détectée avant que l'argent parte", { placeholder: "title" });
-s.addText("Dépôt git djib-express-mlops · 3 notebooks · rapport PDF · rapport technique · cette présentation", { placeholder: "body" });
-const fin = [["0,86", "rappel hybride"], ["0,4 %", "clients légitimes retenus"], ["64", "tests automatisés"], ["21", "règles versionnées"]];
+s.addText("Site Djib Expresse modernisé · app Flutter · app Streamlit · 3 notebooks · rapports · cette présentation", { placeholder: "body" });
+const fin = [["0,86", "rappel hybride"], ["0,4 %", "clients légitimes retenus"], ["71", "tests automatisés"], ["21", "règles versionnées"]];
 fin.forEach(([n, l], i) => {
   const x = M + i * 3.05;
-  text(s, n, { x, y: 5.55, w: 2.8, h: 0.8, fontSize: 36, bold: true, color: i === 1 ? C.accent2 : C.accent5 });
+  text(s, n, { x, y: 5.55, w: 2.8, h: 0.8, fontSize: 36, bold: true, color: C.accent5 });
   text(s, l, { x, y: 6.35, w: 2.8, h: 0.4, fontSize: 14, color: C.accent6 });
 });
-s.addNotes("Pour conclure : nous sommes passés d'un notebook et d'un site déconnectés à un système où la fraude est évaluée avant le débit, avec 86 % de rappel, 0,4 % de clients gênés, 64 tests et des règles qui évoluent grâce à l'agent sous contrôle humain. Merci, nous sommes prêts pour vos questions.");
+s.addNotes("Pour conclure : nous sommes passés d'un notebook et d'un site déconnectés à un système où la fraude est évaluée avant le débit, avec 86 % de rappel, 0,4 % de clients gênés, 71 tests et des règles qui évoluent grâce à l'agent sous contrôle humain. Merci, nous sommes prêts pour vos questions.");
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
