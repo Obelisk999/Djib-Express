@@ -1,69 +1,86 @@
 {% extends 'base.html' %}
 {% load djib %}
-{% block title %}Centre de Contrôle{% endblock %}
-{% block nav_admin %}active{% endblock %}
+{% block title %}Centre de contrôle{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Centre de Contrôle</h1>
-    <p>Djib Express Administration · Surveillance IA active · règles <b class="text-gold">{{ rules.version }}</b> · modèle <b class="text-gold">{{ model.version|default:"—" }}</b></p></div>
-  <form method="post" action="{% url 'simulate' %}" class="row">{% csrf_token %}
+  <div><h1>Centre de contrôle</h1>
+    <p>Surveillance IA active. Règles <b class="text-gold mono">{{ rules.version }}</b>, modèle <b class="text-gold mono">{{ model.version|default:"—" }}</b>.</p></div>
+  <form method="post" action="{% url 'simulate' %}" class="actions">{% csrf_token %}
     <label class="sr-only" for="scn">Scénario d'attaque</label>
-    <select name="scenario" id="scn" style="min-height:38px;width:auto">
+    <select name="scenario" id="scn" style="min-height:40px;width:auto;padding-top:.45rem;padding-bottom:.45rem">
       {% for key, label in scenarios.items %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
     </select>
-    <button class="btn sm ghost">Rejouer une attaque</button>
+    <button class="btn sm ghost"><svg class="i"><use href="#i-flask"/></svg>Rejouer une attaque</button>
   </form>
 </div>
 
 {% if unresolved_alerts %}
-<div class="notice danger" style="margin-bottom:1.4rem">
-  <svg width="22" height="22" class="text-danger"><use href="#i-alert"/></svg>
-  <div class="grow"><strong>{{ unresolved_alerts }} alerte(s) non résolue(s) détectée(s) par l'IA</strong>
+<div class="notice danger">
+  <svg class="i"><use href="#i-alert"/></svg>
+  <div class="grow"><strong>{{ unresolved_alerts }} alerte{{ unresolved_alerts|pluralize }} non résolue{{ unresolved_alerts|pluralize }} détectée{{ unresolved_alerts|pluralize }} par l'IA</strong>
     {% if held_amount %}{{ held_amount|fdj }} Fdj sont réservés en attente de votre décision. {% endif %}Action requise.</div>
   <a href="{% url 'manage_alerts' %}" class="btn sm">Traiter maintenant</a>
 </div>
 {% endif %}
 
-<div class="grid g-4" style="margin-bottom:1.2rem">
-  <div class="stat"><span class="label">Utilisateurs totaux</span><span class="value">{{ total_users }}</span>
+<div class="grid g-4 stagger">
+  <div class="stat">
+    <div class="stat-top"><span class="label">Clients</span><span class="stat-ic"><svg class="i"><use href="#i-users"/></svg></span></div>
+    <span class="value" data-count="{{ total_users }}">{{ total_users }}</span>
     <span class="foot"><span class="text-ok">{{ active_users }} actifs</span>{% if blocked_users %} · <span class="text-danger">{{ blocked_users }} bloqués</span>{% endif %} · <a href="{% url 'manage_users' %}">Gérer</a></span></div>
-  <div class="stat"><span class="label">Dépôts en attente</span><span class="value">{{ pending_deposits }}</span>
-    <a class="foot" href="{% url 'manage_deposits' %}?status=pending">Traiter</a></div>
-  <div class="stat"><span class="label">Retraits en attente</span><span class="value">{{ pending_withdrawals }}</span>
-    <a class="foot" href="{% url 'manage_withdrawals' %}?status=pending">Traiter</a></div>
-  <div class="stat {% if unresolved_alerts %}alert{% endif %}"><span class="label">Alertes IA non résolues</span><span class="value">{{ unresolved_alerts }}</span>
-    <a class="foot" href="{% url 'manage_alerts' %}">Voir</a></div>
-  <div class="stat"><span class="label">Transactions totales</span><span class="value">{{ total_transactions|fdj }}</span>
+  <div class="stat">
+    <div class="stat-top"><span class="label">Dépôts en attente</span><span class="stat-ic"><svg class="i"><use href="#i-in"/></svg></span></div>
+    <span class="value" data-count="{{ pending_deposits }}">{{ pending_deposits }}</span>
+    <a class="foot" href="{% url 'manage_deposits' %}?status=pending">Traiter la file<svg class="i" style="width:1em;height:1em"><use href="#i-arrow"/></svg></a></div>
+  <div class="stat">
+    <div class="stat-top"><span class="label">Retraits en attente</span><span class="stat-ic"><svg class="i"><use href="#i-out"/></svg></span></div>
+    <span class="value" data-count="{{ pending_withdrawals }}">{{ pending_withdrawals }}</span>
+    <a class="foot" href="{% url 'manage_withdrawals' %}?status=pending">Traiter la file<svg class="i" style="width:1em;height:1em"><use href="#i-arrow"/></svg></a></div>
+  <div class="stat {% if unresolved_alerts %}alert{% endif %}">
+    <div class="stat-top"><span class="label">Alertes IA non résolues</span><span class="stat-ic"><svg class="i"><use href="#i-alert"/></svg></span></div>
+    <span class="value" data-count="{{ unresolved_alerts }}">{{ unresolved_alerts }}</span>
+    <a class="foot" href="{% url 'manage_alerts' %}">Ouvrir les alertes<svg class="i" style="width:1em;height:1em"><use href="#i-arrow"/></svg></a></div>
+  <div class="stat">
+    <div class="stat-top"><span class="label">Transactions</span><span class="stat-ic"><svg class="i"><use href="#i-layers"/></svg></span></div>
+    <span class="value" data-count="{{ total_transactions }}">{{ total_transactions|fdj }}</span>
     <span class="foot"><span class="text-danger">{{ anomaly_count }} anomalies</span> · <a href="{% url 'all_transactions' %}">Analyser</a></span></div>
-  <div class="stat"><span class="label">Volume total</span><span class="value">{{ total_volume|fdj }} <small>Fdj</small></span></div>
-  <div class="stat"><span class="label">Opérations notées (24 h)</span><span class="value">{{ stats.n }}</span>
-    <span class="foot">taux d'alerte {{ stats.alert_rate|pct }} % · latence p95 {{ stats.latency_p95|floatformat:0 }} ms</span></div>
-  <div class="stat"><span class="label">Précision des alertes</span><span class="value">{% if stats.alert_precision is not None %}{{ stats.alert_precision|pct }} %{% else %}—{% endif %}</span>
+  <div class="stat">
+    <div class="stat-top"><span class="label">Volume total</span><span class="stat-ic"><svg class="i"><use href="#i-trend"/></svg></span></div>
+    <span class="value"><span data-count="{{ total_volume|floatformat:'0u' }}">{{ total_volume|fdj }}</span> <small>Fdj</small></span></div>
+  <div class="stat">
+    <div class="stat-top"><span class="label">Opérations notées (24&nbsp;h)</span><span class="stat-ic"><svg class="i"><use href="#i-activity"/></svg></span></div>
+    <span class="value" data-count="{{ stats.n }}">{{ stats.n }}</span>
+    <span class="foot">alerte sur {{ stats.alert_rate|pct }} % · p95 {{ stats.latency_p95|floatformat:0 }} ms</span></div>
+  <div class="stat good">
+    <div class="stat-top"><span class="label">Précision des alertes</span><span class="stat-ic"><svg class="i"><use href="#i-shield-check"/></svg></span></div>
+    <span class="value">{% if stats.alert_precision is not None %}{{ stats.alert_precision|pct }} %{% else %}—{% endif %}</span>
     <span class="foot">{{ stats.confirmed }} fraudes confirmées · {{ stats.false_positives }} faux positifs</span></div>
 </div>
 
-<div class="grid g-2" style="margin-bottom:1.2rem">
-  <section class="card"><h3 style="margin-bottom:.8rem">Transactions (7 derniers jours)</h3><div class="chart-box"><canvas id="txChart" role="img" aria-label="Transactions par jour"></canvas></div></section>
-  <section class="card"><h3 style="margin-bottom:.8rem">Volume par type</h3><div class="chart-box"><canvas id="volChart" role="img" aria-label="Volume par type"></canvas></div></section>
+<div class="grid g-2">
+  <section class="card"><div class="card-head"><h3>Transactions des 7 derniers jours</h3></div><div class="chart-box"><canvas id="txChart" role="img" aria-label="Transactions par jour"></canvas></div></section>
+  <section class="card"><div class="card-head"><h3>Volume par type</h3></div><div class="chart-box"><canvas id="volChart" role="img" aria-label="Volume par type"></canvas></div></section>
 </div>
 
-<div class="grid g-main" style="margin-bottom:1.2rem">
+<div class="grid g-main">
   <section class="card">
-    <div class="card-head"><h3>Radar IA · Alertes récentes</h3><a href="{% url 'manage_alerts' %}">Toutes les alertes</a></div>
+    <div class="card-head"><h3>Radar IA : alertes récentes</h3><a href="{% url 'manage_alerts' %}">Toutes les alertes<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    <ul class="tx-list">
     {% for a in recent_alerts %}
-    <div class="tx {% if a.decision != 'review' %}flag{% endif %}">
-      <span class="ic"><svg><use href="#i-alert"/></svg></span>
+    <li class="tx {% if a.decision != 'review' %}flag{% endif %}">
+      <span class="ic"><svg class="i"><use href="#i-alert"/></svg></span>
       <span><b>{{ a.user.full_name }} <span class="mono text-gold" style="font-weight:400">{{ a.user.djib_id }}</span></b>
-        <small>{{ a.reason|truncatechars:90 }} · {{ a.created_at|date:"d/m H:i" }}</small></span>
-      <span class="row" style="gap:.6rem">{{ a.score|score }} <span class="badge {{ a.decision }}">{{ a.get_decision_display }}</span>
+        <small>{{ a.reason|truncatechars:80 }} · {{ a.created_at|date:"d/m H:i" }}</small></span>
+      <span class="row" style="gap:.6rem;justify-content:flex-end">{{ a.score|score }} <span class="badge {{ a.decision }} hide-xs">{{ a.get_decision_display }}</span>
         <a class="btn sm ghost" href="{% url 'alert_detail' a.pk %}">Enquêter</a></span>
-    </div>
-    {% empty %}<div class="empty"><p>Aucune alerte active. Système sécurisé.</p></div>{% endfor %}
+    </li>
+    {% empty %}<li class="empty"><span class="empty-ic ok"><svg class="i"><use href="#i-shield-check"/></svg></span><p>Aucune alerte active. Système sécurisé.</p></li>{% endfor %}
+    </ul>
   </section>
   <section class="card">
-    <h3 style="margin-bottom:.8rem">Activité du moteur (24 h)</h3>
-    <div class="chart-box"><canvas id="hourChart" role="img" aria-label="Opérations et alertes par heure"></canvas></div>
-    <h3 style="margin:1.2rem 0 .6rem;font-size:.95rem">Règles les plus déclenchées</h3>
+    <div class="card-head"><h3>Activité du moteur (24&nbsp;h)</h3></div>
+    <div class="chart-box" style="height:200px"><canvas id="hourChart" role="img" aria-label="Opérations et alertes par heure"></canvas></div>
+    <h3 style="margin:1.4rem 0 .8rem;font-size:.98rem">Règles les plus déclenchées</h3>
     <ul class="bar-list">{% for name, n in top_rules %}{% with mx=top_rules.0.1 %}
       <li class="warning"><span>{{ name }}</span><b class="num">{{ n }}</b><span class="bar"><span style="width:{{ n|bar:mx }}%"></span></span></li>{% endwith %}
     {% empty %}<li class="muted">Aucune règle déclenchée sur 24 h.</li>{% endfor %}</ul>
@@ -72,27 +89,27 @@
 
 <div class="grid g-3">
   <section class="card">
-    <div class="card-head"><h3>Dépôts en attente</h3><a href="{% url 'manage_deposits' %}">Voir tout</a></div>
-    {% for d in recent_deposits %}
-    <div class="tx"><span class="ic in"><svg><use href="#i-in"/></svg></span>
-      <span><b class="mono" style="font-weight:400">{{ d.user.djib_id }}</b><small>{{ d.get_platform_display }} · {{ d.created_at|date:"d/m H:i" }}</small></span>
-      <span class="row"><b>{{ d.amount|fdj }}</b><a class="btn sm ghost" href="{% url 'process_deposit' d.pk %}">Traiter</a></span></div>
-    {% empty %}<p class="muted">Aucun dépôt en attente.</p>{% endfor %}
+    <div class="card-head"><h3>Dépôts en attente</h3><a href="{% url 'manage_deposits' %}">Voir tout<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    <ul class="tx-list">{% for d in recent_deposits %}
+    <li><a class="tx link" href="{% url 'process_deposit' d.pk %}"><span class="ic in"><svg class="i"><use href="#i-in"/></svg></span>
+      <span><b>{{ d.user.full_name }}</b><small>{{ d.get_platform_display }} · {{ d.created_at|date:"d/m H:i" }}</small></span>
+      <span class="amt">{{ d.amount|fdj }}<small>Fdj</small></span></a></li>
+    {% empty %}<li class="empty" style="padding:1.4rem 0"><p>Aucun dépôt en attente.</p></li>{% endfor %}</ul>
   </section>
   <section class="card">
-    <div class="card-head"><h3>Retraits en attente</h3><a href="{% url 'manage_withdrawals' %}">Voir tout</a></div>
-    {% for w in recent_withdrawals %}
-    <div class="tx"><span class="ic wd"><svg><use href="#i-out"/></svg></span>
-      <span><b class="mono" style="font-weight:400">{{ w.user.djib_id }}</b><small>{{ w.get_platform_display }} · {{ w.receiver_number }}</small></span>
-      <span class="row"><b>{{ w.amount|fdj }}</b><a class="btn sm ghost" href="{% url 'process_withdrawal' w.pk %}">Traiter</a></span></div>
-    {% empty %}<p class="muted">Aucun retrait en attente.</p>{% endfor %}
+    <div class="card-head"><h3>Retraits en attente</h3><a href="{% url 'manage_withdrawals' %}">Voir tout<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    <ul class="tx-list">{% for w in recent_withdrawals %}
+    <li><a class="tx link" href="{% url 'process_withdrawal' w.pk %}"><span class="ic wd"><svg class="i"><use href="#i-out"/></svg></span>
+      <span><b>{{ w.user.full_name }}</b><small>{{ w.get_platform_display }} · {{ w.receiver_number }}</small></span>
+      <span class="amt">{{ w.amount|fdj }}<small>Fdj</small></span></a></li>
+    {% empty %}<li class="empty" style="padding:1.4rem 0"><p>Aucun retrait en attente.</p></li>{% endfor %}</ul>
   </section>
   <section class="card">
-    <div class="card-head"><h3>Veille IA</h3><a href="{% url 'intel' %}">Ouvrir</a></div>
+    <div class="card-head"><h3>Veille IA</h3><a href="{% url 'intel' %}">Ouvrir<svg class="i"><use href="#i-arrow"/></svg></a></div>
     {% for i in intel %}
-    <div style="padding:.6rem 0;border-top:1px solid var(--border)"><b style="font-size:.9rem">{{ i.technique|default:i.title|truncatechars:60 }}</b><br>
+    <div style="padding:.75rem 0;border-top:1px solid var(--line)"><b style="font-size:.9rem">{{ i.technique|default:i.title|truncatechars:60 }}</b><br>
       <small>{{ i.source }} · règle proposée, backtest {% if i.backtest.safe %}<span class="text-ok">passé</span>{% else %}<span class="text-warn">à revoir</span>{% endif %}</small></div>
-    {% empty %}<p class="muted">Aucune règle en attente de validation. L'agent lit les sources de sécurité toutes les heures.</p>{% endfor %}
+    {% empty %}<div class="empty" style="padding:1.4rem 0"><p>Aucune règle en attente de validation. L'agent lit les sources de sécurité toutes les heures.</p></div>{% endfor %}
   </section>
 </div>
 {% endblock %}
@@ -100,23 +117,21 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("load", () => {
   if (!window.Chart) return;
-  Chart.defaults.color = "#C9A680"; Chart.defaults.font.family = "Montserrat, sans-serif";
-  Chart.defaults.borderColor = "rgba(212,167,106,.08)"; Chart.defaults.maintainAspectRatio = false;
-  const gold = "#D4A76A", brown = "#8B5E3C", green = "#6BCB3B", orange = "#E8A03F", red = "#EE6A5C";
+  DJIB.chartTheme(); const P = DJIB.palette();
   new Chart(document.getElementById("txChart"), { type: "bar",
-    data: { labels: {{ tx_labels|safe }}, datasets: [{ label: "Transactions", data: {{ tx_data|safe }}, backgroundColor: gold, borderRadius: 6 }] },
+    data: { labels: {{ tx_labels|safe }}, datasets: [{ label: "Transactions", data: {{ tx_data|safe }}, backgroundColor: P.gold, borderRadius: 8, borderSkipped: false }] },
     options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } } });
   new Chart(document.getElementById("volChart"), { type: "doughnut",
-    data: { labels: ["Transferts", "Dépôts", "Retraits"], datasets: [{ data: {{ vol_data|safe }}, backgroundColor: [gold, green, brown], borderColor: "#1A1410", borderWidth: 3 }] },
-    options: { cutout: "62%", plugins: { legend: { position: "bottom" } } } });
+    data: { labels: ["Transferts", "Dépôts", "Retraits"], datasets: [{ data: {{ vol_data|safe }}, backgroundColor: [P.gold, P.ok, P.brown] }] },
+    options: { cutout: "66%", plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 18 } } } } });
   const h = {{ hourly|safe }};
   new Chart(document.getElementById("hourChart"), { type: "bar",
     data: { labels: h.labels, datasets: [
-      { label: "Opérations", data: h.n, backgroundColor: "rgba(212,167,106,.35)", borderRadius: 4 },
-      { label: "Alertes", data: h.alerts, backgroundColor: red, borderRadius: 4 } ] },
-    options: { plugins: { legend: { position: "bottom" } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: false, beginAtZero: true } } } });
+      { label: "Opérations", data: h.n, backgroundColor: P.gold + "88", borderRadius: 4 },
+      { label: "Alertes", data: h.alerts, backgroundColor: P.bad, borderRadius: 4 } ] },
+    options: { plugins: { legend: { position: "bottom", labels: { usePointStyle: true } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { beginAtZero: true } } } });
 });
 </script>
 {% endblock %}

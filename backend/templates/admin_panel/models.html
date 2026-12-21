@@ -1,35 +1,35 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Registre des modèles{% endblock %}
-{% block nav_mlops %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Registre des modèles</h1>
-  <p>Un modèle passe en production seulement s'il bat le champion et franchit les seuils de qualité. Le challenger tourne en shadow : il note chaque opération sans jamais décider.</p></div></div>
-<div class="grid g-4" style="margin-bottom:1.2rem">
-  <div class="stat"><span class="label">Scores shadow (7 j)</span><span class="value">{{ stats.shadow_n }}</span></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-cpu"/></svg></span>
+  <div><h1>Registre des modèles</h1>
+  <p>Un modèle passe en production seulement s'il bat le champion et franchit les seuils de qualité. Le challenger tourne en shadow : il note chaque opération sans jamais décider.</p></div></div></div>
+<div class="grid g-4">
+  <div class="stat"><span class="label">Scores shadow (7 j)</span><span class="value" data-count="{{ stats.shadow_n }}">{{ stats.shadow_n }}</span></div>
   <div class="stat"><span class="label">Accord champion / challenger</span><span class="value">{% if stats.shadow_agreement is not None %}{{ stats.shadow_agreement|pct }} %{% else %}—{% endif %}</span></div>
   <div class="stat"><span class="label">Latence médiane</span><span class="value">{{ stats.latency_p50|floatformat:0 }} <small>ms</small></span></div>
   <div class="stat"><span class="label">Précision des alertes</span><span class="value">{% if stats.alert_precision is not None %}{{ stats.alert_precision|pct }} %{% else %}—{% endif %}</span></div>
 </div>
 {% for name, m in models.items %}
-<section class="card flush" style="margin-bottom:1.2rem">
+<section class="card flush">
   <div class="card-head"><h3>{{ name }}</h3><span class="fine">production <b class="mono text-gold">{{ m.production|default:"—" }}</b> · staging <b class="mono">{{ m.staging|default:"—" }}</b></span></div>
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Version</th><th>Étape</th><th>Métriques clés</th><th>Données</th><th>Règles</th><th>Créé</th><th></th></tr></thead>
     <tbody>{% for v in m.versions reversed %}<tr>
-      <td><b class="mono">{{ v.version }}</b></td>
-      <td><span class="badge {{ v.stage }}">{{ v.stage }}</span></td>
-      <td style="font-size:.84rem">{% for k, val in v.metrics.items %}{% if forloop.counter <= 4 %}{{ k }} <b>{{ val|floatformat:3 }}</b>{% if not forloop.last %}<br>{% endif %}{% endif %}{% endfor %}</td>
-      <td><small class="mono">{{ v.data_version }}</small></td><td><small class="mono">{{ v.rules_version|default:"—" }}</small></td>
-      <td><small>{{ v.created_at|slice:":16" }}</small></td>
-      <td class="num">{% if v.stage != "production" %}<form method="post">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="version" value="{{ v.version }}">
+      <td data-label="Version"><b class="mono">{{ v.version }}</b></td>
+      <td data-label="Étape"><span class="badge {{ v.stage }}">{{ v.stage }}</span></td>
+      <td data-label="Métriques" class="metrics">{% for k, val in v.metrics.items %}{% if forloop.counter <= 4 %}<span>{{ k }} <b>{{ val|floatformat:3 }}</b></span>{% endif %}{% endfor %}</td>
+      <td data-label="Données"><small class="mono">{{ v.data_version }}</small></td><td data-label="Règles"><small class="mono">{{ v.rules_version|default:"—" }}</small></td>
+      <td data-label="Créé"><small style="white-space:nowrap">{{ v.created_at|slice:":10" }} · {{ v.created_at|slice:"11:16" }}</small></td>
+      <td class="num actions">{% if v.stage != "production" %}<form method="post">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="version" value="{{ v.version }}">
         <button class="btn sm" name="action" value="promote">Promouvoir</button></form>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
-  {% if m.versions|length > 1 %}<form method="post" style="padding:0 1.4rem 1.2rem">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}">
-    <button class="btn ghost sm" name="action" value="rollback"><svg><use href="#i-undo"/></svg>Rollback vers la version précédente</button></form>{% endif %}
+  {% if m.versions|length > 1 %}<form method="post" class="card-foot">{% csrf_token %}<input type="hidden" name="name" value="{{ name }}">
+    <button class="btn ghost sm" name="action" value="rollback"><svg class="i"><use href="#i-undo"/></svg>Rollback vers la version précédente</button></form>{% endif %}
 </section>
 {% empty %}
-<section class="card"><div class="empty"><p>Aucun modèle dans le registre. Entraînez-en un : <code>make train</code>.</p></div></section>
+<section class="card"><div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-cpu"/></svg></span><p>Aucun modèle dans le registre. Entraînez-en un : <code>make train</code>.</p></div></section>
 {% endfor %}
 {% endblock %}

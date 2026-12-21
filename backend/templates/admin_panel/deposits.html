@@ -1,22 +1,22 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Gestion des dépôts{% endblock %}
-{% block nav_deposits %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Gestion des dépôts</h1><p>Comparez la capture au montant et au numéro, puis créditez. Le crédit est atomique : un double clic ne crédite pas deux fois.</p></div></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-in"/></svg></span>
+  <div><h1>Gestion des dépôts</h1><p>Comparez la capture au montant et au numéro, puis créditez. Le crédit est atomique : un double clic ne crédite pas deux fois.</p></div></div></div>
 {% include "admin_panel/_status_tabs.html" %}
 <section class="card flush">
   {% if deposits %}
-  <div class="table-wrap"><table class="data">
+  <div class="table-wrap"><table class="data responsive">
     <thead><tr><th>Client</th><th>Plateforme</th><th>Numéro expéditeur</th><th class="num">Montant</th><th>Date</th><th>Statut</th><th></th></tr></thead>
     <tbody>{% for d in deposits %}<tr>
-      <td class="cell-user"><b>{{ d.user.full_name }}</b><span class="mono">{{ d.user.djib_id }}</span></td>
-      <td>{{ d.get_platform_display }}</td><td class="mono">{{ d.sender_number }}</td>
-      <td class="num"><b>{{ d.amount|fdj }} Fdj</b></td><td>{{ d.created_at|date:"d/m/Y H:i" }}</td>
-      <td><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></td>
-      <td class="num">{% if d.status == 'pending' %}<a href="{% url 'process_deposit' d.pk %}" class="btn sm">Traiter</a>{% else %}<a href="{% url 'process_deposit' d.pk %}" class="btn sm ghost">Voir</a>{% endif %}</td>
+      <td data-label="Client" class="cell-user"><b>{{ d.user.full_name }}</b><span class="mono">{{ d.user.djib_id }}</span></td>
+      <td data-label="Plateforme">{{ d.get_platform_display }}</td><td data-label="Expéditeur" class="mono">{{ d.sender_number }}</td>
+      <td data-label="Montant" class="num"><b>{{ d.amount|fdj }} Fdj</b></td><td data-label="Date">{{ d.created_at|date:"d/m/Y H:i" }}</td>
+      <td data-label="Statut"><span class="badge {{ d.status }}">{{ d.get_status_display }}</span></td>
+      <td class="num actions">{% if d.status == 'pending' %}<a href="{% url 'process_deposit' d.pk %}" class="btn sm">Traiter</a>{% else %}<a href="{% url 'process_deposit' d.pk %}" class="btn sm ghost">Voir</a>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
-  {% else %}<div class="empty"><p>Aucun dépôt trouvé.</p></div>{% endif %}
+  {% else %}<div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-in"/></svg></span><p>Aucun dépôt trouvé.</p></div>{% endif %}
 </section>
 {% endblock %}

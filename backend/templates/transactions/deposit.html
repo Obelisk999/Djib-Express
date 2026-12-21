@@ -1,45 +1,72 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Demande de dépôt{% endblock %}
-{% block nav_dep %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Demande de dépôt</h1><p>Rechargez votre compte Djib Express via mobile money.</p></div>
-  <a class="btn ghost sm" href="{% url 'my_deposits' %}">Mes dépôts</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-in"/></svg></span>
+    <div><h1>Déposer de l'argent</h1><p>Rechargez votre compte Djib Express depuis votre mobile money.</p></div></div>
+  <div class="actions"><a class="btn ghost sm" href="{% url 'my_deposits' %}"><svg class="i"><use href="#i-history"/></svg>Mes dépôts</a></div>
 </div>
 
 <div class="grid g-main">
-  <form method="post" enctype="multipart/form-data" class="card form" novalidate>
+  <form method="post" enctype="multipart/form-data" class="card form stepper" novalidate>
     {% csrf_token %}
-    <div>
-      <h2 style="margin-bottom:.3rem">1. Envoyez l'argent à l'administrateur</h2>
-      <p class="muted" style="margin-bottom:1rem;font-size:.9rem">Choisissez votre wallet : le numéro de réception Djib Express s'affiche dessous.</p>
-      {% include "transactions/_platforms.html" with show_numbers=True selected=form.platform.value label="Plateforme utilisée" %}
-      {{ form.platform.errors }}
+    <div class="step">
+      <span class="step-n">1</span>
+      <div>
+        <h2>Envoyez l'argent à Djib Express</h2>
+        <p class="fine" style="margin-bottom:1rem">Choisissez votre wallet : le numéro de réception s'affiche dessous.</p>
+        {% include "transactions/_platforms.html" with show_numbers=True selected=form.platform.value label="Plateforme utilisée" %}
+        {{ form.platform.errors }}
+      </div>
     </div>
-    <hr style="border:0;border-top:1px solid var(--border)">
-    <h2>2. Soumettez votre demande avec la preuve</h2>
-    <div class="field {% if form.amount.errors %}has-error{% endif %}">
-      <label for="{{ form.amount.id_for_label }}">Montant envoyé (Fdj)</label>
-      <div class="input-affix">{{ form.amount }}<span>Fdj</span></div>{{ form.amount.errors }}
+    <div class="step">
+      <span class="step-n">2</span>
+      <div class="form">
+        <h2>Soumettez votre demande avec la preuve</h2>
+        <div class="field {% if form.amount.errors %}has-error{% endif %}">
+          <label for="{{ form.amount.id_for_label }}">Montant envoyé</label>
+          <div class="input-affix">{{ form.amount }}<span>Fdj</span></div>
+          <div class="chips" data-amounts="#{{ form.amount.id_for_label }}">
+            <button type="button" class="chip" data-v="5000">5 000</button><button type="button" class="chip" data-v="10000">10 000</button>
+            <button type="button" class="chip" data-v="25000">25 000</button><button type="button" class="chip" data-v="50000">50 000</button>
+          </div>
+          {{ form.amount.errors }}
+        </div>
+        <div class="field {% if form.sender_number.errors %}has-error{% endif %}">
+          <label for="{{ form.sender_number.id_for_label }}">Votre numéro expéditeur</label>
+          <div class="control has-icon"><svg class="i ic"><use href="#i-phone"/></svg>{{ form.sender_number }}</div>
+          {{ form.sender_number.errors }}
+        </div>
+        <div class="field {% if form.screenshot.errors %}has-error{% endif %}">
+          <label for="{{ form.screenshot.id_for_label }}">Capture d'écran du transfert</label>
+          <div class="drop">
+            <svg class="i"><use href="#i-upload"/></svg>
+            <span><b>Déposez la capture ici</b> ou touchez pour parcourir</span>
+            <span class="fine drop-name">JPG, PNG ou WEBP</span>
+            <img class="preview" alt="Aperçu de la capture">
+            {{ form.screenshot }}
+          </div>
+          <span class="help">L'administrateur compare la capture au montant et au numéro avant de créditer.</span>
+          {{ form.screenshot.errors }}
+        </div>
+        <button type="submit" class="btn lg block"><svg class="i"><use href="#i-check"/></svg>Soumettre la demande</button>
+      </div>
     </div>
-    <div class="field {% if form.sender_number.errors %}has-error{% endif %}">
-      <label for="{{ form.sender_number.id_for_label }}">Votre numéro expéditeur</label>
-      {{ form.sender_number }}{{ form.sender_number.errors }}
-    </div>
-    <div class="field {% if form.screenshot.errors %}has-error{% endif %}">
-      <label for="{{ form.screenshot.id_for_label }}">Capture d'écran du transfert</label>
-      {{ form.screenshot }}
-      <span class="help">JPG, PNG ou WEBP. L'administrateur compare la capture au montant et au numéro avant de créditer.</span>
-      {{ form.screenshot.errors }}
-    </div>
-    <button type="submit" class="btn block">Soumettre la demande</button>
   </form>
 
   <aside class="stack">
-    <img src="{% static 'images/feature_transfer.jpg' %}" alt="" style="border-radius:var(--r);aspect-ratio:4/3;object-fit:cover">
-    <div class="notice info"><div class="grow"><strong>Validation par un administrateur</strong>
-      Votre demande sera traitée dans les plus brefs délais. Votre solde est crédité dès la validation.</div></div>
+    <div class="notice info"><svg class="i"><use href="#i-shield-check"/></svg>
+      <div class="grow"><strong>Validation par un administrateur</strong>
+      Votre demande est traitée dans les meilleurs délais. Votre solde est crédité dès la validation, jamais avant.</div></div>
+    <section class="card">
+      <h3 style="margin-bottom:1rem">Ce qui se passe ensuite</h3>
+      <ol class="steps">
+        <li>Un administrateur compare votre capture au montant et au numéro</li>
+        <li>Il crédite votre compte en une seule opération, sans doublon possible</li>
+        <li>Vous voyez le résultat dans « Mes dépôts »</li>
+      </ol>
+    </section>
   </aside>
 </div>
 {% endblock %}

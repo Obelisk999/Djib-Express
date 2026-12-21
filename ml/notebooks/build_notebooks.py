@@ -49,7 +49,7 @@ NB1 = [
 # 01 — Données : exploration, validation, versionnement
 
 **Projet 5 : détection d'anomalies (fraude bancaire)** · Djib Express · M2 *Déploiement des modèles d'IA*
-Binôme : **Abdoulrazak Houssein Mahamoud** & co-auteur·e
+Binôme : **Kenedid Yacin Boulaleh** & **Abdoulrazak Houssein Mahamoud** · Encadrement : Pr. Mephu
 
 Ce notebook couvre la **première étape du pipeline MLOps** (cours *Intro to MLOps*, slides 12 et 28) :
 *les données avant le modèle*. On y répond à trois questions :

@@ -1,21 +1,21 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Traiter un dépôt{% endblock %}
-{% block nav_deposits %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Traiter la demande de dépôt</h1><p>{{ deposit.user.full_name }} · <span class="mono text-gold">{{ deposit.user.djib_id }}</span></p></div>
-  <a href="{% url 'manage_deposits' %}" class="btn ghost sm">Retour</a></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-in"/></svg></span>
+  <div><h1>Traiter la demande de dépôt</h1><p>{{ deposit.user.full_name }} · <span class="mono text-gold">{{ deposit.user.djib_id }}</span></p></div></div>
+  <div class="actions"><a href="{% url 'manage_deposits' %}" class="btn ghost sm">Retour</a></div></div>
 <div class="grid g-main">
   <section class="card">
-    <h3 style="margin-bottom:.8rem">Capture d'écran</h3>
+    <h3 style="margin-bottom:1rem">Capture d'écran</h3>
     {% if deposit.screenshot %}
       <a href="{{ deposit.screenshot.url }}" target="_blank" rel="noopener"><img src="{{ deposit.screenshot.url }}" alt="Capture du transfert mobile money" class="proof"></a>
       <p class="fine mt-1">Cliquez sur l'image pour la voir en grand.</p>
-    {% else %}<div class="notice warn"><div class="grow"><strong>Aucune capture fournie</strong>Ne créditez pas sans preuve vérifiable.</div></div>{% endif %}
+    {% else %}<div class="notice warn"><svg class="i"><use href="#i-alert"/></svg><div class="grow"><strong>Aucune capture fournie</strong>Ne créditez pas sans preuve vérifiable.</div></div>{% endif %}
   </section>
   <div class="stack">
     <section class="card">
-      <h3 style="margin-bottom:.8rem">Informations de la demande</h3>
+      <h3 style="margin-bottom:1rem">Informations de la demande</h3>
       <dl class="kv">
         <dt>Montant</dt><dd class="text-gold">{{ deposit.amount|fdj }} Fdj</dd>
         <dt>Plateforme</dt><dd>{{ deposit.get_platform_display }}</dd>
@@ -29,9 +29,9 @@
     {% if deposit.status == 'pending' %}
     <form method="post" class="card form">
       {% csrf_token %}
-      <div class="field"><label for="note">Note administrative (optionnelle)</label>
+      <div class="field"><label for="note">Note administrative <span class="muted">(facultative)</span></label>
         <textarea id="note" name="admin_note" rows="3" placeholder="Ex : transfert vérifié, approuvé. Ou : capture non conforme."></textarea></div>
-      <button name="action" value="approve" class="btn safe block"><svg><use href="#i-check"/></svg>Approuver et créditer {{ deposit.amount|fdj }} Fdj</button>
+      <button name="action" value="approve" class="btn safe block"><svg class="i"><use href="#i-check"/></svg>Approuver et créditer {{ deposit.amount|fdj }} Fdj</button>
       <button name="action" value="reject" class="btn ghost block">Refuser la demande</button>
     </form>
     {% else %}

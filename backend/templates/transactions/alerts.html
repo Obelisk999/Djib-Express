@@ -1,31 +1,46 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Sécurité{% endblock %}
-{% block nav_sec %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Sécurité de votre compte</h1>
-    <p>Les opérations que notre protection a vérifiées, et pourquoi. Vos appareils et connexions sont dans <a href="{% url 'profile' %}">votre profil</a>.</p></div>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-shield-check"/></svg></span>
+    <div><h1>Sécurité de votre compte</h1>
+      <p>Les opérations que notre protection a vérifiées, et pourquoi. Vos appareils et vos connexions sont dans <a href="{% url 'profile' %}">votre profil</a>.</p></div></div>
 </div>
-<section class="card">
-  {% for a in alerts %}
-  <div class="notice {% if a.status == 'open' %}warn{% elif a.status == 'confirmed' %}danger{% else %}ok{% endif %}" style="margin-bottom:.7rem">
-    <svg width="22" height="22"><use href="#i-shield"/></svg>
-    <div class="grow">
-      <strong>{% if a.transaction %}{{ a.transaction.get_transaction_type_display }} de {{ a.transaction.amount|fdj }} Fdj{% else %}Activité inhabituelle{% endif %} · {{ a.created_at|date:"d/m/Y H:i" }}</strong>
-      <span class="fine">{{ a.reason }}</span>
-      <div class="mt-1">
-        {% if a.status == 'open' %}<span class="badge warn">En cours de vérification</span>
-        {% elif a.status == 'confirmed' %}<span class="badge danger">Fraude confirmée : montant rendu</span>
-        {% elif a.status == 'false_positive' %}<span class="badge ok">Opération légitime, validée</span>
-        {% else %}<span class="badge">{{ a.get_status_display }}</span>{% endif %}
+<div class="grid g-main">
+  <section class="card">
+    <div class="card-head"><h2>Opérations vérifiées</h2></div>
+    {% for a in alerts %}
+    <div class="notice {% if a.status == 'open' %}warn{% elif a.status == 'confirmed' %}danger{% else %}ok{% endif %}" style="margin-bottom:.8rem">
+      <svg class="i"><use href="#i-{% if a.status == 'false_positive' %}shield-check{% else %}alert{% endif %}"/></svg>
+      <div class="grow">
+        <strong>{% if a.transaction %}{{ a.transaction.get_transaction_type_display }} de {{ a.transaction.amount|fdj }} Fdj{% else %}Activité inhabituelle{% endif %}, le {{ a.created_at|date:"d/m/Y H:i" }}</strong>
+        <span class="fine">{{ a.reason }}</span>
+        <div class="mt-1">
+          {% if a.status == 'open' %}<span class="badge warn">En cours de vérification</span>
+          {% elif a.status == 'confirmed' %}<span class="badge danger">Fraude confirmée : montant rendu</span>
+          {% elif a.status == 'false_positive' %}<span class="badge ok">Opération légitime, validée</span>
+          {% else %}<span class="badge">{{ a.get_status_display }}</span>{% endif %}
+        </div>
       </div>
     </div>
-  </div>
-  {% empty %}
-  <div class="empty"><svg width="40" height="40" class="text-ok" style="margin:0 auto .8rem;display:block"><use href="#i-shield"/></svg>
-    <p>Aucune alerte de sécurité sur votre compte.</p></div>
-  {% endfor %}
-  <p class="fine mt-2">Une opération que vous ne reconnaissez pas ? Appelez le {{ support_number }} et changez votre mot de passe depuis votre profil.</p>
-</section>
+    {% empty %}
+    <div class="empty"><span class="empty-ic ok"><svg class="i"><use href="#i-shield-check"/></svg></span>
+      <p><b>Aucune alerte de sécurité</b><br>Aucune de vos opérations n'a eu besoin d'une vérification.</p></div>
+    {% endfor %}
+  </section>
+  <aside class="stack">
+    <section class="card">
+      <div class="sec-ring {% if alerts %}warn{% endif %}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="f" cx="60" cy="60" r="52" fill="none" stroke-width="9"/></svg>
+        <div class="c"><svg class="i"><use href="#i-shield-check"/></svg></div></div>
+      <ul class="bullets mt-2">
+        <li>21 règles anti-fraude contrôlent chaque opération</li>
+        <li>Un modèle d'IA repère les comportements inhabituels</li>
+        <li>Les fonds suspects sont réservés avant tout débit</li>
+      </ul>
+    </section>
+    <div class="notice"><svg class="i"><use href="#i-phone"/></svg><div class="grow"><strong>Une opération que vous ne reconnaissez pas ?</strong>
+      Appelez le <span class="mono text-gold">{{ support_number }}</span> et changez votre mot de passe depuis votre profil.</div></div>
+  </aside>
+</div>
 {% endblock %}

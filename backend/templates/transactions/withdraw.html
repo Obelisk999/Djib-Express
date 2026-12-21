@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static djib %}
 {% block title %}Demande de retrait{% endblock %}
-{% block nav_with %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Demande de retrait</h1>
-    <p>Retirez votre argent via votre mobile money préféré. Solde disponible : <b class="text-gold">{{ request.user.balance|fdj }} Fdj</b></p></div>
-  <a class="btn ghost sm" href="{% url 'my_withdrawals' %}">Mes retraits</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-out"/></svg></span>
+    <div><h1>Retirer de l'argent</h1>
+      <p>Recevez votre argent sur votre mobile money. Solde disponible : <b class="text-gold">{{ request.user.balance|fdj }} Fdj</b></p></div></div>
+  <div class="actions"><a class="btn ghost sm" href="{% url 'my_withdrawals' %}"><svg class="i"><use href="#i-history"/></svg>Mes retraits</a></div>
 </div>
 
 <div class="grid g-main">
@@ -18,22 +18,28 @@
       {{ form.platform.errors }}
     </div>
     <div class="field {% if form.amount.errors %}has-error{% endif %}">
-      <label for="{{ form.amount.id_for_label }}">Montant à retirer (Fdj)</label>
-      <div class="input-affix">{{ form.amount }}<span>Fdj</span></div>{{ form.amount.errors }}
+      <label for="{{ form.amount.id_for_label }}">Montant à retirer</label>
+      <div class="input-affix">{{ form.amount }}<span>Fdj</span></div>
+      <div class="chips" data-amounts="#{{ form.amount.id_for_label }}">
+        <button type="button" class="chip" data-v="5000">5 000</button><button type="button" class="chip" data-v="10000">10 000</button>
+        <button type="button" class="chip" data-v="25000">25 000</button><button type="button" class="chip" data-v="50000">50 000</button>
+      </div>
+      {{ form.amount.errors }}
     </div>
     <div class="field {% if form.receiver_number.errors %}has-error{% endif %}">
       <label for="{{ form.receiver_number.id_for_label }}">Numéro de réception</label>
-      {{ form.receiver_number }}{{ form.receiver_number.errors }}
+      <div class="control has-icon"><svg class="i ic"><use href="#i-phone"/></svg>{{ form.receiver_number }}</div>
+      {{ form.receiver_number.errors }}
     </div>
     {{ form.non_field_errors }}
-    <button type="submit" class="btn block">Soumettre la demande</button>
+    <button type="submit" class="btn lg block"><svg class="i"><use href="#i-out"/></svg>Soumettre la demande</button>
   </form>
 
   <aside class="stack">
-    <div class="notice"><svg width="22" height="22" class="text-gold"><use href="#i-clock"/></svg>
+    <div class="notice"><svg class="i"><use href="#i-clock"/></svg>
       <div class="grow"><strong>Délai de traitement</strong>
-      Les retraits sont traités par l'administrateur. Le montant est mis de côté dès la demande, puis envoyé sur votre wallet à la validation (ou rendu en cas de refus).</div></div>
-    <div class="notice"><svg width="22" height="22" class="text-gold"><use href="#i-shield"/></svg>
+      Un administrateur traite chaque retrait. Le montant est mis de côté dès la demande, puis envoyé sur votre wallet à la validation, ou rendu en cas de refus.</div></div>
+    <div class="notice"><svg class="i"><use href="#i-shield-check"/></svg>
       <div class="grow"><strong>Contrôle anti-fraude</strong>
       Comme les transferts, chaque retrait est noté par le moteur de risque : un retrait inhabituel (vidage du compte après un changement de mot de passe, par exemple) est vérifié avant envoi.</div></div>
   </aside>

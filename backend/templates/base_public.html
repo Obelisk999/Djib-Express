@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  {% include "partials/head.html" %}
+  <title>{% block title %}Djib Express{% endblock %} | Banque de transfert intelligente</title>
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="public {% block body_class %}{% endblock %}">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="route-bar" id="routeBar" aria-hidden="true"></div>
+{% include "partials/icons.html" %}
+<main id="contenu">
+  {% block content %}{% endblock %}
+</main>
+{% include "partials/toasts.html" %}
+<script src="{% static 'js/main.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

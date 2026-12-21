@@ -2,7 +2,7 @@
 
 Projet du M2, cours *Déploiement des modèles d'IA (MLOps)*. Sujet : **Projet 5, détection d'anomalies bancaires
 par apprentissage non supervisé**.
-Binôme : **Abdoulrazak Houssein Mahamoud** & co-auteur·e.
+Binôme : **Kenedid Yacin Boulaleh** & **Abdoulrazak Houssein Mahamoud** · Encadrement : Pr. Mephu.
 
 Le sujet demande un Isolation Forest et un OCSVM ou LOF sur le jeu Kaggle *Credit Card Fraud*. Ce dépôt les implémente
 proprement (sans fuite de données, avec seuil par budget d'alertes et tests de modèle), puis les **met en production**

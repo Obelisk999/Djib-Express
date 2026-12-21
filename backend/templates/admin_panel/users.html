@@ -1,27 +1,28 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Gestion des utilisateurs{% endblock %}
-{% block nav_users %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Gestion des utilisateurs</h1></div></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-users"/></svg></span>
+  <div><h1>Gestion des utilisateurs</h1><p>Tous les clients de la plateforme, leur solde et le nombre d'alertes ouvertes à leur nom.</p></div></div></div>
 <form method="get" class="toolbar" role="search">
   <label class="sr-only" for="q">Rechercher</label>
-  <input type="search" id="q" name="search" value="{{ search }}" placeholder="Rechercher par nom, ID, email, téléphone…">
+  <div class="input-affix grow"><svg class="i"><use href="#i-search"/></svg>
+    <input type="search" id="q" name="search" value="{{ search }}" placeholder="Nom, identifiant, e-mail ou téléphone"></div>
   <button class="btn sm">Chercher</button>
   {% if search %}<a href="?" class="btn sm ghost">Effacer</a>{% endif %}
 </form>
 <section class="card flush">
-  <div class="table-wrap"><table class="data">
-    <thead><tr><th>Utilisateur</th><th>Email</th><th>Téléphone</th><th class="num">Solde</th><th class="num">Alertes</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
+  <div class="table-wrap"><table class="data responsive">
+    <thead><tr><th>Utilisateur</th><th>E-mail</th><th>Téléphone</th><th class="num">Solde</th><th class="num">Alertes</th><th>Inscrit le</th><th>Statut</th><th></th></tr></thead>
     <tbody>{% for u in users %}<tr class="{% if u.is_blocked %}flag{% endif %}">
-      <td><div class="row" style="flex-wrap:nowrap"><span class="avatar">{{ u.full_name|initials }}</span><span class="cell-user"><b>{{ u.full_name }}</b><span class="mono">{{ u.djib_id }}</span></span></div></td>
-      <td>{{ u.email }}</td><td class="mono">{{ u.phone }}</td>
-      <td class="num">{{ u.balance|fdj }} Fdj</td>
-      <td class="num">{% if u.n_alerts %}<span class="badge warn">{{ u.n_alerts }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
-      <td>{{ u.created_at|date:"d/m/Y" }}</td>
-      <td>{% if u.is_blocked %}<span class="badge danger">Bloqué</span>{% else %}<span class="badge ok">Actif</span>{% endif %}</td>
-      <td class="num"><a href="{% url 'user_detail' u.pk %}" class="btn sm ghost">Profil</a></td>
-    </tr>{% empty %}<tr><td colspan="8"><div class="empty"><p>Aucun utilisateur trouvé.</p></div></td></tr>{% endfor %}</tbody>
+      <td data-label="Utilisateur"><div class="who"><span class="avatar">{{ u.full_name|initials }}</span><span class="cell-user"><b>{{ u.full_name }}</b><span class="mono">{{ u.djib_id }}</span></span></div></td>
+      <td data-label="E-mail">{{ u.email }}</td><td data-label="Téléphone" class="mono">{{ u.phone }}</td>
+      <td data-label="Solde" class="num">{{ u.balance|fdj }} Fdj</td>
+      <td data-label="Alertes" class="num">{% if u.n_alerts %}<span class="badge warn">{{ u.n_alerts }}</span>{% else %}<span class="muted">0</span>{% endif %}</td>
+      <td data-label="Inscrit le">{{ u.created_at|date:"d/m/Y" }}</td>
+      <td data-label="Statut">{% if u.is_blocked %}<span class="badge danger">Bloqué</span>{% else %}<span class="badge ok">Actif</span>{% endif %}</td>
+      <td class="num actions"><a href="{% url 'user_detail' u.pk %}" class="btn sm ghost">Profil</a></td>
+    </tr>{% empty %}<tr><td colspan="8"><div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-users"/></svg></span><p>Aucun utilisateur trouvé.</p></div></td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
 {% endblock %}

@@ -1,0 +1,12 @@
+{% if messages %}
+<div class="toasts" role="status" aria-live="polite">
+  {% for message in messages %}
+  <div class="toast {{ message.tags }}" style="--i:{{ forloop.counter0 }}">
+    <span class="toast-ic"><svg class="i"><use href="#i-{% if 'error' in message.tags %}alert{% elif 'warning' in message.tags %}alert{% elif 'info' in message.tags %}clock{% else %}check{% endif %}"/></svg></span>
+    <span class="toast-msg">{{ message }}</span>
+    <button type="button" class="toast-x" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+    <i class="toast-timer" aria-hidden="true"></i>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

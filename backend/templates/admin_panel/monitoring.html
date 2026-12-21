@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load djib %}
 {% block title %}Monitoring{% endblock %}
-{% block nav_mlops %}active{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Monitoring sur 7 jours</h1>
-  <p>Dérive des données (PSI de chaque signal par rapport aux données d'entraînement) et distribution des scores. Une dérive forte déclenche l'entraînement continu.</p></div></div>
-<div class="grid g-4" style="margin-bottom:1.2rem">
-  <div class="stat"><span class="label">Opérations notées</span><span class="value">{{ stats.n|fdj }}</span></div>
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-activity"/></svg></span>
+  <div><h1>Monitoring sur 7 jours</h1>
+  <p>Dérive des données (PSI de chaque signal par rapport aux données d'entraînement) et distribution des scores. Une dérive forte déclenche l'entraînement continu.</p></div></div></div>
+<div class="grid g-4 stagger">
+  <div class="stat"><span class="label">Opérations notées</span><span class="value" data-count="{{ stats.n }}">{{ stats.n|fdj }}</span></div>
   <div class="stat"><span class="label">Taux d'alerte</span><span class="value">{{ stats.alert_rate|pct }} <small>%</small></span></div>
   <div class="stat"><span class="label">Fraudes confirmées / faux positifs</span><span class="value">{{ stats.confirmed }} <small>/ {{ stats.false_positives }}</small></span></div>
   <div class="stat"><span class="label">Latence p95</span><span class="value">{{ stats.latency_p95|floatformat:0 }} <small>ms</small></span></div>
@@ -20,12 +20,12 @@
     {% else %}
     <p class="fine" style="margin-bottom:.8rem">PSI &lt; 0,10 stable · 0,10 à 0,25 à surveiller · &gt; 0,25 dérive.</p>
     <ul class="bar-list">{% for r in drift.features|slice:":14" %}
-      <li class="{{ r.status }}"><span class="mono" style="font-size:.8rem">{{ r.feature }}</span><b class="num">{{ r.psi|floatformat:3 }}</b><span class="bar"><span style="width:{{ r.psi|bar:0.5 }}%"></span></span></li>
+      <li class="psi-{{ r.status }}"><span class="mono">{{ r.feature }}</span><b class="num">{{ r.psi|floatformat:3 }}</b><span class="bar"><span style="width:{{ r.psi|bar:0.5 }}%"></span></span></li>
     {% endfor %}</ul>
     {% endif %}
   </section>
   <section class="card">
-    <h3 style="margin-bottom:.8rem">Distribution des scores</h3>
+    <div class="card-head"><h3>Distribution des scores</h3></div>
     <div class="chart-box"><canvas id="hist" role="img" aria-label="Distribution des scores de risque"></canvas></div>
     <p class="fine mt-1">Échelle logarithmique. Les seuils 50 / 70 / 90 séparent revue, réservation et refus.</p>
   </section>
@@ -34,15 +34,15 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("load", () => {
   if (!window.Chart) return;
-  Chart.defaults.color = "#C9A680"; Chart.defaults.font.family = "Montserrat, sans-serif"; Chart.defaults.borderColor = "rgba(212,167,106,.08)"; Chart.defaults.maintainAspectRatio = false;
+  DJIB.chartTheme(); const P = DJIB.palette();
   const h = {{ hist|safe }};
   new Chart(document.getElementById("hist"), { type: "bar",
     data: { labels: h.map((_, i) => (i * 5) + "–" + (i * 5 + 5)),
-      datasets: [{ label: "Opérations", data: h, borderRadius: 3,
-        backgroundColor: h.map((_, i) => i >= 18 ? "#EE6A5C" : i >= 14 ? "#F08A3C" : i >= 10 ? "#E8A03F" : "#D4A76A") }] },
-    options: { plugins: { legend: { display: false } }, scales: { y: { type: "logarithmic" }, x: { grid: { display: false } } } } });
+      datasets: [{ label: "Opérations", data: h, borderRadius: 4,
+        backgroundColor: h.map((_, i) => i >= 18 ? P.bad : i >= 14 ? P.warn : i >= 10 ? P.brown : P.gold) }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { type: "logarithmic", ticks: { callback: v => [1, 10, 100, 1000, 10000].includes(v) ? v : "" } }, x: { grid: { display: false } } } } });
 });
 </script>
 {% endblock %}

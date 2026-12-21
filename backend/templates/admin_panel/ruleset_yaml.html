@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
 {% block title %}Règles {{ rs.version }}{% endblock %}
-{% block nav_mlops %}active{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>Version <span class="mono">{{ rs.version }}</span></h1>
-    <p>{{ n }} règles · {{ rs.get_source_display }} · {{ rs.created_at|date:"d/m/Y H:i" }}{% if rs.is_active %} · active{% endif %}</p></div>
-  <a class="btn ghost sm" href="{% url 'rules' %}">Retour aux règles</a>
+  <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-file"/></svg></span>
+    <div><h1>Version <span class="mono">{{ rs.version }}</span></h1>
+    <p>{{ n }} règles · {{ rs.get_source_display }} · {{ rs.created_at|date:"d/m/Y H:i" }}{% if rs.is_active %} · active{% endif %}</p></div></div>
+  <div class="actions"><button type="button" class="btn ghost sm" data-copy="#yaml-src"><svg class="i"><use href="#i-copy"/></svg>Copier</button>
+    <a class="btn ghost sm" href="{% url 'rules' %}">Retour aux règles</a></div>
 </div>
-{% if rs.changelog %}<p class="muted" style="margin-bottom:1rem">{{ rs.changelog }}</p>{% endif %}
-<pre class="yaml">{{ rs.yaml_text }}</pre>
+{% if rs.changelog %}<p class="muted">{{ rs.changelog }}</p>{% endif %}
+<pre class="yaml" id="yaml-src">{{ rs.yaml_text }}</pre>
 {% endblock %}

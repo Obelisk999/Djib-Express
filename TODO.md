@@ -1,7 +1,7 @@
 # 🛡️ Djib Express — Fraud Intelligence Platform · TODO de refonte MLOps
 
 > Équipe : **Data Engineer · ML Engineer · MLOps · Product Designer · Mobile Dev · AI Agent Engineer**
-> Binôme projet : **Abdoulrazak Houssein Mahamoud** & co-auteur·e
+> Binôme projet : **Kenedid Yacin Boulaleh** & **Abdoulrazak Houssein Mahamoud** · Encadrement : Pr. Mephu
 > Légende : `[x]` fait · `[~]` partiel/à valider manuellement · `[ ]` à faire · 🎓 = lien direct avec le cours MLOps
 
 ---

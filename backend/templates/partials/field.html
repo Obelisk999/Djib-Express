@@ -1,6 +1,11 @@
+{# Champ de formulaire : paramètres facultatifs  label · help · icon (nom d'icône) · reveal (bouton œil pour mot de passe) #}
 <div class="field {% if f.errors %}has-error{% endif %}">
   <label for="{{ f.id_for_label }}">{{ label|default:f.label }}</label>
-  {{ f }}
+  <div class="control{% if icon %} has-icon{% endif %}{% if reveal %} has-reveal{% endif %}">
+    {% if icon %}<svg class="i ic" aria-hidden="true"><use href="#i-{{ icon }}"/></svg>{% endif %}
+    {{ f }}
+    {% if reveal %}<button type="button" class="reveal-pw" data-reveal-pw aria-label="Afficher ou masquer le mot de passe" aria-pressed="false"><svg class="i on"><use href="#i-eye"/></svg><svg class="i off"><use href="#i-eye-off"/></svg></button>{% endif %}
+  </div>
   {% if help %}<span class="help">{{ help }}</span>{% endif %}
   {{ f.errors }}
 </div>

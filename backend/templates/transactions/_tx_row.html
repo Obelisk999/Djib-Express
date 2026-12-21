@@ -1,23 +1,23 @@
 {% load djib %}
 <li class="tx {% if tx.is_anomaly %}flag{% endif %}">
   {% if tx.transaction_type == 'transfer' and tx.sender_id == user.id %}
-    <span class="ic"><svg><use href="#i-send"/></svg></span>
+    <span class="ic"><svg class="i"><use href="#i-send"/></svg></span>
     <span><b>Envoyé à {{ tx.receiver.full_name|default:"—" }}</b>
   {% elif tx.transaction_type == 'transfer' %}
-    <span class="ic in"><svg><use href="#i-in"/></svg></span>
+    <span class="ic in"><svg class="i"><use href="#i-in"/></svg></span>
     <span><b>Reçu de {{ tx.sender.full_name|default:"Banque" }}</b>
   {% elif tx.transaction_type == 'deposit' %}
-    <span class="ic in"><svg><use href="#i-in"/></svg></span>
+    <span class="ic in"><svg class="i"><use href="#i-in"/></svg></span>
     <span><b>Dépôt crédité</b>
   {% else %}
-    <span class="ic wd"><svg><use href="#i-out"/></svg></span>
+    <span class="ic wd"><svg class="i"><use href="#i-out"/></svg></span>
     <span><b>Retrait</b>
   {% endif %}
-    <small>{{ tx.created_at|date:"d/m/Y H:i" }}{% if tx.description %} · {{ tx.description|truncatechars:40 }}{% endif %}</small>
+    <small>{{ tx.created_at|date:"d/m/Y H:i" }}{% if tx.description %} · {{ tx.description|truncatechars:34 }}{% endif %}</small>
     {% if tx.status != 'completed' %} <span class="badge {{ tx.status }}">{{ tx.get_status_display }}</span>{% endif %}
     {% if tx.is_anomaly and tx.status == 'completed' %} <span class="badge warn">Vérifiée</span>{% endif %}
   </span>
   <span class="amt {% if tx.sender_id != user.id %}in{% endif %}">
-    {% if tx.sender_id == user.id %}−{% else %}+{% endif %}{{ tx.amount|fdj }} <small>Fdj</small>
+    {% if tx.sender_id == user.id %}−{% else %}+{% endif %}{{ tx.amount|fdj }}<small>Fdj</small>
   </span>
 </li>
