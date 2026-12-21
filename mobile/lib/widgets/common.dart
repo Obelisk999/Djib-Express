@@ -16,8 +16,8 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
         radius: size / 2,
-        backgroundColor: Assal.ghoubbetSoft,
-        foregroundColor: Assal.ghoubbet2,
+        backgroundColor: Djib.s4,
+        foregroundColor: Djib.gold,
         child: Text(initials(name), style: TextStyle(fontWeight: FontWeight.w700, fontSize: size * .36)),
       );
 }
@@ -31,10 +31,11 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (status) {
-      'completed' || 'approved' || 'confirmed' || 'published' => (Assal.acaciaSoft, Assal.acacia),
-      'held' || 'pending' || 'review' || 'open' || 'proposed' => (Assal.amberSoft, const Color(0xFF8A5500)),
-      'blocked' || 'rejected' || 'reversed' || 'failed' => (Assal.starSoft, Assal.star),
-      _ => (Assal.salt2, Assal.ink2),
+      'completed' || 'approved' || 'false_positive' || 'published' || 'allow' => (Djib.successSoft, Djib.success),
+      'held' || 'pending' || 'open' || 'proposed' || 'escalated' || 'hold' => (Djib.warningSoft, Djib.warning),
+      'review' => (Djib.soft(Djib.info), Djib.info),
+      'blocked' || 'block' || 'rejected' || 'reversed' || 'failed' || 'confirmed' => (Djib.dangerSoft, Djib.danger),
+      _ => (Djib.s3, Djib.gray1),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -44,7 +45,7 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Ligne d'historique — reprend `partials/tx_row.html`.
+/// Ligne d'historique — reprend `transactions/_tx_row.html`.
 class TxTile extends StatelessWidget {
   const TxTile(this.tx, {super.key});
   final Map<String, dynamic> tx;
@@ -65,7 +66,7 @@ class TxTile extends StatelessWidget {
       ),
       trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
         Text('${out ? '−' : '+'}${fdj(tx['amount'])}',
-            style: TextStyle(fontWeight: FontWeight.w700, color: out ? null : Assal.acacia)),
+            style: TextStyle(fontWeight: FontWeight.w700, color: out ? null : Djib.success)),
         if (tx['status'] != 'completed') ...[
           const SizedBox(height: 2),
           StatusPill(tx['status'] as String?, '${tx['status_label']}'),
@@ -85,7 +86,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 12),
         child: Column(children: [
-          Icon(icon, size: 40, color: Assal.ink3),
+          Icon(icon, size: 40, color: Djib.gray2),
           const SizedBox(height: 10),
           Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
@@ -167,7 +168,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 22, bottom: 8),
         child: Row(children: [
-          Expanded(child: Text(text, style: Assal.display(18, color: Theme.of(context).textTheme.bodyLarge?.color))),
+          Expanded(child: Text(text, style: Djib.display(18, color: Theme.of(context).textTheme.bodyLarge?.color))),
           if (trailing != null) trailing!,
         ]),
       );
@@ -176,5 +177,5 @@ class SectionTitle extends StatelessWidget {
 void toast(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), backgroundColor: error ? Assal.star : null));
+    ..showSnackBar(SnackBar(content: Text(message), backgroundColor: error ? Djib.danger : null));
 }

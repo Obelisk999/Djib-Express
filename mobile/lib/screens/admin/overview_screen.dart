@@ -1,6 +1,7 @@
-/// Vue d'ensemble — `riskcenter/overview.html` : décisions des dernières 24 h,
-/// taux d'alerte, latence p50/p95 (surveillance continue, CM du cours),
-/// accord champion / challenger en mode shadow.
+/// Tableau de bord du Centre de Contrôle (`admin_panel/dashboard.html`) :
+/// files à traiter, décisions des dernières 24 h, taux d'alerte, latence
+/// p50/p95 (surveillance continue, CM du cours), accord champion / challenger
+/// en mode shadow.
 library;
 
 import 'package:flutter/material.dart';
@@ -12,8 +13,9 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 
 class OverviewScreen extends StatelessWidget {
-  const OverviewScreen({super.key, required this.onCases, required this.onIntel});
-  final VoidCallback onCases, onIntel;
+  const OverviewScreen(
+      {super.key, required this.onAlerts, required this.onOperations, required this.onUsers, required this.onIntel});
+  final VoidCallback onAlerts, onOperations, onUsers, onIntel;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +38,12 @@ class OverviewScreen extends StatelessWidget {
               crossAxisSpacing: 10,
               childAspectRatio: 1.6,
               children: [
-                _Kpi('Dossiers ouverts', '${d['open_cases']}', onTap: onCases),
-                _Kpi('Fonds réservés', fdj(d['held_amount'])),
-                _Kpi('Taux d’alerte 24 h', pct(st['alert_rate'], digits: 1)),
-                _Kpi('Règles proposées', '${d['proposed_rules']}', onTap: onIntel, accent: Assal.lagon),
+                _Kpi('Alertes IA ouvertes', '${d['open_alerts']}', onTap: onAlerts, accent: Djib.danger),
+                _Kpi('Dépôts en attente', '${d['pending_deposits']}', onTap: onOperations),
+                _Kpi('Retraits en attente', '${d['pending_withdrawals']}', onTap: onOperations),
+                _Kpi('Clients', '${d['users']}', onTap: onUsers),
+                _Kpi('Fonds réservés', fdj(d['held_amount']), accent: Djib.warning),
+                _Kpi('Règles proposées', '${d['proposed_rules']}', onTap: onIntel, accent: Djib.info),
               ],
             ),
             const SectionTitle('Décisions des dernières 24 h'),
@@ -48,7 +52,7 @@ class OverviewScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 child: Column(children: [
                   for (final k in ['allow', 'review', 'hold', 'block'])
-                    _Bar(decisionLabels[k]!, asNum(dec[k]), n, Assal.decision(k)),
+                    _Bar(decisionLabels[k]!, asNum(dec[k]), n, Djib.decision(k)),
                   const SizedBox(height: 4),
                   Text('${thousands(n)} opérations évaluées', style: Theme.of(context).textTheme.bodySmall),
                 ]),
@@ -70,7 +74,9 @@ class OverviewScreen extends StatelessWidget {
                   subtitle: Text('${st['shadow_n']} comparaisons'),
                   trailing: Text(st['shadow_agreement'] == null ? '—' : '${pct(st['shadow_agreement'])} d’accord'),
                 ),
-                ListTile(title: const Text('Règles en production'), trailing: Text('${d['rules_version']}')),
+                ListTile(
+                    title: const Text('Taux d’alerte 24 h'), trailing: Text(pct(st['alert_rate'], digits: 1))),
+                ListTile(title: const Text('Règles en production'), trailing: Text('${d['rules_version']}', style: Djib.mono(14))),
               ]),
             ),
           ],
@@ -90,12 +96,12 @@ class _Kpi extends StatelessWidget {
   Widget build(BuildContext context) => Card(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Assal.rM),
+          borderRadius: BorderRadius.circular(Djib.rM),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Text(label, style: Theme.of(context).textTheme.bodySmall),
-              FittedBox(child: Text(value, style: Assal.display(26, color: accent))),
+              FittedBox(child: Text(value, style: Djib.display(26, color: accent ?? Djib.gold))),
             ]),
           ),
         ),
@@ -120,7 +126,7 @@ class _Bar extends StatelessWidget {
                 value: total == 0 ? 0 : (value / total).toDouble(),
                 minHeight: 10,
                 color: color,
-                backgroundColor: Assal.basalt3,
+                backgroundColor: Djib.s4,
               ),
             ),
           ),

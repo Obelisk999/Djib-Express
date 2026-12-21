@@ -1,8 +1,8 @@
-/// Veille IA — `riskcenter/intel.html`.
+/// Veille IA : `admin_panel/intel.html` du Centre de Contrôle.
 ///
 /// L'agent (dossier `agent/`) lit les flux de cybersécurité, extrait la
 /// technique de fraude, propose une règle et la rejoue sur 82 557 transactions
-/// (backtest). Ici, l'analyste voit la proposition, son taux de faux positifs
+/// (backtest). Ici, l'administrateur voit la proposition, son taux de faux positifs
 /// et décide. Une approbation publie une nouvelle version de règles : toutes
 /// les apps la reçoivent au prochain sondage de `/rules/version/`.
 library;
@@ -82,7 +82,7 @@ class _IntelCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text('${item['technique'] ?? item['title']}', style: Assal.display(17))),
+            Expanded(child: Text('${item['technique'] ?? item['title']}', style: Djib.display(17))),
             StatusPill(item['status'] as String?, statusLabels[item['status']] ?? '${item['status']}'),
           ]),
           const SizedBox(height: 4),
@@ -101,8 +101,8 @@ class _IntelCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: (safe ? Assal.acacia : Assal.star).withValues(alpha: .12),
-                borderRadius: BorderRadius.circular(Assal.rS),
+                color: (safe ? Djib.success : Djib.danger).withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(Djib.rS),
               ),
               child: Text(
                 'Backtest sur ${thousands(bt['n'])} opérations : '
@@ -123,7 +123,7 @@ class _IntelCard extends StatelessWidget {
                 child: safe
                     ? FilledButton(onPressed: () => onDecide(item, 'approve'), child: const Text('Publier'))
                     : OutlinedButton(
-                        style: OutlinedButton.styleFrom(foregroundColor: Assal.star),
+                        style: OutlinedButton.styleFrom(foregroundColor: Djib.danger),
                         onPressed: () => onDecide(item, 'approve'),
                         child: const Text('Publier malgré le garde-fou'),
                       ),

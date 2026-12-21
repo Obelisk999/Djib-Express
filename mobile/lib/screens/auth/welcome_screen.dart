@@ -1,4 +1,4 @@
-/// Accueil — équivalent de `landing.html`, y compris la démo « jouez le fraudeur » :
+/// Accueil : équivalent de `landing.html` du site d'origine, y compris la démo « jouez le fraudeur » :
 /// on coche les signaux d'une fraude et on voit le moteur réagir. Cette démo
 /// tourne hors ligne avec 5 règles simplifiées (mêmes poids que sur le site) ;
 /// le vrai moteur côté serveur combine 21 règles et un modèle comportemental.
@@ -24,24 +24,34 @@ class WelcomeScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
           children: [
             Row(children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(color: Assal.ghoubbet, borderRadius: BorderRadius.circular(9)),
-                child: const Icon(Icons.shield_outlined, color: Colors.white, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Text('Djib Express', style: Assal.display(20)),
+              Text('DJIB', style: Djib.display(24, color: Djib.gold)),
+              const SizedBox(width: 6),
+              Text('EXPRESS', style: Djib.mono(13, color: Djib.gray1)),
             ]),
-            const SizedBox(height: 34),
-            Text("Envoyez de l'argent.\nOn surveille la fraude avant qu'il parte.", style: Assal.display(32)),
+            const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Djib.s2,
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: Djib.gold.withValues(alpha: .35)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const CircleAvatar(radius: 4, backgroundColor: Djib.success),
+                const SizedBox(width: 8),
+                Text('Propulsé par Intelligence Artificielle', style: t.textTheme.labelMedium?.copyWith(color: Djib.goldLight)),
+              ]),
+            ),
+            const SizedBox(height: 18),
+            Text('La Finance Digitale', style: Djib.display(34)),
+            Text('à Djibouti', style: Djib.display(34, color: Djib.gold)),
             const SizedBox(height: 14),
             Text(
-              "Chaque transfert est contrôlé avant le débit. Si quelque chose cloche, "
-              "les fonds sont réservés le temps d'une vérification, au lieu de disparaître.",
-              style: t.textTheme.bodyLarge?.copyWith(color: Assal.ink2),
+              "La première banque de transfert à Djibouti propulsée par l'IA. "
+              "Envoyez, recevez et gérez votre argent en toute sécurité et rapidité.",
+              style: t.textTheme.bodyLarge?.copyWith(color: Djib.gray1, height: 1.5),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             FilledButton(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
               child: const Text('Ouvrir un compte'),
@@ -51,8 +61,35 @@ class WelcomeScreen extends StatelessWidget {
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
               child: const Text('Se connecter'),
             ),
+            const SizedBox(height: 24),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Djib.rL),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: Image.asset('assets/images/hero_banking.jpg', fit: BoxFit.cover,
+                    semanticLabel: 'Application Djib Express sur un téléphone'),
+              ),
+            ),
+            const SizedBox(height: 30),
+            Text('Déposez et retirez via vos wallets', style: Djib.display(22)),
+            const SizedBox(height: 6),
+            Text('Waafi, Saba, CAC Bank et D-Money : dépôts et retraits depuis votre wallet habituel.',
+                style: t.textTheme.bodyMedium?.copyWith(color: Djib.gray1)),
+            const SizedBox(height: 12),
+            Row(children: [
+              for (final w in ['waafi', 'saba', 'cac', 'dmoney'])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(Djib.rS),
+                      child: AspectRatio(aspectRatio: 1, child: Image.asset('assets/images/wallet_$w.webp', fit: BoxFit.cover)),
+                    ),
+                  ),
+                ),
+            ]),
             const SizedBox(height: 34),
-            Text('Jouez le fraudeur', style: Assal.display(22)),
+            Text('Jouez le fraudeur', style: Djib.display(22)),
             const SizedBox(height: 6),
             Text('Cochez ce qu’un escroc ferait. La jauge montre la décision du moteur.', style: t.textTheme.bodyMedium),
             const SizedBox(height: 14),

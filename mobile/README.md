@@ -1,29 +1,36 @@
-# Djib Express — application Flutter
+# Djib Express : application Flutter
 
-Application jumelle du site Django : même design system « Assal », mêmes écrans, même API REST v1
-(`backend/api/`). Le moteur anti-fraude tourne côté serveur. L'app affiche donc **en direct**
-ce qu'il déciderait (jauge de risque), et elle reçoit les nouvelles règles publiées par l'agent IA
-sans mise à jour du store.
+C'est l'application jumelle du site Django Djib Expresse. Elle reprend la même identité (noir chaud,
+or beige, bruns ; Playfair Display, Montserrat, Share Tech Mono), les mêmes images, les mêmes écrans
+et la même API REST v1 (`backend/api/`). Le moteur anti-fraude tourne côté serveur. L'app affiche donc
+**en direct** ce qu'il déciderait (jauge de risque). Elle reçoit aussi les nouvelles règles publiées
+par l'agent IA sans mise à jour du store.
 
 ## Écrans
 
 | Espace | Écran | Équivalent site | Points d'API |
 |---|---|---|---|
-| Public | Accueil + démo « jouez le fraudeur » | `landing.html` | (hors ligne) |
-| Public | Connexion, inscription | `auth/*.html` | `auth/login/`, `auth/register/` |
-| Client | Tableau de bord | `client/dashboard.html` | `dashboard/` |
-| Client | Envoyer + jauge de risque en direct | `client/transfer.html` | `lookup/`, `risk/preview/`, `transfers/` |
-| Client | Reçu | `client/receipt.html` | — |
-| Client | Dépôt (avec justificatif), retrait | `client/deposit.html`, `withdraw.html` | `deposits/`, `withdrawals/` |
-| Client | Historique filtrable | `client/history.html` | `transactions/?type=` |
-| Client | Alertes + protections actives | `client/alerts.html` | `alerts/`, `rules/version/` |
-| Client | Sécurité (appareils, connexions, mot de passe) | `client/security.html` | `security/`, `security/password/` |
-| Analyste | Vue d'ensemble (24 h, latence, shadow) | `riskcenter/overview.html` | `risk/overview/` |
-| Analyste | Dossiers + décision (confirmer / libérer) | `riskcenter/cases.html`, `case_detail.html` | `risk/cases/`, `risk/cases/<id>/resolve/` |
-| Analyste | Veille IA + publication de règle | `riskcenter/intel.html` | `risk/intel/`, `risk/intel/<id>/decision/` |
+| Public | Accueil (hero, wallets) + démo « jouez le fraudeur » | `landing.html` | (hors ligne) |
+| Public | Connexion, inscription | `accounts/login.html`, `register.html` | `auth/login/`, `auth/register/` |
+| Client | Tableau de bord (solde, réservé, actions rapides) | `transactions/dashboard.html` | `dashboard/` |
+| Client | Envoyer + jauge de risque en direct | `transactions/transfer.html` | `lookup/`, `risk/preview/`, `transfers/` |
+| Client | Reçu | `transactions/receipt.html` | — |
+| Client | Dépôt en 3 étapes (wallet → numéro Djib → capture obligatoire) | `transactions/deposit.html` | `wallets/`, `deposits/` |
+| Client | Retrait (montant réservé, score de risque) | `transactions/withdraw.html` | `withdrawals/` |
+| Client | Historique filtrable | `transactions/history.html` | `transactions/?type=` |
+| Client | Alertes + protections actives | `transactions/alerts.html` | `alerts/`, `rules/version/` |
+| Client | Sécurité (appareils, connexions, mot de passe) | `accounts/profile.html` | `security/`, `security/password/` |
+| Admin | Tableau de bord du Centre de Contrôle | `admin_panel/dashboard.html` | `risk/overview/` |
+| Admin | Alertes IA : confirmer, faux positif, escalader | `admin_panel/alerts.html`, `alert_detail.html` | `risk/alerts/`, `risk/alerts/<id>/resolve/` |
+| Admin | Dépôts et retraits à valider (capture, score) | `admin_panel/deposits.html`, `withdrawals.html` | `admin/deposits/…`, `admin/withdrawals/…` |
+| Admin | Utilisateurs : recherche, fiche, blocage | `admin_panel/users.html`, `user_detail.html` | `admin/users/`, `admin/users/<id>/` |
+| Admin | Veille IA + publication de règle | `admin_panel/intel.html` | `risk/intel/`, `risk/intel/<id>/decision/` |
 
-Le monitoring PSI, le registre de modèles et l'éditeur YAML des règles restent volontairement sur le site
-(écrans d'analyse denses, faits pour un grand écran).
+Les pages MLOps denses restent volontairement sur le site, faites pour un grand écran : registre de
+modèles (promotion, retour arrière), monitoring PSI, YAML des règles et simulateur de scénarios.
+
+Comptes de démonstration (après `python backend/manage.py seed_demo`) :
+client `demo@djibexpress.dj` / `Demo-Djib-2026`, administrateur `admin@djibexpress.dj` / `Admin2024!`.
 
 ## Sécurité côté mobile
 
@@ -35,9 +42,9 @@ Le monitoring PSI, le registre de modèles et l'éditeur YAML des règles resten
 
 ## Mise à jour à chaud des règles
 
-`Session` interroge `GET /rules/version/` toutes les 30 s. Quand un analyste approuve une règle proposée
+`Session` interroge `GET /rules/version/` toutes les 30 s. Quand un administrateur approuve une règle proposée
 par l'agent de veille, la version change. Un bandeau l'annonce, et les écrans (tableau de bord,
-alertes, dossiers) se rechargent d'eux-mêmes.
+alertes) se rechargent d'eux-mêmes.
 
 ## Lancer
 

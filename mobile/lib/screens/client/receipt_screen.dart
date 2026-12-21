@@ -1,4 +1,4 @@
-/// Reçu de transfert — `client/receipt.html`. Le statut dit ce que le moteur
+/// Reçu de transfert — `transactions/receipt.html`. Le statut dit ce que le moteur
 /// a décidé AVANT le débit : effectué, en vérification (fonds réservés) ou refusé.
 library;
 
@@ -24,7 +24,7 @@ class ReceiptScreen extends StatelessWidget {
       'rejected' => (Icons.block, 'Transfert refusé'),
       _ => (Icons.check_circle_outline, 'Transfert effectué'),
     };
-    final color = Assal.decision(decision);
+    final color = Djib.decision(decision);
     final reasons = List<dynamic>.from(result['reasons'] ?? const []);
     return Scaffold(
       appBar: AppBar(title: const Text('Reçu')),
@@ -33,7 +33,7 @@ class ReceiptScreen extends StatelessWidget {
         children: [
           Icon(icon, size: 56, color: color),
           const SizedBox(height: 10),
-          Text(title, textAlign: TextAlign.center, style: Assal.display(24)),
+          Text(title, textAlign: TextAlign.center, style: Djib.display(24)),
           const SizedBox(height: 6),
           Text('${result['message'] ?? ''}', textAlign: TextAlign.center),
           const SizedBox(height: 18),
@@ -57,7 +57,7 @@ class ReceiptScreen extends StatelessWidget {
                 'decision': decision,
                 'hits': [for (final r in reasons) {'name': r is Map ? r['name'] : '$r', 'description': r is Map ? r['description'] : ''}],
               },
-              fine: 'Un analyste vérifie l’opération. Vous serez notifié dans l’onglet Alertes.',
+              fine: 'Un administrateur vérifie l’opération. Vous serez notifié dans l’onglet Alertes.',
             ),
           ],
           const SizedBox(height: 20),

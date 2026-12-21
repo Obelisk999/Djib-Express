@@ -1,127 +1,153 @@
-/// Design system « Assal » — repris à l'identique de `backend/static/css/app.css`.
+/// Design system Djib Express, identique au site (`backend/static/css/main.css`).
 ///
-/// Sel du lac Assal (fond client) · Basalte (centre de risque, thème sombre)
-/// Ghoubbet (primaire) · Lagon (drapeau) · Acacia (sûr) · Étoile (fraude).
-/// Typographie : Bricolage Grotesque (titres) + Atkinson Hyperlegible (texte),
-/// choisie pour sa lisibilité des chiffres — on lit des montants toute la journée.
+/// L'identité d'origine du projet est gardée : fond noir chaud, or beige,
+/// bruns. Trois polices, chacune avec un rôle :
+///  * Playfair Display pour les titres (le ton « banque »),
+///  * Montserrat pour l'interface,
+///  * Share Tech Mono pour les identifiants Djib et les références (DX…),
+///    qu'on recopie caractère par caractère.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class Assal {
-  static const salt = Color(0xFFF5F8F7);
-  static const salt2 = Color(0xFFE9EFED);
-  static const paper = Color(0xFFFFFFFF);
-  static const basalt = Color(0xFF17212B);
-  static const basalt2 = Color(0xFF202C38);
-  static const basalt3 = Color(0xFF2B3A48);
-  static const ink = Color(0xFF17212B);
-  static const ink2 = Color(0xFF4A5866);
-  static const ink3 = Color(0xFF7B8794);
-  static const line = Color(0xFFD9E2DF);
-  static const ghoubbet = Color(0xFF0B7A86);
-  static const ghoubbet2 = Color(0xFF08606A);
-  static const ghoubbetSoft = Color(0xFFDDF0EF);
-  static const lagon = Color(0xFF6AB2E7);
-  static const acacia = Color(0xFF1F9D5C);
-  static const acaciaSoft = Color(0xFFDFF3E8);
-  static const amber = Color(0xFFD98A0B);
-  static const amberSoft = Color(0xFFFBEFD8);
-  static const star = Color(0xFFD7263D);
-  static const starSoft = Color(0xFFFBE2E5);
+class Djib {
+  // Surfaces (du plus sombre au plus clair) : mêmes valeurs que --black, --s1…--s5.
+  static const black = Color(0xFF0F0A05);
+  static const s1 = Color(0xFF1A1410);
+  static const s2 = Color(0xFF23190D);
+  static const s3 = Color(0xFF2D2215);
+  static const s4 = Color(0xFF39291A);
+  static const s5 = Color(0xFF4A3520);
+  static const border = Color(0xFF3A2A1F);
 
-  static const rS = 8.0, rM = 14.0, rL = 22.0;
+  // Or beige et bruns.
+  static const gold = Color(0xFFD4A76A);
+  static const goldLight = Color(0xFFE5C89F);
+  static const goldDark = Color(0xFFB8894A);
+  static const brown1 = Color(0xFF8B5E3C);
+  static const brown2 = Color(0xFF6B4226);
 
-  /// Couleur associée à une décision du moteur (allow / review / hold / block).
+  // Texte.
+  static const white = Color(0xFFFFF9F5);
+  static const cream = Color(0xFFF5E6D5);
+  static const gray1 = Color(0xFFC9A680);
+  static const gray2 = Color(0xFFA0805E);
+
+  // États.
+  static const success = Color(0xFF6BCB3B);
+  static const danger = Color(0xFFEE6A5C);
+  static const warning = Color(0xFFE8A03F);
+  static const info = Color(0xFF7FA9CF);
+  static Color soft(Color c) => c.withValues(alpha: .14);
+  static final successSoft = soft(success);
+  static final dangerSoft = soft(danger);
+  static final warningSoft = soft(warning);
+
+  static const rS = 9.0, rM = 14.0, rL = 22.0;
+
+  /// Couleur d'une décision du moteur (allow / review / hold / block).
   static Color decision(String? d) => switch (d) {
-        'block' => star,
-        'hold' => amber,
-        'review' => amber,
-        _ => acacia,
+        'block' => danger,
+        'hold' => warning,
+        'review' => info,
+        _ => success,
       };
 
   static TextStyle display(double size, {Color? color, FontWeight weight = FontWeight.w700}) =>
-      GoogleFonts.getFont('Bricolage Grotesque',
-          fontSize: size, fontWeight: weight, color: color, height: 1.1, letterSpacing: -0.4);
+      GoogleFonts.playfairDisplay(fontSize: size, fontWeight: weight, color: color ?? white, height: 1.15);
 
-  static ThemeData _base(Brightness b) {
-    final dark = b == Brightness.dark;
-    final bg = dark ? basalt : salt;
-    final surface = dark ? basalt2 : paper;
-    final text = dark ? const Color(0xFFE6EDF2) : ink;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: ghoubbet,
-      brightness: b,
-      primary: dark ? const Color(0xFF3FB6C1) : ghoubbet,
-      surface: surface,
-      error: star,
+  static TextStyle mono(double size, {Color? color}) =>
+      GoogleFonts.shareTechMono(fontSize: size, color: color ?? gold, letterSpacing: .5);
+
+  static ThemeData get theme {
+    final scheme = const ColorScheme.dark(
+      primary: gold,
+      onPrimary: black,
+      secondary: brown1,
+      surface: s1,
+      onSurface: white,
+      error: danger,
     );
-    final textTheme = GoogleFonts.getTextTheme(
-      'Atkinson Hyperlegible',
-      (dark ? ThemeData.dark() : ThemeData.light()).textTheme,
-    ).apply(bodyColor: text, displayColor: text);
+    final textTheme = GoogleFonts.montserratTextTheme(ThemeData.dark().textTheme)
+        .apply(bodyColor: cream, displayColor: white);
+
+    OutlineInputBorder box(Color c, [double w = 1]) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(rS), borderSide: BorderSide(color: c, width: w));
 
     return ThemeData(
       useMaterial3: true,
-      brightness: b,
+      brightness: Brightness.dark,
       colorScheme: scheme,
-      scaffoldBackgroundColor: bg,
+      scaffoldBackgroundColor: black,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: bg,
-        foregroundColor: text,
+        backgroundColor: black,
+        foregroundColor: white,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: display(20, color: text),
+        titleTextStyle: display(20),
       ),
       cardTheme: CardThemeData(
-        color: surface,
+        color: s1,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(rM),
-          side: BorderSide(color: dark ? basalt3 : line),
+          side: const BorderSide(color: border),
         ),
       ),
+      listTileTheme: const ListTileThemeData(iconColor: gray1, textColor: cream),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: dark ? basalt3 : paper,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(rS), borderSide: const BorderSide(color: line)),
-        enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(rS), borderSide: BorderSide(color: dark ? basalt3 : line)),
-        focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(rS), borderSide: BorderSide(color: scheme.primary, width: 2)),
+        fillColor: s2,
+        labelStyle: const TextStyle(color: gray1),
+        border: box(border),
+        enabledBorder: box(border),
+        focusedBorder: box(gold, 2),
+        errorBorder: box(danger),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: gold,
+          foregroundColor: black,
+          disabledBackgroundColor: s4,
           minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rS)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          textStyle: GoogleFonts.montserrat(fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: gold,
+          side: const BorderSide(color: gold),
           minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rS)),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: surface,
-        indicatorColor: dark ? basalt3 : ghoubbetSoft,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: gold)),
+      chipTheme: ChipThemeData(
+        backgroundColor: s2,
+        selectedColor: s4,
+        side: const BorderSide(color: border),
+        labelStyle: const TextStyle(color: cream),
+        checkmarkColor: gold,
       ),
-      dividerTheme: DividerThemeData(color: dark ? basalt3 : line, space: 1),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: s1,
+        indicatorColor: s4,
+        iconTheme: WidgetStateProperty.resolveWith(
+            (s) => IconThemeData(color: s.contains(WidgetState.selected) ? gold : gray2)),
+        labelTextStyle: WidgetStatePropertyAll(textTheme.labelSmall?.copyWith(color: gray1)),
+      ),
+      dividerTheme: const DividerThemeData(color: border, space: 1),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: gold),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: s4,
+        contentTextStyle: TextStyle(color: white),
+      ),
     );
   }
-
-  /// Espace client : clair, « sel ».
-  static ThemeData get light => _base(Brightness.light);
-
-  /// Centre de risque : sombre, « basalte » — comme `.risk` sur le site.
-  static ThemeData get dark => _base(Brightness.dark);
 }

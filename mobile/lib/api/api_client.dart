@@ -170,18 +170,21 @@ class ApiClient {
 
   Future<List<dynamic>> deposits() async => List<dynamic>.from(await get('deposits/'));
 
-  /// Dépôt avec justificatif facultatif (multipart, comme le formulaire du site).
+  /// Numéros Djib Express de chaque wallet (étape 1 du dépôt, comme sur le site).
+  Future<Map<String, dynamic>> wallets() async => Map<String, dynamic>.from(await get('wallets/'));
+
+  /// Dépôt : la capture du paiement est obligatoire (champ `screenshot`, même règle que le site).
   Future<Map<String, dynamic>> deposit({
     required num amount,
     required String platform,
     required String senderNumber,
-    List<int>? proofBytes,
-    String proofName = 'justificatif.jpg',
+    required List<int> screenshot,
+    String fileName = 'capture.jpg',
   }) async {
     final req = http.MultipartRequest('POST', _uri('deposits/'))
       ..headers.addAll(Map.of(_headers)..remove('Content-Type'))
-      ..fields.addAll({'amount': '$amount', 'platform': platform, 'sender_number': senderNumber});
-    if (proofBytes != null) req.files.add(http.MultipartFile.fromBytes('proof', proofBytes, filename: proofName));
+      ..fields.addAll({'amount': '$amount', 'platform': platform, 'sender_number': senderNumber})
+      ..files.add(http.MultipartFile.fromBytes('screenshot', screenshot, filename: fileName));
     return Map<String, dynamic>.from(
         await _send(() async => http.Response.fromStream(await _http.send(req))));
   }
@@ -197,15 +200,42 @@ class ApiClient {
   /// Point public : les apps le sondent pour savoir si les règles ont changé.
   Future<Map<String, dynamic>> rulesVersion() async => Map<String, dynamic>.from(await get('rules/version/'));
 
-  // ------------------------------------------------------------------ centre de risque (analystes)
+  // ------------------------------------------------------------------ Centre de Contrôle (administrateurs)
   Future<Map<String, dynamic>> riskOverview() async => Map<String, dynamic>.from(await get('risk/overview/'));
 
-  Future<List<dynamic>> cases({String status = 'open'}) async =>
-      List<dynamic>.from(await get('risk/cases/', query: {'status': status}));
+  /// Alertes IA (dossiers). status ∈ {open, confirmed, false_positive, escalated, all}
+  Future<List<dynamic>> alertsAdmin({String status = 'open'}) async =>
+      List<dynamic>.from(await get('risk/alerts/', query: {'status': status}));
 
-  /// action ∈ {confirm, false_positive}
-  Future<Map<String, dynamic>> resolveCase(int id, String action, {String notes = ''}) async =>
-      Map<String, dynamic>.from(await post('risk/cases/$id/resolve/', {'action': action, 'notes': notes}));
+  /// action ∈ {confirm, false_positive, escalate}
+  Future<Map<String, dynamic>> resolveAlert(int id, String action, {String notes = ''}) async =>
+      Map<String, dynamic>.from(await post('risk/alerts/$id/resolve/', {'action': action, 'notes': notes}));
+
+  Future<List<dynamic>> adminDeposits({String status = 'pending'}) async =>
+      List<dynamic>.from(await get('admin/deposits/', query: status == 'all' ? null : {'status': status}));
+
+  /// action ∈ {approve, reject}
+  Future<dynamic> processDeposit(int id, String action, {String note = ''}) =>
+      post('admin/deposits/$id/process/', {'action': action, 'admin_note': note});
+
+  Future<List<dynamic>> adminWithdrawals({String status = 'pending'}) async =>
+      List<dynamic>.from(await get('admin/withdrawals/', query: status == 'all' ? null : {'status': status}));
+
+  Future<dynamic> processWithdrawal(int id, String action, {String note = ''}) =>
+      post('admin/withdrawals/$id/process/', {'action': action, 'admin_note': note});
+
+  Future<List<dynamic>> adminUsers({String search = ''}) async =>
+      List<dynamic>.from(await get('admin/users/', query: search.isEmpty ? null : {'search': search}));
+
+  Future<Map<String, dynamic>> adminUser(int id) async => Map<String, dynamic>.from(await get('admin/users/$id/'));
+
+  /// action ∈ {block, unblock}
+  Future<Map<String, dynamic>> setUserBlocked(int id, bool block, {String reason = ''}) async =>
+      Map<String, dynamic>.from(
+          await post('admin/users/$id/', {'action': block ? 'block' : 'unblock', 'reason': reason}));
+
+  Future<List<dynamic>> adminTransactions({bool anomaliesOnly = false}) async =>
+      List<dynamic>.from(await get('admin/transactions/', query: anomaliesOnly ? {'anomaly': '1'} : null));
 
   Future<List<dynamic>> intel() async => List<dynamic>.from(await get('risk/intel/'));
 

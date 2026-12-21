@@ -32,7 +32,7 @@ class Session extends ChangeNotifier {
   Timer? _poll;
 
   bool get loggedIn => user != null;
-  bool get isAnalyst => user?['role'] == 'analyst';
+  bool get isAdmin => user?['role'] == 'admin';
 
   Future<void> start() async {
     await api.init();

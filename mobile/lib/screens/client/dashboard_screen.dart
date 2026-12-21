@@ -1,4 +1,4 @@
-/// Tableau de bord client — `client/dashboard.html` : solde, fonds réservés,
+/// Tableau de bord client (`transactions/dashboard.html`) : solde, fonds réservés,
 /// actions rapides, transferts en vérification, activité récente.
 library;
 
@@ -35,24 +35,28 @@ class DashboardScreen extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Bonjour ${(u['full_name'] as String? ?? '').split(' ').first}',
-                      style: Assal.display(20)),
+                      style: Djib.display(20)),
                   Text('Identifiant ${u['djib_id']}', style: Theme.of(context).textTheme.bodySmall),
                 ]),
               ),
             ]),
             const SizedBox(height: 18),
-            // Carte de solde : le seul aplat de couleur de l'écran.
+            // Carte de solde : reprend `.balance-card` du site (surface sombre, liseré or).
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(color: Assal.ghoubbet, borderRadius: BorderRadius.circular(Assal.rL)),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Djib.s4, Djib.s1], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                borderRadius: BorderRadius.circular(Djib.rL),
+                border: Border.all(color: Djib.gold.withValues(alpha: .35)),
+              ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Solde disponible', style: TextStyle(color: Colors.white70)),
+                const Text('Solde disponible', style: TextStyle(color: Djib.gray1)),
                 const SizedBox(height: 4),
-                Text(fdj(u['balance']), style: Assal.display(36, color: Colors.white)),
+                Text(fdj(u['balance']), style: Djib.display(36, color: Djib.gold)),
                 if (heldBalance > 0) ...[
                   const SizedBox(height: 6),
                   Text('${fdj(heldBalance)} réservés le temps d’un contrôle',
-                      style: const TextStyle(color: Colors.white)),
+                      style: const TextStyle(color: Djib.warning)),
                 ],
                 const SizedBox(height: 16),
                 Row(children: [
@@ -125,16 +129,16 @@ class _Quick extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Assal.rM),
+          borderRadius: BorderRadius.circular(Djib.rM),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(children: [
               CircleAvatar(
-                backgroundColor: Colors.white.withValues(alpha: .16),
-                child: Icon(icon, color: Colors.white, size: 20),
+                backgroundColor: Djib.gold,
+                child: Icon(icon, color: Djib.black, size: 20),
               ),
               const SizedBox(height: 6),
-              Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              Text(label, style: const TextStyle(color: Djib.cream, fontWeight: FontWeight.w700)),
             ]),
           ),
         ),
@@ -152,7 +156,7 @@ class _Stat extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 4),
-            Text(value, style: Assal.display(18)),
+            Text(value, style: Djib.display(18)),
           ]),
         ),
       );

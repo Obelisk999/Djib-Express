@@ -66,17 +66,17 @@ class RulesBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Assal.ghoubbet,
+        color: Djib.gold,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
           child: Row(children: [
-            const Icon(Icons.shield_outlined, color: Colors.white, size: 18),
+            const Icon(Icons.shield_outlined, color: Djib.black, size: 18),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: const TextStyle(color: Colors.white))),
+            Expanded(child: Text(text, style: const TextStyle(color: Djib.black, fontWeight: FontWeight.w600))),
             IconButton(
               tooltip: 'Fermer',
               onPressed: onClose,
-              icon: const Icon(Icons.close, color: Colors.white, size: 18),
+              icon: const Icon(Icons.close, color: Djib.black, size: 18),
             ),
           ]),
         ),

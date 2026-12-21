@@ -1,4 +1,4 @@
-/// La jauge de risque — l'élément signature, identique à `partials/meter.html`.
+/// La jauge de risque — l'élément signature, identique à la jauge `#risk-meter` du site.
 ///
 /// Un demi-cercle se remplit du score (0–100) et prend la couleur de la
 /// décision. En dessous : le verdict en clair, les règles déclenchées avec leur
@@ -33,7 +33,7 @@ class RiskMeter extends StatelessWidget {
     final t = Theme.of(context);
     final score = asNum(data?['score']).toDouble().clamp(0.0, 1.0);
     final decision = data?['decision'] as String?;
-    final color = Assal.decision(decision);
+    final color = Djib.decision(decision);
     final hits = List<dynamic>.from(data?['hits'] ?? const []);
     final version = data?['rules_version'];
 
@@ -57,10 +57,10 @@ class RiskMeter extends StatelessWidget {
                   width: 210,
                   height: 118,
                   child: CustomPaint(
-                    painter: _GaugePainter(v, color, t.dividerTheme.color ?? Assal.line),
+                    painter: _GaugePainter(v, color, t.dividerTheme.color ?? Djib.border),
                     child: Align(
                       alignment: const Alignment(0, 0.75),
-                      child: Text('${(v * 100).round()}', style: Assal.display(40, color: color)),
+                      child: Text('${(v * 100).round()}', style: Djib.display(40, color: color)),
                     ),
                   ),
                 ),
@@ -124,7 +124,7 @@ class _Split extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label, style: Theme.of(context).textTheme.bodySmall),
-        Text('${(value * 100).round()}', style: Assal.display(22)),
+        Text('${(value * 100).round()}', style: Djib.display(22)),
       ]);
 }
 

@@ -1,4 +1,4 @@
-/// Sécurité du compte — `client/security.html` : appareils, connexions,
+/// Sécurité du compte — `accounts/profile.html` (sécurité) : appareils, connexions,
 /// changement de mot de passe, conseils anti-arnaque, déconnexion.
 library;
 
@@ -26,7 +26,7 @@ class SecurityScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            Text('Sécurité du compte', style: Assal.display(26)),
+            Text('Sécurité du compte', style: Djib.display(26)),
             const SizedBox(height: 14),
             Card(
               child: ListTile(
@@ -75,16 +75,16 @@ class SecurityScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Assal.ghoubbetSoft, borderRadius: BorderRadius.circular(Assal.rM)),
+              decoration: BoxDecoration(color: Djib.s4, borderRadius: BorderRadius.circular(Djib.rM)),
               child: const Text(
                 'Djib Express ne vous appellera jamais pour demander un code, un mot de passe ou un transfert « de test ». '
                 'Un appel urgent d’un proche qui réclame de l’argent ? Rappelez-le sur son numéro habituel.',
-                style: TextStyle(color: Assal.ghoubbet2),
+                style: TextStyle(color: Djib.goldDark),
               ),
             ),
             const SizedBox(height: 16),
             TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: Assal.star),
+              style: TextButton.styleFrom(foregroundColor: Djib.danger),
               icon: const Icon(Icons.logout),
               label: const Text('Se déconnecter'),
               onPressed: s.logout,
@@ -145,7 +145,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Nouveau mot de passe', style: Assal.display(22)),
+          Text('Nouveau mot de passe', style: Djib.display(22)),
           const SizedBox(height: 14),
           TextField(controller: _old, obscureText: true,
               decoration: InputDecoration(labelText: 'Mot de passe actuel', errorText: _errors['old_password'], errorMaxLines: 3)),

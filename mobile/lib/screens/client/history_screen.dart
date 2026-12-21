@@ -1,4 +1,4 @@
-/// Historique filtrable — `client/history.html`.
+/// Historique filtrable — `transactions/history.html`.
 library;
 
 import 'package:flutter/material.dart';
@@ -25,7 +25,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-        child: Align(alignment: Alignment.centerLeft, child: Text('Historique', style: Assal.display(26))),
+        child: Align(alignment: Alignment.centerLeft, child: Text('Historique', style: Djib.display(26))),
       ),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
