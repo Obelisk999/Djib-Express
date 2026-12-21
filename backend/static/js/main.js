@@ -26,7 +26,7 @@
   const setTheme = (t) => {
     root.setAttribute("data-theme", t);
     try { localStorage.setItem("djib-theme-v2", t); } catch (_) { /* navigation privée */ }
-    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f6f7fb" : "#070a1f";
+    const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f3f6fc" : "#061436";
     document.dispatchEvent(new CustomEvent("themechange", { detail: t }));
   };
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

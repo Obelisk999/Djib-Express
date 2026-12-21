@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DJIB EXPRESS — système de design « Bleu roi & Or »
+   DJIB EXPRESS — système de design « Bleu & Turquoise »
    --------------------------------------------------------------------------
    Palette « Bleu roi & Or » : blanc, bleu roi et or ambre. Deux thèmes
    pilotés par des variables : « Blanc » (clair, par défaut) et « Nuit » (sombre).
@@ -12,55 +12,56 @@
    ========================================================================== */
 
 /* 1 ─ TOKENS ────────────────────────────────────────────────────────────── */
-/* Palette « Bleu roi & Or » : blanc, bleu roi (confiance), or ambre (montants, actions).
-   Les noms --gold / --brown sont historiques : --gold = couleur principale (bleu),
-   --brown = couleur d'accent (or ambre). :root = thème « Nuit »,
-   [data-theme="light"] = thème « Blanc » (celui par défaut, voir head.html). */
+/* Système « Bleu & Turquoise » : blanc, bleu (#1747D6) et turquoise (#14C4B0), en aplats.
+   Les noms --gold / --brown sont historiques : --gold = bleu (couleur principale),
+   --brown = turquoise (accent). :root = thème « Nuit », [data-theme="light"] = thème
+   « Blanc », celui par défaut (voir head.html). */
 :root {
   color-scheme: dark;
-  --bg: #070a1f;   --bg-2: #0a0e26;
-  --surface: #0f1433;  --surface-2: #151b40;  --surface-3: #1d2450;
-  --line: rgba(160,170,240,.12);  --line-2: rgba(160,170,240,.24);
-  --text: #eef0ff;  --text-2: #aab1d4;  --text-3: #7a80a6;
+  --bg: #061436;   --bg-2: #081a42;
+  --surface: #0b1e4d;  --surface-2: #10265c;  --surface-3: #17306d;
+  --line: rgba(160,190,255,.14);  --line-2: rgba(160,190,255,.26);
+  --text: #eaf1ff;  --text-2: #a8b9de;  --text-3: #7f92bb;
 
-  --gold: #7088ff;  --gold-l: #a3b3ff;  --gold-d: #4a63ea;
-  --brown: #f2a516; --brown-d: #c27c0b;
-  --accent: #f5b021;
-  --foil: linear-gradient(135deg, #7c93ff 0%, #3355e6 50%, #1f33b8 100%);
+  --gold: #5c8bff;  --gold-l: #8dadff;  --gold-d: #3d6af0;
+  --brown: #2dd4bf; --brown-d: #14b8a6;
+  --accent: #2dd4bf; --on-accent: #042a33;
+  --foil: #3d6af0;
   --on-foil: #ffffff;
 
   --success: #4ade80; --danger: #f87171; --warning: #fbbf24; --info: #67e8f9;
-  --shadow: 0 26px 60px -28px rgba(0,0,0,.75);
-  --shadow-s: 0 10px 30px -18px rgba(0,0,0,.7);
-  --glow: 0 0 0 4px rgba(112,136,255,.22);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 14px 34px -18px rgba(0,0,0,.6);
+  --shadow-s: 0 1px 2px rgba(0,0,0,.25), 0 6px 18px -10px rgba(0,0,0,.5);
+  --glow: 0 0 0 3px rgba(92,139,255,.35);
 
-  /* éléments toujours sombres (sidebar, carte, bandeaux) : bleu nuit */
-  --sb-bg: linear-gradient(180deg, #0e1442 0%, #080b2b 100%);
-  --sb-text: #eef0ff; --sb-muted: #9aa2cf; --sb-line: rgba(160,170,240,.14);
+  /* éléments toujours bleus (barre latérale, carte, bandeaux) */
+  --sb-bg: #0a2366;
+  --sb-text: #ffffff; --sb-muted: #a9bceb; --sb-line: rgba(255,255,255,.12);
 
   --font-t: 'Sora', 'Segoe UI', system-ui, sans-serif;
   --font-b: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-m: 'Share Tech Mono', ui-monospace, 'Consolas', monospace;
 
-  --r-xl: 26px; --r-l: 20px; --r-m: 14px; --r-s: 10px;
+  --r-xl: 24px; --r-l: 18px; --r-m: 12px; --r-s: 10px;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
-  --sb-w: 276px; --top-h: 66px;
+  --sb-w: 268px; --top-h: 66px;
 }
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f7fb;   --bg-2: #eceefa;
-  --surface: #ffffff;  --surface-2: #f4f5fc;  --surface-3: #e8ebf8;
-  --line: rgba(20,24,70,.10);  --line-2: rgba(20,24,70,.20);
-  --text: #0f1533;  --text-2: #4b5272;  --text-3: #6e7494;
-  --gold: #2747d6;  --gold-l: #4a63ea;  --gold-d: #1d36b0;
-  --brown: #d98e0c; --brown-d: #9a6207;
-  --accent: #c27c0b;
-  --foil: linear-gradient(135deg, #4f6bf0 0%, #2747d6 52%, #1a2a9a 100%);
+  --bg: #f3f6fc;   --bg-2: #e9eff9;
+  --surface: #ffffff;  --surface-2: #f3f6fc;  --surface-3: #e4ebf7;
+  --line: rgba(10,35,102,.11);  --line-2: rgba(10,35,102,.22);
+  --text: #0a1a3f;  --text-2: #3f4e70;  --text-3: #66759a;
+  --gold: #1747d6;  --gold-l: #3d6af0;  --gold-d: #0f33a8;
+  --brown: #0b9c8c; --brown-d: #08786c;
+  --accent: #14c4b0; --on-accent: #042a33;
+  --foil: #1747d6;
+  --sb-bg: #0b2a86;
   --success: #15803d; --danger: #dc2626; --warning: #b45309; --info: #0e7490;
-  --shadow: 0 24px 50px -26px rgba(20,24,70,.28);
-  --shadow-s: 0 10px 26px -16px rgba(20,24,70,.22);
-  --glow: 0 0 0 4px rgba(39,71,214,.16);
+  --shadow: 0 1px 2px rgba(10,26,63,.06), 0 12px 28px -16px rgba(10,26,63,.22);
+  --shadow-s: 0 1px 2px rgba(10,26,63,.05), 0 6px 16px -10px rgba(10,26,63,.18);
+  --glow: 0 0 0 3px rgba(23,71,214,.22);
 }
 
 /* 2 ─ BASE ──────────────────────────────────────────────────────────────── */
@@ -70,7 +71,7 @@ body {
   font-family: var(--font-b); font-size: 15px; line-height: 1.6; color: var(--text);
   background:
     radial-gradient(1100px 620px at 88% -8%, rgba(51,85,230,.10), transparent 62%),
-    radial-gradient(900px 560px at -8% 108%, rgba(242,165,22,.16), transparent 60%),
+    radial-gradient(900px 560px at -8% 108%, rgba(20,196,176,.16), transparent 60%),
     var(--bg);
   background-attachment: fixed;
   min-height: 100vh; min-height: 100dvh;
@@ -80,7 +81,7 @@ body {
 [data-theme="light"] body {
   background:
     radial-gradient(1000px 560px at 90% -10%, rgba(51,85,230,.22), transparent 62%),
-    radial-gradient(800px 500px at -6% 106%, rgba(242,165,22,.10), transparent 60%),
+    radial-gradient(800px 500px at -6% 106%, rgba(20,196,176,.10), transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -179,7 +180,7 @@ body.app { display: grid; grid-template-columns: var(--sb-w) minmax(0, 1fr); }
 .brand-mark { width: 38px; height: 38px; border-radius: 11px; flex: none; transition: transform .6s var(--spring); }
 .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
 .brand-word { font-family: var(--font-t); font-weight: 700; font-size: 1.2rem; line-height: 1.1; letter-spacing: .01em; display: block; white-space: nowrap; }
-.brand-word b { color: #ffd36b; font-weight: 700; }
+.brand-word b { color: #7ff0e2; font-weight: 700; }
 .brand-word small { display: block; font-family: var(--font-b); font-size: .66rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sb-muted); margin-top: .3rem; }
 .sidebar .side-close { display: none; position: absolute; right: .8rem; top: .9rem; }
 .side-nav { position: relative; display: flex; flex-direction: column; gap: .15rem; flex: 1; }
@@ -320,14 +321,14 @@ body.app { display: grid; grid-template-columns: var(--sb-w) minmax(0, 1fr); }
 .vcard-top { display: flex; align-items: center; justify-content: space-between; }
 .vcard-brand { display: flex; align-items: center; gap: .55rem; font-family: var(--font-t); font-weight: 700; font-size: 1.02rem; letter-spacing: .02em; }
 .vcard-brand img { width: 28px; height: 28px; border-radius: 8px; }
-.vcard-nfc { width: 28px; height: 28px; color: #ffd36b; opacity: .9; }
+.vcard-nfc { width: 28px; height: 28px; color: #7ff0e2; opacity: .9; }
 .vcard-mid { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .chip-ic { width: 48px; height: 37px; border-radius: 9px; flex: none; position: relative; background: linear-gradient(135deg, #eef0ff, #9db4d6); box-shadow: inset 0 0 0 1px rgba(14,18,60,.25); }
 .chip-ic::before { content: ""; position: absolute; inset: 7px 13px; border: 1.5px solid rgba(14,18,60,.5); border-radius: 4px; }
 .chip-ic::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: rgba(14,18,60,.5); }
 .vcard-label { font-size: .74rem; font-weight: 600; color: rgba(232,235,255,.72); letter-spacing: .02em; }
 .vcard-amount { font-family: var(--font-t); font-weight: 700; font-size: clamp(2rem, 1.2rem + 2.6vw, 2.9rem); line-height: 1.05; letter-spacing: -.01em; color: #fff; }
-.vcard-amount small { font-family: var(--font-b); font-size: 1rem; font-weight: 700; color: #ffd36b; margin-left: .25rem; }
+.vcard-amount small { font-family: var(--font-b); font-size: 1rem; font-weight: 700; color: #7ff0e2; margin-left: .25rem; }
 .vcard-held { font-size: .78rem; color: var(--gold-l); margin-top: .2rem; }
 .vcard-bot { display: flex; align-items: flex-end; justify-content: space-between; gap: .8rem; }
 .vcard-holder { font-size: .76rem; color: rgba(232,235,255,.7); } .vcard-holder b { display: block; color: #fff; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; }
@@ -335,7 +336,7 @@ body.app { display: grid; grid-template-columns: var(--sb-w) minmax(0, 1fr); }
 .vcard-id button { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 0; color: #ffffff; background: var(--foil); transition: transform .3s var(--spring); }
 .vcard-id button:hover { transform: scale(1.15) rotate(8deg); } .vcard-id button.done { background: var(--success); }
 .vcard-net { display: flex; } .vcard-net i { width: 30px; height: 30px; border-radius: 50%; display: block; }
-.vcard-net i:first-child { background: rgba(51,85,230,.9); } .vcard-net i:last-child { background: rgba(242,165,22,.9); margin-left: -12px; mix-blend-mode: screen; }
+.vcard-net i:first-child { background: rgba(51,85,230,.9); } .vcard-net i:last-child { background: rgba(20,196,176,.9); margin-left: -12px; mix-blend-mode: screen; }
 
 /* Tuiles de chiffres */
 .stat { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 1.15rem 1.25rem; display: flex; flex-direction: column; gap: .15rem; box-shadow: var(--shadow-s);
@@ -556,7 +557,7 @@ table.data tr.is-off td { opacity: .5; }
 body.public { background-attachment: scroll; }
 .auth { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); min-height: 100vh; min-height: 100dvh; }
 .auth-brand { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2.2rem clamp(1.8rem, 4vw, 3.6rem); color: #eef0ff;
-  background: radial-gradient(700px 520px at 85% 8%, rgba(51,85,230,.28), transparent 62%), radial-gradient(600px 500px at 0% 100%, rgba(242,165,22,.45), transparent 60%), linear-gradient(160deg, #141b5c 0%, #090d30 70%); }
+  background: radial-gradient(700px 520px at 85% 8%, rgba(51,85,230,.28), transparent 62%), radial-gradient(600px 500px at 0% 100%, rgba(20,196,176,.45), transparent 60%), linear-gradient(160deg, #141b5c 0%, #090d30 70%); }
 .auth-brand::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .7; background: repeating-radial-gradient(circle at 100% 0%, rgba(199,208,255,.06) 0 1.5px, transparent 1.5px 22px); }
 .auth-brand > * { position: relative; z-index: 1; }
 .auth-brand .brand { padding: 0; }
@@ -584,7 +585,7 @@ body.public { background-attachment: scroll; }
   background: repeating-linear-gradient(-45deg, #fff 0 6px, #eef0ff 6px 12px); color: #0f1533; font-size: .72rem; font-weight: 700; }
 .vcard-sign b { font-family: var(--font-m); font-size: 1.05rem; letter-spacing: .25em; min-width: 6ch; text-align: right; }
 .vcard-fine { display: flex; gap: .5rem; align-items: center; font-size: .76rem; line-height: 1.4; color: rgba(232,235,255,.78); }
-.vcard-fine .i { flex: none; width: 1rem; height: 1rem; color: #ffd36b; }
+.vcard-fine .i { flex: none; width: 1rem; height: 1rem; color: #7ff0e2; }
 @keyframes card-in { from { opacity: 0; transform: translateY(50px) rotateX(58deg) scale(.88); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes sheen { 0% { transform: translateX(-130%); } 28%, 100% { transform: translateX(130%); } }
 @keyframes wave { 0%, 100% { opacity: .25; } 30% { opacity: 1; } }
@@ -755,3 +756,57 @@ input.input.sm { min-height: 34px; padding: .35rem .65rem; font-size: .8rem; wid
 .tx:hover .ic { transform: scale(1.08) rotate(-4deg); }
 :where(a, button, input, select, textarea, .btn):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .recap .tick { animation: none; } }
+
+/* 11 ─ SYSTÈME « BLEU & TURQUOISE » : APLATS ─────────────────────────────────
+   Dernière couche : remplace les effets décoratifs des sections précédentes
+   (dégradés, halos, textures, capitales) par des aplats nets. */
+body, [data-theme="light"] body { background: var(--bg); }
+.sidebar::after, .stat::after, .auth-brand::before, .auth-orbit::before, .auth-orbit::after { display: none; }
+.vcard::before, .vcard::after { display: none; }
+
+/* barre latérale bleue, accent turquoise, libellés en casse normale */
+.brand-word b, .auth-brand .brand-word b { color: var(--accent); }
+.brand-word small, .side-label { text-transform: none; letter-spacing: 0; }
+.brand-word small { font-size: .75rem; font-weight: 600; }
+.side-label { font-size: .8rem; font-weight: 600; color: var(--sb-muted); }
+.side-pill { background: rgba(255,255,255,.12); border-color: transparent; }
+.side-link { color: #d5e0fa; }
+.side-link.active::before { display: none; }
+.side-link.active .i { color: var(--accent); }
+.side-foot .card, .side-foot > * { border-color: var(--sb-line); }
+table.data th { text-transform: none; letter-spacing: 0; font-size: .78rem; }
+
+/* boutons pleins, sans reflet ni ombre colorée */
+.btn { background: var(--gold); color: #fff; box-shadow: none; }
+.btn:hover { background: var(--gold-d); color: #fff; box-shadow: none; transform: translateY(-1px); }
+.btn::before { display: none; }
+.btn.ghost { background: transparent; color: var(--text); }
+.btn.ghost:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); color: var(--gold); }
+.btn.accent { background: var(--accent); color: var(--on-accent); }
+.btn.accent:hover { background: #10ad9b; color: var(--on-accent); }
+.btn.danger { background: var(--danger); color: #fff; box-shadow: none; }
+.btn.safe { background: var(--success); color: #fff; box-shadow: none; } .btn.safe:hover { color: #fff; }
+
+/* carte virtuelle : aplat bleu, grand disque turquoise */
+.vcard { background: #1747d6; box-shadow: 0 22px 40px -24px rgba(6,20,54,.55); }
+.vcard > .vcard-disc { position: absolute; z-index: 0; width: 78%; aspect-ratio: 1; right: -30%; bottom: -62%; border-radius: 50%; background: var(--accent); }
+.vcard > .vcard-ring { position: absolute; z-index: 0; width: 52%; aspect-ratio: 1; right: -6%; top: -34%; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.22); }
+.vcard-amount small, .vcard-nfc { color: #7ff0e2; }
+.vcard-net i:first-child { background: #ffffff; } .vcard-net i:last-child { background: #0a2366; mix-blend-mode: normal; }
+.chip-ic { background: #e4ebf7; }
+.vcard-id { background: rgba(6,20,54,.35); border-color: rgba(255,255,255,.22); color: #fff; }
+.vcard-id button { background: var(--accent); color: var(--on-accent); }
+.vcard .vcard-stripe { background: #061436; }
+.vcard-sign { background: #ffffff; }
+.vcard .vcard-sheen { background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.22) 48%, transparent 58%); }
+
+/* panneau des pages de connexion : bleu plein */
+.auth-brand { background: #0b2a86; }
+.auth-brand h2 em { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; }
+.auth-brand p { color: #c3d2f5; }
+
+/* jauges et frises sans halo */
+.gauge .fill { filter: none; }
+.meter::after { display: none; }
+.step:not(:last-child) .step-n::after { background: var(--line-2); opacity: 1; }
+.route-bar { background: var(--accent); box-shadow: none; }

@@ -1,8 +1,8 @@
 /// Design system Djib Express, identique au site (`backend/static/css/main.css`).
 ///
-/// Palette « Bleu roi & Or » : blanc, bleu roi (confiance, actions) et or
-/// ambre (montants, accents, rappel de l'étoile du logo). Thème clair : fond
-/// blanc, cartes blanches, carte de solde en dégradé bleu roi.
+/// Système « Bleu & Turquoise » : blanc, bleu (#1747D6) et turquoise (#14C4B0),
+/// en aplats, sans dégradés ni halos. Le bleu porte les grandes surfaces (carte
+/// de solde, boutons), le turquoise l'accent (montants, états actifs).
 /// Trois polices, chacune avec un rôle :
 ///  * Sora pour les titres et les montants,
 ///  * Manrope pour l'interface,
@@ -17,29 +17,29 @@ import 'widgets/motion.dart';
 
 class Djib {
   // Fond et surfaces (du fond de page aux surfaces les plus marquées).
-  static const bg = Color(0xFFF6F7FB);
+  static const bg = Color(0xFFF3F6FC);
   static const s1 = Color(0xFFFFFFFF);
-  static const s2 = Color(0xFFF4F5FC);
-  static const s3 = Color(0xFFECEEFA);
-  static const s4 = Color(0xFFDFE3F8);
-  static const s5 = Color(0xFFCBD1F2);
-  static const border = Color(0xFFE3E6F3);
+  static const s2 = Color(0xFFF3F6FC);
+  static const s3 = Color(0xFFE9EFF9);
+  static const s4 = Color(0xFFDCE5F5);
+  static const s5 = Color(0xFFC7D4EE);
+  static const border = Color(0xFFE1E8F4);
 
-  // Bleu roi (actions), or ambre (accents, montants), bleu nuit (carte de solde).
-  static const primary = Color(0xFF2747D6);
-  static const primaryDark = Color(0xFF1D36B0);
-  static const primaryLight = Color(0xFF4F6BF0);
+  // Bleu (actions, grandes surfaces), turquoise (accent), bleu profond.
+  static const primary = Color(0xFF1747D6);
+  static const primaryDark = Color(0xFF0F33A8);
+  static const primaryLight = Color(0xFF3D6AF0);
   static const onPrimary = Color(0xFFFFFFFF);
-  static const accent = Color(0xFFB8730A);
-  static const accentLight = Color(0xFFF5B021);
-  static const navy = Color(0xFF0E1442);
-  static const navyDeep = Color(0xFF080B2B);
+  static const accent = Color(0xFF0B9C8C);
+  static const accentLight = Color(0xFF14C4B0);
+  static const navy = Color(0xFF0B2A86);
+  static const navyDeep = Color(0xFF061436);
 
   // Texte.
-  static const ink = Color(0xFF0F1533);
-  static const body = Color(0xFF2E3455);
-  static const muted = Color(0xFF5C6285);
-  static const faint = Color(0xFF8D92AD);
+  static const ink = Color(0xFF0A1A3F);
+  static const body = Color(0xFF2C3B5E);
+  static const muted = Color(0xFF5A6A8F);
+  static const faint = Color(0xFF8A97B5);
 
   // États.
   static const success = Color(0xFF15803D);
@@ -53,13 +53,8 @@ class Djib {
 
   static const rS = 10.0, rM = 14.0, rL = 22.0;
 
-  /// Dégradé de la carte de solde et des bandeaux de marque.
-  static const cardGradient = LinearGradient(
-    colors: [Color(0xFF4F6BF0), Color(0xFF2747D6), navy],
-    stops: [0, .55, 1],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
+  /// Fond de la carte de solde : aplat bleu (gardé sous forme de dégradé pour compatibilité).
+  static const cardGradient = LinearGradient(colors: [primary, primary]);
 
   /// Couleur d'une décision du moteur (allow / review / hold / block).
   static Color decision(String? d) => switch (d) {

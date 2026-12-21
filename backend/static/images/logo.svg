@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-label="Djib Express">
   <defs>
     <linearGradient id="lx-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4F6BF0"/><stop offset=".5" stop-color="#2747D6"/><stop offset="1" stop-color="#16238F"/>
+      <stop offset="0" stop-color="#1747D6"/><stop offset="1" stop-color="#1747D6"/>
     </linearGradient>
     <linearGradient id="lx-or" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#F2A516"/>
+      <stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#2DD4BF"/>
     </linearGradient>
   </defs>
   <g transform="translate(4 4) scale(1.1667)">
     <rect width="48" height="48" rx="13" fill="url(#lx-bg)"/>
     <path fill="#fff" fill-rule="evenodd" d="M15 11.5h9.6c7.6 0 12.9 5.1 12.9 12.5s-5.3 12.5-12.9 12.5H15zM20.4 16.6v14.8h4c4.6 0 7.7-2.9 7.7-7.4s-3.1-7.4-7.7-7.4z"/>
-    <path d="M14.6 24h11.1" fill="none" stroke="#2846D2" stroke-width="7"/>
+    <path d="M14.6 24h11.1" fill="none" stroke="#1747D6" stroke-width="7"/>
     <path d="M8.5 24h17.2m-5-5 5 5-5 5" fill="none" stroke="url(#lx-or)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path fill="#FFD36B" d="M39 6.6l.95 1.95 2.15.31-1.55 1.51.37 2.14L39 11.5l-1.92 1.01.37-2.14-1.55-1.51 2.15-.31z"/>
+    <path fill="#2DD4BF" d="M39 6.6l.95 1.95 2.15.31-1.55 1.51.37 2.14L39 11.5l-1.92 1.01.37-2.14-1.55-1.51 2.15-.31z"/>
   </g>
-  <text x="76" y="41" font-family="Sora, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-.5" fill="#0F1533">Djib <tspan fill="#2747D6">Express</tspan></text>
-  <rect x="77" y="49" width="34" height="3.5" rx="1.75" fill="#F2A516"/>
+  <text x="76" y="41" font-family="Sora, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-.5" fill="#0A1A3F">Djib <tspan fill="#1747D6">Express</tspan></text>
+  <rect x="77" y="49" width="34" height="3.5" rx="1.75" fill="#14C4B0"/>
 </svg>
