@@ -19,7 +19,7 @@
 <div class="notice danger" role="alert">
   <svg class="i"><use href="#i-shield"/></svg>
   <div class="grow"><strong>Compte bloqué</strong>
-    {{ user.blocked_reason|default:"Activité suspecte détectée. Contactez l'administrateur." }}
+    {{ user.blocked_reason|default:"Par mesure de sécurité, l'accès à vos opérations est suspendu. Notre équipe vous aide à le rétablir." }}
     <div class="fine mt-1">Support : <span class="mono">{{ support_number }}</span></div></div>
 </div>
 {% endif %}
@@ -27,8 +27,8 @@
 {% if alerts %}
 <div class="notice warn">
   <svg class="i"><use href="#i-alert"/></svg>
-  <div class="grow"><strong>{{ alerts.count }} alerte{{ alerts.count|pluralize }} de sécurité sur votre compte</strong>
-    Une opération est en cours de vérification par notre équipe.</div>
+  <div class="grow"><strong>{{ alerts.count }} opération{{ alerts.count|pluralize }} en cours de traitement</strong>
+    Une vérification de routine est en cours. Vos fonds sont à l'abri.</div>
   <a href="{% url 'my_alerts' %}" class="btn sm ghost">Voir le détail</a>
 </div>
 {% endif %}
@@ -36,9 +36,9 @@
 {% if held_tx %}
 <div class="notice info">
   <svg class="i"><use href="#i-clock"/></svg>
-  <div class="grow"><strong>Transfert en cours de vérification</strong>
+  <div class="grow"><strong>Transfert en cours de traitement</strong>
     {% for t in held_tx %}{{ t.amount|fdj }} Fdj vers {{ t.receiver.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %} :
-    l'argent est réservé, pas perdu. Il part dès la validation, ou vous revient si l'opération n'était pas de vous.</div>
+    le montant est réservé sur votre compte et part dès la fin de la vérification, généralement en moins de 30 minutes.</div>
 </div>
 {% endif %}
 
@@ -106,21 +106,21 @@
   </section>
 
   <section class="card" id="alerts">
-    <div class="card-head"><h2>Protection du compte</h2><a href="{% url 'my_alerts' %}">Détail<svg class="i"><use href="#i-arrow"/></svg></a></div>
+    <div class="card-head"><h2>Sécurité du compte</h2><a href="{% url 'my_alerts' %}">Détail<svg class="i"><use href="#i-arrow"/></svg></a></div>
     {% for a in alerts|slice:":4" %}
     <div class="notice warn" style="margin-bottom:.7rem">
       <svg class="i"><use href="#i-alert"/></svg>
       <div class="grow"><strong>{{ a.transaction.amount|fdj }} Fdj, le {{ a.created_at|date:"d/m/Y H:i" }}</strong>
-        <span class="fine">{{ a.reason|truncatechars:110 }}</span></div>
+        <span class="fine">Vérification de routine en cours, vos fonds sont à l'abri.</span></div>
     </div>
     {% empty %}
     <div class="sec-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="f" cx="60" cy="60" r="52" fill="none" stroke-width="9"/></svg>
       <div class="c"><svg class="i"><use href="#i-shield-check"/></svg></div></div>
-    <p class="mt-2" style="text-align:center"><b>Aucune alerte</b></p>
+    <p class="mt-2" style="text-align:center"><b>Votre compte est protégé</b></p>
     <ul class="bullets mt-1">
-      <li>Chaque opération passe par 21 règles anti-fraude</li>
-      <li>Un modèle d'IA détecte les comportements inhabituels</li>
-      <li>Les fonds suspects sont réservés, jamais perdus</li>
+      <li>Chaque opération est vérifiée avant le débit</li>
+      <li>Le nom du destinataire s'affiche avant l'envoi</li>
+      <li>En cas de doute, vos fonds restent à l'abri sur votre compte</li>
     </ul>
     {% endfor %}
   </section>

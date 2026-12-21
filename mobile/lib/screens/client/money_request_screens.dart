@@ -5,8 +5,7 @@
 /// puis envoyer le formulaire avec la capture du paiement (obligatoire).
 /// L'administrateur vérifie la capture et crédite le solde.
 ///
-/// Le retrait passe lui aussi par le moteur anti-fraude (la sortie d'argent est
-/// le moment où une fraude devient irréversible).
+/// Le retrait est lui aussi vérifié côté serveur avant tout paiement.
 library;
 
 import 'package:flutter/material.dart';

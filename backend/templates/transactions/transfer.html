@@ -35,8 +35,8 @@
       {{ form.non_field_errors }}
       <div class="notice">
         <svg class="i"><use href="#i-shield-check"/></svg>
-        <div class="grow"><strong>Protection IA active</strong>
-          Avant tout débit, votre transfert est analysé par 21 règles anti-fraude et un modèle de détection d'anomalies. Le résultat s'affiche en direct à côté.</div>
+        <div class="grow"><strong>Transfert sécurisé</strong>
+          Vérifiez le nom du destinataire avant de confirmer. Chaque transfert est vérifié avant le débit, pour que votre argent arrive à la bonne personne.</div>
       </div>
       <button type="submit" class="btn lg block"><svg class="i"><use href="#i-send"/></svg>Envoyer le transfert</button>
     </form>
@@ -46,7 +46,7 @@
         <h3 style="margin-bottom:1rem">Comment ça marche</h3>
         <ol class="steps">
           <li>Saisissez l'ID Djib du destinataire (ex : Djib12345)</li>
-          <li>Indiquez le montant, le contrôle se fait en direct</li>
+          <li>Indiquez le montant et vérifiez le récapitulatif</li>
           <li>Confirmez : l'argent arrive instantanément</li>
         </ol>
       </section>
@@ -56,28 +56,22 @@
           <li>Vérifiez l'ID avant de confirmer</li>
           <li>Un transfert exécuté est irréversible</li>
           <li>Montant minimum : 1 Fdj</li>
-          <li><span>Une opération suspecte est vérifiée ou refusée <b>avant</b> que l'argent ne parte.</span></li>
+          <li><span>Votre argent ne quitte votre compte qu'une fois l'opération <b>vérifiée</b>.</span></li>
         </ul>
       </section>
     </div>
   </div>
 
-  <aside class="meter" id="risk-meter" data-decision="allow" aria-live="polite">
-    <h3><svg class="i"><use href="#i-activity"/></svg>Contrôle anti-fraude en direct</h3>
-    <div class="gauge">
-      <svg viewBox="0 0 210 118" aria-hidden="true">
-        <path class="track" d="M15 108a90 90 0 0 1 180 0" fill="none" stroke-width="16" stroke-linecap="round"/>
-        <path class="fill" d="M15 108a90 90 0 0 1 180 0" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/>
-      </svg>
-      <div class="needle-val"><b>0</b><small>score de risque sur 100</small></div>
-    </div>
-    <p class="verdict">Saisissez un montant</p>
-    <ul class="rules"></ul>
-    <div class="split">
-      <div>Règles<b data-k="rules">0</b></div>
-      <div>Modèle comportemental<b data-k="ml">0</b></div>
-    </div>
-    <p class="fine" data-k="version">Simulation : aucun argent ne bouge tant que vous n'avez pas confirmé.</p>
+  <aside class="card recap" id="recap" aria-live="polite" data-balance="{{ request.user.balance|floatformat:'0u' }}">
+    <h3><svg class="i"><use href="#i-file"/></svg>Récapitulatif</h3>
+    <dl class="kv">
+      <dt>Destinataire</dt><dd data-k="to">—</dd>
+      <dt>Montant</dt><dd><b data-k="amount">0</b> Fdj</dd>
+      <dt>Frais</dt><dd>Gratuit</dd>
+      <dt>Solde après envoi</dt><dd><b data-k="after">{{ request.user.balance|fdj }}</b> Fdj</dd>
+    </dl>
+    <p class="recap-state" data-k="state"><svg class="i"><use href="#i-shield-check"/></svg><span>Saisissez l'identifiant et le montant</span></p>
+    <p class="fine">Rien n'est débité tant que vous n'avez pas confirmé.</p>
   </aside>
 </div>
 {% endblock %}

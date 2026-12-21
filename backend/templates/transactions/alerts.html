@@ -5,7 +5,7 @@
 <div class="page-head">
   <div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-shield-check"/></svg></span>
     <div><h1>Sécurité de votre compte</h1>
-      <p>Les opérations que notre protection a vérifiées, et pourquoi. Vos appareils et vos connexions sont dans <a href="{% url 'profile' %}">votre profil</a>.</p></div></div>
+      <p>Les opérations qui ont fait l'objet d'une vérification supplémentaire. Vos appareils et vos connexions sont dans <a href="{% url 'profile' %}">votre profil</a>.</p></div></div>
 </div>
 <div class="grid g-main">
   <section class="card">
@@ -14,19 +14,19 @@
     <div class="notice {% if a.status == 'open' %}warn{% elif a.status == 'confirmed' %}danger{% else %}ok{% endif %}" style="margin-bottom:.8rem">
       <svg class="i"><use href="#i-{% if a.status == 'false_positive' %}shield-check{% else %}alert{% endif %}"/></svg>
       <div class="grow">
-        <strong>{% if a.transaction %}{{ a.transaction.get_transaction_type_display }} de {{ a.transaction.amount|fdj }} Fdj{% else %}Activité inhabituelle{% endif %}, le {{ a.created_at|date:"d/m/Y H:i" }}</strong>
-        <span class="fine">{{ a.reason }}</span>
+        <strong>{% if a.transaction %}{{ a.transaction.get_transaction_type_display }} de {{ a.transaction.amount|fdj }} Fdj{% else %}Vérification du compte{% endif %}, le {{ a.created_at|date:"d/m/Y H:i" }}</strong>
+        <span class="fine">Pour votre sécurité, cette opération a été vérifiée avant d'être exécutée.</span>
         <div class="mt-1">
-          {% if a.status == 'open' %}<span class="badge warn">En cours de vérification</span>
-          {% elif a.status == 'confirmed' %}<span class="badge danger">Fraude confirmée : montant rendu</span>
-          {% elif a.status == 'false_positive' %}<span class="badge ok">Opération légitime, validée</span>
-          {% else %}<span class="badge">{{ a.get_status_display }}</span>{% endif %}
+          {% if a.status == 'open' %}<span class="badge warn">En cours de traitement : fonds à l'abri</span>
+          {% elif a.status == 'confirmed' %}<span class="badge danger">Opération annulée : montant rendu</span>
+          {% elif a.status == 'false_positive' %}<span class="badge ok">Vérifiée et validée</span>
+          {% else %}<span class="badge warn">En cours de traitement</span>{% endif %}
         </div>
       </div>
     </div>
     {% empty %}
     <div class="empty"><span class="empty-ic ok"><svg class="i"><use href="#i-shield-check"/></svg></span>
-      <p><b>Aucune alerte de sécurité</b><br>Aucune de vos opérations n'a eu besoin d'une vérification.</p></div>
+      <p><b>Tout est en ordre</b><br>Aucune de vos opérations n'a eu besoin d'une vérification supplémentaire.</p></div>
     {% endfor %}
   </section>
   <aside class="stack">
@@ -34,9 +34,9 @@
       <div class="sec-ring {% if alerts %}warn{% endif %}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="f" cx="60" cy="60" r="52" fill="none" stroke-width="9"/></svg>
         <div class="c"><svg class="i"><use href="#i-shield-check"/></svg></div></div>
       <ul class="bullets mt-2">
-        <li>21 règles anti-fraude contrôlent chaque opération</li>
-        <li>Un modèle d'IA repère les comportements inhabituels</li>
-        <li>Les fonds suspects sont réservés avant tout débit</li>
+        <li>Chaque opération est vérifiée avant le débit</li>
+        <li>Le nom du destinataire s'affiche avant l'envoi</li>
+        <li>En cas de doute, vos fonds restent à l'abri sur votre compte</li>
       </ul>
     </section>
     <div class="notice"><svg class="i"><use href="#i-phone"/></svg><div class="grow"><strong>Une opération que vous ne reconnaissez pas ?</strong>

@@ -69,10 +69,9 @@ def transfer(request):
 
 @_client_only
 def receipt(request, ref):
-    """Reçu d'un transfert, avec la décision du moteur et ses raisons."""
+    """Reçu d'un transfert (le client ne voit jamais les raisons internes du contrôle)."""
     tx = get_object_or_404(Transaction.objects.select_related("receiver", "sender"), reference=ref, sender=request.user)
-    risk = getattr(tx, "risk", None)
-    return render(request, "transactions/receipt.html", {"tx": tx, "risk": risk})
+    return render(request, "transactions/receipt.html", {"tx": tx})
 
 
 @_client_only

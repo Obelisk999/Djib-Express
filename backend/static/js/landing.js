@@ -1,8 +1,7 @@
 /* Djib Express — page d'accueil.
  *
  *  1. Navigation : fond au défilement, menu mobile, section active
- *  2. Démonstration du héros : le moteur de risque rejoue quatre scénarios
- *  3. Curseur de score : les seuils 50 / 70 / 90 expliqués en jouant
+ *  2. Démonstration du héros : un envoi sécurisé, étape par étape
  *
  * Aucune dépendance. Sans JavaScript, la page reste lisible (le héros affiche
  * simplement le téléphone vide) ; avec « réduire les animations », la démo
@@ -41,17 +40,15 @@
   }
 
   /* 2. démonstration du héros ---------------------------------------------- */
-  // Les règles citées sont celles du moteur (fraud_rules.yaml) ; les scores sont illustratifs.
+  // Un envoi se déroule : montant, destinataire, étapes de sécurité, confirmation.
+  const STEPS = ["Nom du destinataire vérifié", "Solde disponible confirmé", "Opération sécurisée"];
   const SCEN = [
-    { amount: 5000, to: "Hodan A.", av: "H", note: "Destinataire habituel", hits: [], score: 9, level: "allow", verdict: "Autorisé", icon: "shield-check" },
-    { amount: 185000, to: "Nouveau contact", av: "N", note: "Compte créé il y a 2 jours", score: 58, level: "review", verdict: "Revue de routine", icon: "eye",
-      hits: [["Destinataire très récent et montant élevé", 40], ["Montant hors profil", 30]] },
-    { amount: 240000, to: "Ali M.", av: "A", note: "Envoi à 03 h 12", score: 87, level: "hold", verdict: "Fonds réservés", icon: "lock",
-      hits: [["SIM-swap récent", 80], ["Nuit inhabituelle + compte récent", 35]] },
-    { amount: 400000, to: "Compte signalé", av: "!", note: "Sur liste de surveillance", score: 96, level: "block", verdict: "Opération refusée", icon: "x",
-      hits: [["Destinataire sur liste de surveillance", 90], ["Distribution vers de nouveaux comptes", 50]] },
+    { amount: 5000, to: "Hodan A.", av: "H", note: "Nom vérifié", verdict: "Envoyé en 2 s", steps: STEPS },
+    { amount: 45000, to: "Ali M.", av: "A", note: "Propriétaire · nom vérifié", verdict: "Loyer payé", steps: STEPS },
+    { amount: 20000, to: "Amina O.", av: "A", note: "Famille · nom vérifié", verdict: "Envoyé en 2 s", steps: STEPS },
+    { amount: 15000, to: "Waafi", av: "W", note: "Votre wallet", verdict: "Retrait validé",
+      steps: ["Wallet de destination confirmé", "Montant réservé", "Opération sécurisée"] },
   ];
-  const STATUS = { allow: "Autorisé", review: "Revue", hold: "Réservé", block: "Refusé" };
 
   const demo = $("#demo");
   if (demo) {
@@ -71,26 +68,25 @@
       };
       requestAnimationFrame(tick);
     });
-    const setVerdict = (s) => {
-      el.verdict.querySelector("span").textContent = s.verdict;
-      el.verdict.querySelector("use").setAttribute("href", "#i-" + s.icon);
+    const setVerdict = (text, icon) => {
+      el.verdict.querySelector("span").textContent = text;
+      el.verdict.querySelector("use").setAttribute("href", "#i-" + icon);
       el.verdict.classList.remove("pulse"); void el.verdict.offsetWidth; el.verdict.classList.add("pulse");
     };
-    const addHit = (name, pts) => {
+    const addStep = (name) => {
       const li = document.createElement("li");
       const label = document.createElement("span"); label.textContent = name;
-      const b = document.createElement("b"); b.textContent = "+" + pts;
+      const b = document.createElement("b"); b.textContent = "✓";
       li.append(label, b); el.hits.append(li);
     };
     const showTab = (i) => tabs.forEach((t, k) => t.setAttribute("aria-selected", String(k === i)));
 
     const render = (s) => { // état final, sans animation
       el.amount.textContent = fmt(s.amount); el.to.textContent = s.to; el.av.textContent = s.av; el.note.textContent = s.note;
-      el.hits.innerHTML = ""; s.hits.forEach(([n, p]) => addHit(n, p));
-      if (!s.hits.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "Aucune règle déclenchée"; el.hits.append(li); }
-      demo.dataset.state = s.level; demo.dataset.phase = "";
-      el.arc.style.setProperty("--p", Math.max(s.score, 0.5)); el.score.textContent = s.score;
-      el.status.textContent = STATUS[s.level]; setVerdict(s);
+      el.hits.innerHTML = ""; s.steps.forEach(addStep);
+      demo.dataset.state = "allow"; demo.dataset.phase = "";
+      el.arc.style.setProperty("--p", 100); el.score.textContent = "100";
+      el.status.textContent = "Terminé"; setVerdict(s.verdict, "check");
     };
 
     async function play(i) {
@@ -98,18 +94,22 @@
       showTab(i);
       if (reduced) return render(s);
       demo.dataset.state = "idle"; demo.dataset.phase = "scan";
-      el.status.textContent = "Analyse"; el.hits.innerHTML = ""; el.arc.style.setProperty("--p", 0.5); el.score.textContent = "0";
+      el.status.textContent = "Envoi"; el.hits.innerHTML = ""; el.arc.style.setProperty("--p", 0.5); el.score.textContent = "0";
       el.to.textContent = s.to; el.av.textContent = s.av; el.note.textContent = s.note;
-      el.verdict.querySelector("span").textContent = "Contrôle en cours";
+      setVerdict("Sécurisation en cours", "lock");
       tween(el.amount, 0, s.amount, 800, my);
-      await wait(1150); if (my !== token) return;
-      for (const [n, p] of s.hits) { addHit(n, p); await wait(520); if (my !== token) return; }
-      if (!s.hits.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "Aucune règle déclenchée"; el.hits.append(li); await wait(300); }
-      demo.dataset.state = s.level; demo.dataset.phase = "";
-      el.arc.style.setProperty("--p", s.score); el.status.textContent = STATUS[s.level]; setVerdict(s);
-      await tween(el.score, 0, s.score, 1100, my); if (my !== token) return;
+      await wait(900); if (my !== token) return;
+      let pct = 0;
+      for (let k = 0; k < s.steps.length; k++) {
+        addStep(s.steps[k]);
+        const next = Math.round(((k + 1) / s.steps.length) * 100);
+        el.arc.style.setProperty("--p", next); tween(el.score, pct, next, 450, my); pct = next;
+        await wait(560); if (my !== token) return;
+      }
+      demo.dataset.state = "allow"; demo.dataset.phase = "";
+      el.status.textContent = "Terminé"; setVerdict(s.verdict, "check");
       if (!auto) return;
-      await wait(3800);
+      await wait(3600);
       while ((document.hidden || !inView) && my === token) await wait(500);
       if (my === token && auto) play((i + 1) % SCEN.length);
     }
@@ -118,7 +118,7 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((en) => { inView = en[0].isIntersecting; }, { threshold: 0.2 }).observe(demo);
     }
-    if (reduced) { auto = false; play(1); } else setTimeout(() => play(0), 700);
+    if (reduced) { auto = false; play(0); } else setTimeout(() => play(0), 700);
   }
 
   /* 3. curseur de score ----------------------------------------------------- */

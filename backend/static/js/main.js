@@ -2,7 +2,7 @@
  *
  *  1. Thème Espresso / Ivoire (mémorisé)             8. Aperçu de la pièce justificative
  *  2. Tiroir de navigation (mobile) et pastille       9. Montants rapides
- *  3. Barre de progression entre les pages          10. Jauge de risque EN DIRECT (page Transfert)
+ *  3. Barre de progression entre les pages          10. Récapitulatif du transfert
  *  4. Boutons : reflet, ondulation, anti double-clic 11. Vérification du nom du destinataire
  *  5. Chiffres animés, apparition au défilement      12. Graphiques Chart.js aux couleurs du thème
  *  6. Inclinaison de la carte virtuelle              13. Notifications (toasts)
@@ -171,62 +171,39 @@
     }));
   });
 
-  /* 10. jauge de risque ------------------------------------------------------------ */
-  const ARC = 282.7;
-  const VERDICTS = {
-    allow: "Autorisée : rien d'inhabituel",
-    review: "Autorisée, avec vérification de routine",
-    hold: "Fonds réservés le temps d'un contrôle",
-    block: "Refusée par la protection anti-fraude",
-  };
-  const tween = (el, to) => {
-    const from = parseFloat(el.textContent) || 0; if (reduced) { el.textContent = to; return; }
-    const t0 = performance.now(); const step = (t) => { const p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  };
-  function paintMeter(m, d) {
-    const score = Math.max(0, Math.min(1, d.score || 0));
-    m.dataset.decision = d.decision || "allow";
-    $(".fill", m).style.strokeDashoffset = String(ARC * (1 - score));
-    tween($(".needle-val b", m), Math.round(score * 100));
-    $(".verdict", m).textContent = VERDICTS[d.decision] || "";
-    const list = $(".rules", m); list.replaceChildren();
-    const hits = d.hits || [];
-    hits.forEach((h) => {
-      const li = document.createElement("li");
-      li.innerHTML = '<span class="dot"></span><span><b></b><br><small></small></span>';
-      li.querySelector("b").textContent = h.name; li.querySelector("small").textContent = h.description || ""; list.appendChild(li);
-    });
-    if (!hits.length) { const li = document.createElement("li"); li.innerHTML = '<span class="dot text-ok"></span><span>Aucune règle déclenchée</span>'; list.appendChild(li); }
-    $("[data-k=rules]", m).textContent = Math.round((d.rule_score || 0) * 100);
-    $("[data-k=ml]", m).textContent = Math.round((d.ml_score || 0) * 100);
-    if (d.rules_version) $("[data-k=version]", m).textContent = `Règles ${d.rules_version} · modèle ${d.model_version || "—"} · ${Math.round(d.latency_ms || 0)} ms`;
-  }
+  /* 10. récapitulatif du transfert ---------------------------------------------- */
   const form = $("#transfer-form");
   if (form) {
-    const m = $("#risk-meter"), amount = form.querySelector("[name=amount]"), rid = form.querySelector("[name=recipient_id]"), desc = form.querySelector("[name=description]"), who = $("#recipient-name");
-    const preview = debounce(async () => {
-      if (!amount.value || Number(amount.value) <= 0) return;
-      m.classList.add("scanning");
-      try {
-        const res = await fetch("/api/v1/risk/preview/", { method: "POST", credentials: "same-origin",
-          headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() },
-          body: JSON.stringify({ amount: amount.value, recipient_id: rid.value, description: desc ? desc.value : "" }) });
-        if (res.ok) paintMeter(m, await res.json());
-      } catch (_) { /* la jauge est un confort : elle ne bloque jamais l'envoi */ }
-      setTimeout(() => m.classList.remove("scanning"), 500);
-    }, 450);
+    /* récapitulatif du transfert : calculé dans la page, rien n'est envoyé au serveur */
+    const box = $("#recap"), amount = form.querySelector("[name=amount]"), rid = form.querySelector("[name=recipient_id]"), who = $("#recipient-name");
+    const balance = Number(box ? box.dataset.balance : 0) || 0;
+    const fmtN = (n) => Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, "\u00a0");
+    let name = "";
+    const paint = () => {
+      if (!box) return;
+      const v = Math.max(0, Number(amount.value) || 0);
+      $("[data-k=to]", box).textContent = name || (rid.value.trim() || "—");
+      $("[data-k=amount]", box).textContent = fmtN(v);
+      $("[data-k=after]", box).textContent = fmtN(balance - v);
+      const st = $("[data-k=state]", box), txt = st.querySelector("span");
+      st.classList.remove("ok", "bad");
+      if (v > balance) { txt.textContent = "Solde insuffisant pour ce montant"; st.classList.add("bad"); }
+      else if (name && v > 0) { txt.textContent = "Prêt à envoyer, en toute sécurité"; st.classList.add("ok"); }
+      else txt.textContent = "Saisissez l'identifiant et le montant";
+    };
     /* 11. nom du destinataire */
     const lookup = debounce(async () => {
-      who.textContent = ""; who.classList.remove("bad"); const v = rid.value.trim(); if (!/^djib\d{5}$/i.test(v)) return;
+      who.textContent = ""; who.classList.remove("bad"); name = ""; paint();
+      const v = rid.value.trim(); if (!/^djib\d{5}$/i.test(v)) return;
       try {
         const res = await fetch(`/api/v1/lookup/?id=${encodeURIComponent(v)}`, { credentials: "same-origin" });
-        if (res.ok) { const d = await res.json(); who.textContent = `✓ ${d.name}`; } else { who.textContent = "Aucun compte avec cet identifiant"; who.classList.add("bad"); }
+        if (res.ok) { const d = await res.json(); name = d.name; who.textContent = `✓ ${d.name}`; } else { who.textContent = "Aucun compte avec cet identifiant"; who.classList.add("bad"); }
       } catch (_) { /* silencieux */ }
+      paint();
     }, 350);
-    [amount, rid, desc].filter(Boolean).forEach((el) => el.addEventListener("input", preview));
+    amount.addEventListener("input", paint);
     rid.addEventListener("input", lookup);
-    if (rid.value) lookup(); if (amount.value) preview();
+    if (rid.value) lookup(); paint();
   }
 
   /* 12. graphiques --------------------------------------------------------------------- */
