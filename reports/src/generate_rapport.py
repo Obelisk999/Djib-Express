@@ -878,18 +878,18 @@ body(doc, 'La République de Djibouti connaît une transformation numérique rap
      'l\'absence de systèmes de détection intelligents adaptés au contexte local.')
 colored_box(doc, 'Ce qui a été conservé, ce qui a été ajouté',
     'Conservé : les applications Django (accounts, transactions, admin_panel), les URL, les pages, '
-    'les textes, les images, les wallets, l\'identifiant DjibXXXXX et l\'identité noir et or. Une '
+    'les textes, les images, les wallets et l\'identifiant DjibXXXXX. Une '
     'migration de données met à niveau une base existante sans perte.\n\n'
-    'Ajouté : la vérification de chaque opération avant le débit, la jauge de risque, des alertes '
+    'Ajouté : la vérification de chaque opération avant le débit, le récapitulatif avant envoi, des alertes '
     'à trois issues, un menu MLOps dans le Centre de Contrôle, une API REST pour le mobile et un '
-    'design modernisé.',
+    'design entièrement refait, en violet et blanc.',
     bg='1A2E4A', border='C8A020', title_color=GOLD)
 
 heading(doc, '5.2 Architecture Technique', 2, NAVY)
 colored_box(doc, 'Stack Technologique',
     'Framework : Django 6 (Python 3.13) et Django REST Framework (API v1 par jeton)\n'
     'Base de données : SQLite (développement) / PostgreSQL (production, docker-compose)\n'
-    'Frontend : gabarits Django, CSS sur mesure (Playfair Display, Montserrat, Share Tech Mono)\n'
+    'Frontend : gabarits Django, CSS sur mesure (Plus Jakarta Sans), Chart.js\n'
     'IA : paquet fraudml partagé (règles, features, modèle Isolation Forest comportemental)\n'
     'Scoring externe : service FastAPI optionnel, export ONNX\n'
     'Serveur : Gunicorn dans une image Docker',
@@ -905,14 +905,15 @@ for app in [
 
 heading(doc, '5.3 Page d\'Accueil et Présentation de la Plateforme', 2, NAVY)
 add_img(doc, a('site_landing.png'), width=5.8,
-        caption='Djib Express : page d\'accueil « La Finance Digitale à Djibouti »')
-body(doc, 'La page d\'accueil d\'origine est conservée, texte compris. Le fond noir chaud (#0F0A05), '
-     'l\'or beige (#D4A76A) et les bruns sont gardés ; les titres passent en Playfair Display et '
-     'l\'interface en Montserrat.')
+        caption='Djib Express : page d\'accueil « Votre argent circule, en toute sécurité »')
+body(doc, 'La page d\'accueil d\'origine est conservée, texte compris, sous un design entièrement refait '
+     'dans l\'esprit des applications bancaires : fond blanc lavande, violet roi (#5B2BE0) et lilas, '
+     'un grand bandeau violet qui porte le titre, des cartes blanches qui le chevauchent et la police '
+     'Plus Jakarta Sans. Un thème nuit est proposé, et chaque page s\'adapte au téléphone.')
 add_img(doc, a('site_landing_wallets.png'), width=5.8,
         caption='Section compatibilité : dépôts et retraits via Waafi, Saba Money, CAC Bank et D-Money')
 add_img(doc, a('site_landing_services.png'), width=5.8,
-        caption='Section services : transferts instantanés, détection IA des fraudes, multi-plateformes')
+        caption='Section services : envoi par identifiant Djib, dépôts et retraits via les wallets, reçus, notifications')
 add_img(doc, a('site_landing_about.png'), width=5.5,
         caption='Section « Pourquoi choisir DJIB ? »')
 add_img(doc, a('site_landing_faq.png'), width=5.5,
@@ -929,14 +930,15 @@ body(doc, 'La connexion se fait par email et mot de passe. Chaque connexion enre
 heading(doc, '5.5 Espace Client : Tableau de Bord et Opérations', 2, NAVY)
 add_img(doc, a('site_dashboard.png'), width=5.8,
         caption='Tableau de bord client : solde, opérations en cours et transactions récentes')
-heading(doc, 'Transfert avec jauge de risque', 3, ACCENT)
+heading(doc, 'Transfert : récapitulatif et contrôle invisible', 3, ACCENT)
 add_img(doc, a('site_transfer.png'), width=5.8,
-        caption='Transfert : la jauge montre au client, avant de confirmer, ce que le moteur décidera et pourquoi')
-body(doc, 'La jauge de risque est l\'élément signature du nouveau design. Pendant la saisie, le site '
-     'demande au moteur un aperçu sans aucun mouvement d\'argent. Ici, un transfert vers un '
-     'destinataire inconnu juste après un SIM-swap obtient un risque de 94 : il sera refusé, et le '
-     'client voit pourquoi. À la confirmation, la même évaluation est refaite côté serveur avant le '
-     'débit : autoriser, réserver les fonds pour vérification ou refuser.')
+        caption='Transfert : identifiant, montant et récapitulatif (destinataire, frais, solde après envoi)')
+body(doc, 'Côté client, l\'application parle de sécurité, jamais de fraude ni de score. Pendant la '
+     'saisie, le nom du titulaire s\'affiche pour que le client vérifie le destinataire, et le '
+     'récapitulatif donne le montant, les frais (gratuits) et le solde après envoi. À la confirmation, '
+     'le moteur évalue l\'opération côté serveur, avant le débit : autoriser, réserver les fonds pour '
+     'vérification ou refuser. Une opération réservée apparaît au client comme « en cours de traitement, '
+     'fonds à l\'abri ».')
 heading(doc, 'Dépôt et retrait', 3, ACCENT)
 add_img(doc, a('site_deposit.png'), width=5.8,
         caption='Demande de dépôt : choix du wallet, numéro Djib à créditer, montant et capture du transfert')
@@ -947,7 +949,7 @@ body(doc, 'Le processus de dépôt d\'origine est conservé et la capture d\'éc
      'un dépôt (encaissement de fonds volés) est mis en vérification.')
 heading(doc, 'Historique et sécurité', 3, ACCENT)
 add_img(doc, a('site_history.png'), width=5.8,
-        caption='Historique des transactions avec le résultat du contrôle anti-fraude')
+        caption='Historique des transactions : envoyés, reçus, dépôts, retraits et leur statut')
 add_img(doc, a('site_alerts.png'), width=5.5,
         caption='Page Sécurité : alertes du client et conseils')
 
@@ -1150,12 +1152,12 @@ section_title_page(doc, 'PARTIE VIII', 'Application Mobile Flutter',
                    'Les mêmes fonctions et la même protection que le site, sur Android et iOS')
 
 heading(doc, '8.1 Conception', 2, NAVY)
-body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et la palette noir et or '
+body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et la palette violet et blanc '
      'du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
      'un jeton et un identifiant d\'appareil. Le moteur reste unique, côté serveur.')
 data_table(doc, ['Espace', 'Écrans'], [
     ('Accueil', 'Présentation, wallets, connexion, création de compte'),
-    ('Client', 'Tableau de bord, transfert avec jauge de risque, dépôt en 3 étapes avec capture, retrait, historique, sécurité, reçu'),
+    ('Client', 'Tableau de bord, transfert avec récapitulatif, dépôt en 3 étapes avec capture, retrait, historique, sécurité, reçu'),
     ('Administrateur', 'Vue d\'ensemble, alertes (confirmer, faux positif, escalader), dépôts et retraits, utilisateurs, veille IA'),
 ], left_cols=(1,))
 

@@ -34,7 +34,7 @@ Ce qui a été ajouté par-dessus :
 * **Centre de Contrôle étendu** : tableau de bord en graphiques, alertes IA, règles, modèles (promotion, retour arrière),
   monitoring, veille IA et simulateur de scénarios.
 * **Interface modernisée** : refonte complète « Violet » inspirée des apps bancaires (bandeau violet en tête de chaque page, cartes blanches qui le chevauchent, police Plus Jakarta Sans), logo violet (un D blanc traversé par une flèche lilas, avec l'étoile du drapeau), thème clair par défaut et thème nuit,
-  typographie Sora / Manrope, transitions entre pages et animations discrètes, pages adaptées au mobile.
+  transitions entre pages et animations discrètes, pages adaptées au mobile.
 
 ## Résultats clés
 

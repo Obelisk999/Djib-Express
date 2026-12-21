@@ -11,6 +11,7 @@ le projet refait avec le cours « Déploiement des modèles d'IA » (MLOps).
     python reports/src/generate_pptx.py         (depuis la racine du dépôt)
     python reports/src/generate_pptx.py --pdf   (exporte aussi le PDF, PowerPoint requis)
 """
+import os
 import sys
 from pathlib import Path
 
@@ -25,7 +26,8 @@ ROOT    = Path(__file__).resolve().parents[2]
 ASSETS  = ROOT / "reports" / "assets"
 FIGS    = ROOT / "ml" / "reports" / "figures"
 ORIGINE = ASSETS / "origine"
-OUTPUT  = ROOT / "reports" / "Presentation_Detection_Fraude_Djib_Express_MLOps.pptx"
+# DJIB_PPTX_OUT permet d'écrire ailleurs (par exemple quand le fichier est ouvert dans PowerPoint)
+OUTPUT  = Path(os.environ.get("DJIB_PPTX_OUT") or ROOT / "reports" / "Presentation_Detection_Fraude_Djib_Express_MLOps.pptx")
 
 
 def a(n):  return str(ASSETS / n)
@@ -515,10 +517,10 @@ section_divider("PARTIE V", "Application Web Djib Express",
 slide = new_slide("Djib Express — Ce qui est Conservé, Ce qui est Ajouté", "Le site du projet d'origine n'a pas été réécrit")
 card(slide, 0.5, 1.55, 6.0, 2.6, "Conservé",
      "Applications accounts, transactions, admin_panel · URL, pages, textes et images · wallets Waafi, Saba, CAC Bank, "
-     "D-Money · identifiant DjibXXXXX · identité noir et or. Une migration met à niveau une base existante sans perte.", 13)
+     "D-Money · identifiant DjibXXXXX. Une migration met à niveau une base existante sans perte.", 13)
 card(slide, 6.83, 1.55, 6.0, 2.6, "Ajouté",
-     "Contrôle de chaque opération avant le débit · jauge de risque · alertes à trois issues · menu MLOps du Centre de "
-     "Contrôle · API REST v1 pour le mobile · design modernisé (Playfair Display, Montserrat).", 13)
+     "Contrôle de chaque opération avant le débit · récapitulatif avant envoi · alertes à trois issues · menu MLOps du Centre de "
+     "Contrôle · API REST v1 pour le mobile · design refait en violet et blanc (Plus Jakarta Sans).", 13)
 add_txt(slide, "Stack technologique", 0.5, 4.4, 12, 0.45, size=16, bold=True, color=C_GOLD, font="Georgia")
 for i, (k, v) in enumerate([
     ("Web", "Django 6, Django REST Framework, Gunicorn"),
@@ -530,12 +532,12 @@ for i, (k, v) in enumerate([
     add_txt(slide, k, 0.75, 4.88 + i * 0.5, 2.0, 0.45, size=14, bold=True, color=C_LGOLD)
     add_txt(slide, v, 2.6, 4.88 + i * 0.5, 10.0, 0.45, size=14, color=C_CREAM)
 
-content_image_slide("Page d'Accueil — La Finance Digitale à Djibouti", "Notre page d'origine, texte compris, au nouveau design",
+content_image_slide("Page d'Accueil — Votre argent circule, en toute sécurité", "Notre page d'origine, au nouveau design violet",
     [
         "## Identité visuelle",
-        "• Noir chaud #0F0A05, or beige #D4A76A, bruns",
-        "• Titres Playfair Display, interface Montserrat",
-        "• Identifiants en Share Tech Mono",
+        "• Fond blanc lavande, violet roi #5B2BE0, lilas",
+        "• Bandeau violet, cartes blanches superposées",
+        "• Police Plus Jakarta Sans, thème nuit",
         "## Sections conservées",
         "• Hero, wallets, services, chiffres",
         "• Pourquoi choisir DJIB, FAQ, appel à l'action",
@@ -546,7 +548,7 @@ content_image_slide("Page d'Accueil — La Finance Digitale à Djibouti", "Notre
 
 two_images_slide("Wallets & Services", "Dépôts et retraits via les wallets djiboutiens",
     a("site_landing_wallets.png"), "Waafi, Saba Money, CAC Bank, D-Money",
-    a("site_landing_services.png"), "Transferts instantanés, détection IA, multi-plateformes")
+    a("site_landing_services.png"), "Envoi par identifiant, wallets, reçus, notifications")
 
 two_images_slide("Connexion & Création de Compte", "Chaque connexion enregistre l'appareil et le résultat",
     a("site_login.png"), "Connexion par email et mot de passe",
@@ -564,17 +566,17 @@ content_image_slide("Espace Client — Tableau de Bord", "Solde, opérations en 
     ],
     a("site_dashboard.png"))
 
-content_image_slide("Transfert avec Jauge de Risque", "Le client voit ce que le moteur décidera, avant de confirmer",
+content_image_slide("Transfert Sécurisé", "Le client voit la sécurité, le moteur travaille en coulisses",
     [
         "## Pendant la saisie",
-        "• Aperçu du risque, sans aucun mouvement d'argent",
-        "• Raisons affichées en clair",
-        "## Exemple",
-        "• Nouveau destinataire juste après un SIM-swap",
-        "• Risque 94 → transfert refusé",
+        "• Nom du titulaire affiché pour vérifier",
+        "• Récapitulatif : montant, frais, solde après",
         "## À la confirmation",
-        "• Même évaluation côté serveur, avant le débit",
+        "• Évaluation côté serveur, avant le débit",
         "• Autoriser, réserver les fonds ou refuser",
+        "## Côté client",
+        "• Aucun mot « fraude » ni score",
+        "• « En cours de traitement, fonds à l'abri »",
     ],
     a("site_transfer.png"))
 
@@ -582,7 +584,7 @@ two_images_slide("Dépôt & Retrait", "Le processus d'origine, renforcé",
     a("site_deposit.png"), "Dépôt : wallet, numéro Djib, montant, capture obligatoire",
     a("site_withdraw.png"), "Retrait : montant mis de côté jusqu'à la décision")
 
-two_images_slide("Historique & Sécurité", "Chaque opération avec le résultat du contrôle",
+two_images_slide("Historique & Sécurité", "Chaque opération avec son statut",
     a("site_history.png"), "Historique : envoyés, reçus, dépôts, retraits",
     a("site_alerts.png"), "Page Sécurité du client")
 
@@ -751,7 +753,7 @@ section_divider("PARTIE VIII", "Application Mobile Flutter",
 
 slide = new_slide("Application Mobile Flutter", "Un client de l'API REST v1 : le moteur reste unique, côté serveur")
 card(slide, 0.5, 1.55, 4.0, 3.2, "Accueil", "Présentation, wallets, connexion, création de compte, avec les textes et images du site.", 14)
-card(slide, 4.67, 1.55, 4.0, 3.2, "Client", "Tableau de bord, transfert avec jauge de risque, dépôt en 3 étapes avec capture, retrait, historique, sécurité.", 14)
+card(slide, 4.67, 1.55, 4.0, 3.2, "Client", "Tableau de bord, transfert avec récapitulatif, dépôt en 3 étapes avec capture, retrait, historique, sécurité.", 14)
 card(slide, 8.83, 1.55, 4.0, 3.2, "Administrateur", "Vue d'ensemble, alertes (confirmer, faux positif, escalader), dépôts, retraits, utilisateurs, veille IA.", 14)
 add_rect(slide, 0.5, 5.05, 12.33, 1.9, C_MID)
 add_txt(slide, "État", 0.7, 5.15, 3, 0.45, size=15, bold=True, color=C_GOLD, font="Georgia")
