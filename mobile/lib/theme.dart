@@ -1,13 +1,9 @@
 /// Design system Djib Express, identique au site (`backend/static/css/main.css`).
 ///
-/// Système « Bleu & Turquoise » : blanc, bleu (#1747D6) et turquoise (#14C4B0),
-/// en aplats, sans dégradés ni halos. Le bleu porte les grandes surfaces (carte
-/// de solde, boutons), le turquoise l'accent (montants, états actifs).
-/// Trois polices, chacune avec un rôle :
-///  * Sora pour les titres et les montants,
-///  * Manrope pour l'interface,
-///  * Share Tech Mono pour les identifiants Djib et les références (DX…),
-///    qu'on recopie caractère par caractère.
+/// Système « Violet » : fond blanc, violet profond pour la marque et les grandes
+/// surfaces (en-têtes, carte de solde, boutons), encre bleu nuit pour le texte,
+/// lilas pour les accents. Une seule police, Plus Jakarta Sans ; les identifiants
+/// Djib et les références utilisent ses chiffres à chasse fixe.
 library;
 
 import 'package:flutter/material.dart';
@@ -17,44 +13,48 @@ import 'widgets/motion.dart';
 
 class Djib {
   // Fond et surfaces (du fond de page aux surfaces les plus marquées).
-  static const bg = Color(0xFFF3F6FC);
+  static const bg = Color(0xFFF5F4FB);
   static const s1 = Color(0xFFFFFFFF);
-  static const s2 = Color(0xFFF3F6FC);
-  static const s3 = Color(0xFFE9EFF9);
-  static const s4 = Color(0xFFDCE5F5);
-  static const s5 = Color(0xFFC7D4EE);
-  static const border = Color(0xFFE1E8F4);
+  static const s2 = Color(0xFFF7F6FD);
+  static const s3 = Color(0xFFEDEAF8);
+  static const s4 = Color(0xFFE2DDF5);
+  static const s5 = Color(0xFFCFC6EE);
+  static const border = Color(0xFFE8E5F4);
 
-  // Bleu (actions, grandes surfaces), turquoise (accent), bleu profond.
-  static const primary = Color(0xFF1747D6);
-  static const primaryDark = Color(0xFF0F33A8);
-  static const primaryLight = Color(0xFF3D6AF0);
+  // Violet (actions, grandes surfaces), lilas (accent), violet profond.
+  static const primary = Color(0xFF5B2BE0);
+  static const primaryDark = Color(0xFF4419C2);
+  static const primaryLight = Color(0xFF7B54F2);
   static const onPrimary = Color(0xFFFFFFFF);
-  static const accent = Color(0xFF0B9C8C);
-  static const accentLight = Color(0xFF14C4B0);
-  static const navy = Color(0xFF0B2A86);
-  static const navyDeep = Color(0xFF061436);
+  static const accent = Color(0xFF6D3CF0);
+  static const accentLight = Color(0xFFA78BFA);
+  static const navy = Color(0xFF3A0FA8);
+  static const navyDeep = Color(0xFF15123A);
 
   // Texte.
-  static const ink = Color(0xFF0A1A3F);
-  static const body = Color(0xFF2C3B5E);
-  static const muted = Color(0xFF5A6A8F);
-  static const faint = Color(0xFF8A97B5);
+  static const ink = Color(0xFF15123A);
+  static const body = Color(0xFF4B4870);
+  static const muted = Color(0xFF7E7AA0);
+  static const faint = Color(0xFFA9A5C4);
 
   // États.
-  static const success = Color(0xFF15803D);
-  static const danger = Color(0xFFDC2626);
-  static const warning = Color(0xFFB45309);
-  static const info = Color(0xFF0E7490);
+  static const success = Color(0xFF0F9D63);
+  static const danger = Color(0xFFE5484D);
+  static const warning = Color(0xFFC97A06);
+  static const info = Color(0xFF2F6FED);
   static Color soft(Color c) => c.withValues(alpha: .12);
   static final successSoft = soft(success);
   static final dangerSoft = soft(danger);
   static final warningSoft = soft(warning);
 
-  static const rS = 10.0, rM = 14.0, rL = 22.0;
+  static const rS = 14.0, rM = 18.0, rL = 26.0;
 
-  /// Fond de la carte de solde : aplat bleu (gardé sous forme de dégradé pour compatibilité).
-  static const cardGradient = LinearGradient(colors: [primary, primary]);
+  /// Fond des en-têtes et de la carte de solde : violet profond, comme la référence.
+  static const cardGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7B45F5), Color(0xFF3A0FA8)],
+  );
 
   /// Couleur d'une décision du moteur (allow / review / hold / block).
   static Color decision(String? d) => switch (d) {
@@ -64,11 +64,17 @@ class Djib {
         _ => success,
       };
 
-  static TextStyle display(double size, {Color? color, FontWeight weight = FontWeight.w700}) =>
-      GoogleFonts.sora(fontSize: size, fontWeight: weight, color: color ?? ink, height: 1.15, letterSpacing: -.3);
+  static TextStyle display(double size, {Color? color, FontWeight weight = FontWeight.w800}) =>
+      GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: weight, color: color ?? ink, height: 1.15, letterSpacing: -.4);
 
   static TextStyle mono(double size, {Color? color}) =>
-      GoogleFonts.shareTechMono(fontSize: size, color: color ?? primary, letterSpacing: .5);
+      GoogleFonts.plusJakartaSans(
+        fontSize: size,
+        fontWeight: FontWeight.w700,
+        color: color ?? primary,
+        letterSpacing: .3,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 
   static ThemeData get theme {
     const scheme = ColorScheme.light(
@@ -80,7 +86,7 @@ class Djib {
       onSurface: ink,
       error: danger,
     );
-    final textTheme = GoogleFonts.manropeTextTheme(ThemeData.light().textTheme)
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme)
         .apply(bodyColor: body, displayColor: ink);
 
     OutlineInputBorder box(Color c, [double w = 1]) =>
@@ -134,7 +140,7 @@ class Djib {
           disabledBackgroundColor: s4,
           minimumSize: const Size.fromHeight(50),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rS)),
-          textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w700, fontSize: 15),
+          textStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(

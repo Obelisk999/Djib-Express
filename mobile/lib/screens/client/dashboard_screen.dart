@@ -61,7 +61,7 @@ class DashboardScreen extends StatelessWidget {
                 if (heldBalance > 0) ...[
                   const SizedBox(height: 6),
                   Text('${fdj(heldBalance)} réservés, en cours de traitement',
-                      style: const TextStyle(color: Color(0xFFFDE68A))),
+                      style: const TextStyle(color: Color(0xFFDDD6FE))),
                 ],
                 const SizedBox(height: 16),
                 Row(children: [

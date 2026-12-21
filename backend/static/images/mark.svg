@@ -1,18 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Djib Express">
-  <!-- Djib Express : un D (le compte) traversé par une flèche turquoise (l'argent qui circule),
-       et l'étoile du drapeau de Djibouti. Bleu + turquoise + blanc. -->
-  <defs>
-    <linearGradient id="dx-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1747D6"/><stop offset="1" stop-color="#1747D6"/>
-    </linearGradient>
-    <linearGradient id="dx-or" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#2DD4BF"/>
-    </linearGradient>
-  </defs>
+  <!-- Djib Express : un D (le compte) traversé par une flèche lilas (l'argent qui circule),
+       et l'étoile du drapeau de Djibouti. Violet + lilas + blanc. -->
+  <defs><linearGradient id="dx-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="48"><stop offset="0" stop-color="#7B45F5"/><stop offset="1" stop-color="#3A0FA8"/></linearGradient></defs>
   <rect width="48" height="48" rx="13" fill="url(#dx-bg)"/>
-  <rect x=".75" y=".75" width="46.5" height="46.5" rx="12.4" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
   <path fill="#fff" fill-rule="evenodd" d="M15 11.5h9.6c7.6 0 12.9 5.1 12.9 12.5s-5.3 12.5-12.9 12.5H15zM20.4 16.6v14.8h4c4.6 0 7.7-2.9 7.7-7.4s-3.1-7.4-7.7-7.4z"/>
-  <path d="M14.6 24h11.1" fill="none" stroke="#1747D6" stroke-width="7"/>
-  <path d="M8.5 24h17.2m-5-5 5 5-5 5" fill="none" stroke="url(#dx-or)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path fill="#2DD4BF" d="M39 6.6l.95 1.95 2.15.31-1.55 1.51.37 2.14L39 11.5l-1.92 1.01.37-2.14-1.55-1.51 2.15-.31z"/>
+  <path d="M14.6 24h11.1" fill="none" stroke="url(#dx-bg)" stroke-width="7"/>
+  <path d="M8.5 24h17.2m-5-5 5 5-5 5" fill="none" stroke="#C4B5FD" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="#C4B5FD" d="M39 6.6l.95 1.95 2.15.31-1.55 1.51.37 2.14L39 11.5l-1.92 1.01.37-2.14-1.55-1.51 2.15-.31z"/>
+  <rect x=".75" y=".75" width="46.5" height="46.5" rx="12.4" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
 </svg>
