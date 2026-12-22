@@ -35,8 +35,6 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import LoginEvent, User
 from fraud import monitoring, rulesets
-
-from . import insights
 from fraud.models import RiskAssessment, RuleSetVersion, Watchlist
 from fraud.services import active_rules, reset_cache
 from fraud.simulator import SCENARIOS
@@ -44,6 +42,8 @@ from fraudml import registry
 from intel.models import AgentRun, ThreatIntel
 from transactions import services
 from transactions.models import AnomalyAlert, DepositRequest, Transaction, WithdrawalRequest
+
+from . import insights
 
 
 def admin_required(view_func):
