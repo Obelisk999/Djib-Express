@@ -552,8 +552,8 @@ def s10_serving(prs):
 
 def s11_cicd(prs):
     s = content_slide(prs, 7, "CI/CD : construire une fois, tester l'image, livrer la même", 11,
-                      "Workflows GitHub Actions écrits dans .github/workflows (ci, ct, agent). Ils n'ont pas encore "
-                      "tourné sur GitHub : le dépôt n'y est pas poussé. Le test de fumée passe en local ; il a d'abord "
+                      "Workflows GitHub Actions écrits dans .github/workflows (ci, ct, agent). La CI est verte sur "
+                      "github.com/Obelisk999/Djib-Express et l'image est publiée sur GHCR. Le test de fumée a d'abord "
                       "trouvé un écart de version de scikit-learn, corrigé.")
     stages = [("Lint", "ruff"), ("Tests", "ML, site, service"), ("Porte modèle", "seuils params.yaml"),
               ("Build", "image unique"), ("Smoke test", "health, predict, 422"), ("image.tar", "artefact du run"),
@@ -646,7 +646,7 @@ def s15_end(prs):
     text(s, 0.8, 2.1, 5.8, 4.2, [[("✓  " + d, {"space": 8 if i else 0})] for i, d in enumerate(done)], size=14,
          color=WHITE)
     text(s, 7.0, 1.6, 5.5, 0.4, "Ce qui reste", size=17, color=LILAC, font=FONT_B)
-    todo = ["Pousser sur GitHub : faire tourner CI et CT, publier l'image",
+    todo = ["Laisser CT ouvrir sa PR ; éprouver le blocage d'une PR",
             "Lancer la pile Docker complète de bout en bout",
             "Remote DVC partagé, volumes persistants pour HDFS",
             "Compiler et tester l'application Flutter",

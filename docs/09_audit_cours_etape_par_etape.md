@@ -89,10 +89,10 @@ Le détail des chiffres est dans [07_application_cours.md](07_application_cours.
 
 | Le cours demande | Dans le projet | Statut |
 |---|---|---|
-| CI : lint, tests, contrôle des métriques du modèle | `.github/workflows/ci.yml` | 🟡 jamais exécuté sur GitHub (dépôt non poussé) |
-| Construire une fois, tester l'image (smoke test), livrer la même image | **Ajouté** : `scripts/smoke.sh`, job `serving-image` (build → smoke → `image.tar`), job `publish` (push sur main uniquement, tag par SHA Git sur GHCR, `GITHUB_TOKEN`) | ✅ smoke test réussi en local (il a d'abord détecté un écart de version de scikit-learn, corrigé) ; 🟡 publication GHCR non éprouvée |
-| Éprouver le blocage (PR avec assertion fausse) | Non fait : demande un dépôt GitHub | ❌ |
-| CT : réentraînement planifié | `ct.yml` (lundi 3 h UTC, ou déclenchement manuel) ; produit une candidate, jamais une mise en production | 🟡 |
+| CI : lint, tests, contrôle des métriques du modèle | `.github/workflows/ci.yml` sur github.com/Obelisk999/Djib-Express | ✅ run vert sur main (lint, tests, porte modèle, 3 images) |
+| Construire une fois, tester l'image (smoke test), livrer la même image | **Ajouté** : `scripts/smoke.sh`, job `serving-image` (build → smoke → `image.tar`), job `publish` (push sur main uniquement, tag par SHA Git sur GHCR, `GITHUB_TOKEN`) | ✅ smoke test réussi en local et sur GitHub (il a d'abord détecté un écart de version de scikit-learn, corrigé) ; image publiée : `ghcr.io/obelisk999/djib-serving:<sha>` |
+| Éprouver le blocage (PR avec assertion fausse) | Non fait. Vu en vrai : un lint rouge a bloqué la publication de l'image (job `publish` sauté) | 🟡 |
+| CT : réentraînement planifié | `ct.yml` (lundi 3 h UTC, ou déclenchement manuel) ; produit une candidate, jamais une mise en production | 🟡 le réentraînement tourne sur GitHub ; l'ouverture de la PR de la candidate est refusée tant que le réglage « Allow GitHub Actions to create and approve pull requests » est coupé |
 | Blue-green / canary | Équivalent sans risque : le challenger tourne en **shadow** et le retour arrière se fait en un clic | ✅ |
 | Indicateurs DORA | Calculés à partir de l'historique du registre (page Registre) | ✅ |
 
@@ -110,8 +110,8 @@ Le détail des chiffres est dans [07_application_cours.md](07_application_cours.
 
 ## Ce qui reste à faire, par ordre d'importance
 
-1. Pousser le dépôt sur GitHub pour faire tourner `ci.yml` et `ct.yml`, éprouver le blocage d'une PR et publier
-   l'image sur GHCR (TP06).
+1. Activer « Allow GitHub Actions to create and approve pull requests » (Settings → Actions → General) pour que
+   `ct.yml` ouvre la PR de la candidate, puis éprouver le blocage d'une PR avec une assertion fausse (TP06).
 2. Démarrer la pile `docker compose up --build` complète et la tester de bout en bout.
 3. Remplacer le remote DVC local par un stockage partagé, et donner des volumes persistants aux DataNodes HDFS.
 4. Compiler et tester l'application Flutter (jamais compilée sur ce poste).

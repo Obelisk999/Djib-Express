@@ -1367,7 +1367,7 @@ data_table(doc, ['Étape du cycle', 'Fait et vérifié', 'Partiel ou non fait'],
     ['4 · Évaluation', 'métriques, porte bloquante, tests automatisés, bootstrap, McNemar', '—'],
     ['5 · Registre', 'MLflow (local et serveur Docker), registre v1 à v3, promotion approuvée, gouvernance', 'runs de référence pas encore poussés sur le serveur'],
     ['6 · Serving', 'FastAPI, contrat strict, image testée (smoke test), cluster HDFS', 'pile docker compose complète'],
-    ['7 · CI/CD', 'workflows ci et ct, smoke test réussi en local', 'exécution sur GitHub, PR bloquée, GHCR'],
+    ['7 · CI/CD', 'CI verte sur GitHub, smoke test, image publiée sur GHCR', 'PR de la candidate (réglage du dépôt), PR bloquée'],
     ['8 · Monitoring', 'PSI, runbook, temps réel, reproductibilité', '—'],
 ], left_cols=(0, 1, 2), weights=[0.9, 1.6, 1.1])
 
