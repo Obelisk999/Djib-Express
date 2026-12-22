@@ -4,3 +4,13 @@ uvicorn[standard]>=0.30
 pydantic>=2.7
 httpx>=0.28
 onnxruntime>=1.17
+
+# Versions figées sur celles de l'entraînement (voir environment dans ml/reports/manifest_*.json).
+# Un modèle joblib ne se recharge que dans la version de scikit-learn qui l'a écrit : avec 1.10,
+# le service plantait au démarrage (TypeError dans sklearn.tree._tree), détecté par scripts/smoke.sh.
+scikit-learn==1.8.0
+numpy==2.3.4
+pandas==2.3.3
+scipy==1.17.0
+joblib==1.5.3
+pyarrow==23.0.0

@@ -2,3 +2,12 @@
 anthropic>=2.0            # SDK Claude (2.x : API 2026-10-21)
 feedparser>=6.0
 httpx>=0.28
+
+# Versions figées sur celles de l'entraînement (ml/reports/manifest_*.json) : un modèle joblib
+# ne se recharge que dans la version de scikit-learn qui l'a écrit (voir serving/requirements.txt).
+scikit-learn==1.8.0
+numpy==2.3.4
+pandas==2.3.3
+scipy==1.17.0
+joblib==1.5.3
+pyarrow==23.0.0

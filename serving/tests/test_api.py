@@ -45,4 +45,7 @@ def test_kaggle_lab_onnx(c):
 
 def test_validation_and_admin(c):
     assert c.post("/v1/lab/kaggle", json={"Time": 1, "Amount": -5, "V": [0] * 28}).status_code == 422
+    assert c.post("/v1/lab/kaggle", json={"Time": 1, "Amount": 5}).status_code == 422          # champ absent
+    assert c.post("/v1/lab/kaggle", json={"Time": 1, "Amount": 5, "V": [0] * 28,
+                                          "Class": 1}).status_code == 422                       # champ en trop
     assert c.post("/admin/reload", headers={"X-Admin-Token": "faux"}).status_code == 403

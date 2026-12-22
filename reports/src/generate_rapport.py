@@ -543,23 +543,26 @@ for obj in [
 
 heading(doc, 'Structure du Rapport', 3, NAVY)
 for part in [
-    'Partie I — Cadre théorique et problématique, et lien avec le cours MLOps.',
-    'Partie II — Analyse exploratoire des données (notebook).',
-    'Partie III — Modélisation et évaluation des modèles.',
-    'Partie IV — Application interactive Streamlit, corrigée.',
-    'Partie V — Application web Djib Express, conservée et modernisée.',
-    'Partie VI — Moteur antifraude hybride et chaîne MLOps.',
-    'Partie VII — Agent IA de veille sur les fraudes.',
-    'Partie VIII — Application mobile Flutter.',
-    'Partie IX — Application du cours MLOps : séances, TD et TP appliqués au projet.',
+    'Partie I — Étape 1 : contexte, besoin métier et cadre théorique.',
+    'Partie II — Étape 2 : données et analyse exploratoire.',
+    'Partie III — Étape 3 : modélisation et évaluation.',
+    'Partie IV — Étape 4 : moteur hybride, porte de qualité, registre et CI/CD.',
+    'Partie V — Étape 5 : serving, conteneurs et cluster HDFS.',
+    'Partie VI — Étape 6 : monitoring, gouvernance et reproductibilité.',
+    'Partie VII — Application web Djib Express.',
+    'Partie VIII — Application interactive Streamlit.',
+    'Partie IX — Agent IA de veille sur les fraudes.',
+    'Partie X — Application mobile Flutter.',
+    'Partie XI — Audit du cours, étape par étape.',
 ]:
     bullet(doc, part)
 
 # ============================================================================
-# PARTIE I — CADRE THÉORIQUE
+# PARTIE I — ÉTAPE 1 · CONTEXTE, BESOIN MÉTIER ET CADRE THÉORIQUE
 # ============================================================================
-section_title_page(doc, 'PARTIE I', 'Cadre Théorique et Problématique',
-                   'La fraude bancaire, l\'apprentissage non supervisé, le dataset et le MLOps')
+section_title_page(doc, 'PARTIE I', 'Étape 1 · Contexte, Besoin Métier et Cadre Théorique',
+                   "Le problème, les critères fixés avant l'entraînement, les modèles non supervisés et le jeu de données")
+colored_box(doc, 'Ce que demande le cours — Séance 1 · Fondements et cycle de vie', 'Cadrer avant de coder : un objectif métier, un critère ML et un critère métier mesurables, les contraintes (système à haut risque) et un niveau de maturité visé. Le cycle suit les étapes cadrage, données, entraînement, validation, déploiement, exploitation.')
 
 heading(doc, '1.1 La Fraude Bancaire : État des Lieux Mondial', 2, NAVY)
 body(doc, 'La fraude bancaire est l\'une des formes de criminalité financière les plus '
@@ -657,10 +660,11 @@ body(doc, 'Le comparatif des logiciels de data mining étudié en cours conclut 
      'Orange, vus en TP, servent à prototyper ; la production demande du code versionné et testé.')
 
 # ============================================================================
-# PARTIE II — NOTEBOOK
+# PARTIE II — ÉTAPE 2 · DONNÉES ET ANALYSE EXPLORATOIRE
 # ============================================================================
-section_title_page(doc, 'PARTIE II', 'Analyse Exploratoire des Données',
-                   'Notebooks Python — Exploration, validation et préparation')
+section_title_page(doc, 'PARTIE II', 'Étape 2 · Données et Analyse Exploratoire',
+                   'Exploration, contrat de données, préparation, partitions et versionnement')
+colored_box(doc, 'Ce que demande le cours — Séance 2 · Données et reproductibilité', "Décrire et explorer les données, appliquer un contrat de données qui bloque le pipeline, contrôler la qualité (complétude, validité, cohérence), choisir des partitions adaptées sans fuite, prendre l'empreinte SHA-256 des données et les versionner avec Git et DVC.")
 
 heading(doc, '2.1 Chargement et Validation du Dataset', 2, NAVY)
 body(doc, 'Le chargement accepte les deux séparateurs rencontrés (virgule du fichier Kaggle, '
@@ -721,10 +725,11 @@ body(doc, 'Toutes les valeurs (proportions, graine, hyperparamètres) sont lues 
      'générés par un script et exécutés de bout en bout, ce qui garantit qu\'ils restent à jour.')
 
 # ============================================================================
-# PARTIE III — MODÉLISATION
+# PARTIE III — ÉTAPE 3 · MODÉLISATION ET ÉVALUATION
 # ============================================================================
-section_title_page(doc, 'PARTIE III', 'Modélisation et Évaluation des Modèles',
-                   'Isolation Forest, One-Class SVM, LOF — Résultats et comparaison')
+section_title_page(doc, 'PARTIE III', 'Étape 3 · Modélisation et Évaluation',
+                   'Isolation Forest, One-Class SVM, LOF : résultats, lignes de base et comparaison')
+colored_box(doc, 'Ce que demande le cours — Séance 3 · Pipelines, tests et évaluation', "Encapsuler le prétraitement et le modèle dans un pipeline, comparer à une ligne de base, choisir des métriques adaptées au déséquilibre (PR-AUC, MCC, rappel au budget), sélectionner sur la validation, mesurer l'incertitude et la robustesse.")
 
 heading(doc, '3.1 Isolation Forest : Mise en Œuvre et Résultats', 2, NAVY)
 colored_box(doc, 'Configuration Isolation Forest',
@@ -790,7 +795,7 @@ colored_box(doc, 'Dérive temporelle',
     'Entraîné sur le premier jour et testé sur le second, le même modèle tombe à une PR-AUC de 0,033 '
     'contre 0,279 avec un découpage stratifié. Les fraudes du second jour ne ressemblent pas à celles '
     'du premier : c\'est la dérive de concept décrite en cours. D\'où le monitoring et le '
-    'ré-entraînement continu de la partie VI, et l\'agent de veille de la partie VII.',
+    'ré-entraînement continu de la partie IV, et l\'agent de veille de la partie IX.',
     bg='FFF0F0', border='8B1A1A', title_color=RED)
 
 heading(doc, '3.6 Comparaison des Méthodes et Corrections', 2, NAVY)
@@ -810,181 +815,13 @@ colored_box(doc, 'Pourquoi ces chiffres diffèrent de la version Master 1',
     bg='EBF3FB', border='1A2E4A')
 
 # ============================================================================
-# PARTIE IV — STREAMLIT
+# PARTIE IV — ÉTAPE 4 · MOTEUR HYBRIDE, PORTE DE QUALITÉ, REGISTRE ET CI/CD
 # ============================================================================
-section_title_page(doc, 'PARTIE IV', 'Application Interactive Streamlit',
-                   'Du notebook à l\'application — protocole corrigé et One-Class SVM')
+section_title_page(doc, 'PARTIE IV', 'Étape 4 · Moteur Hybride, Porte de Qualité, Registre et CI/CD',
+                   '21 règles, score hybride, quality gates, MLflow, registre v1 à v3, CI/CT')
+colored_box(doc, 'Ce que demande le cours — Séances 3, 4 et 6 · Porte de qualité, registre, CI/CD', "Une porte de qualité bloquante avec non-régression ; le suivi des expériences (MLflow) ; un registre avec versions et alias champion / candidate ; une promotion approuvée et un rollback ; l'intégration, la livraison et l'entraînement continus.")
 
-heading(doc, '4.1 Architecture et Conception de l\'Application', 2, NAVY)
-body(doc, 'L\'application Streamlit d\'origine est conservée dans le dossier streamlit/ du dépôt, '
-     'avec ses six onglets (Exploration, Modèles, Résultats, Analyse, Comparaison, Guide), sa '
-     'sidebar de configuration, ses cartes d\'interprétation automatique et son thème « Luxury '
-     'Brown ». Seul son protocole d\'évaluation a été corrigé.')
-colored_box(doc, 'Architecture de l\'Application',
-    'Technologie : Streamlit 1.54 (Python)\n'
-    'Librairies : scikit-learn, Pandas, NumPy, Matplotlib, Seaborn\n'
-    'Structure : 6 onglets thématiques + sidebar de configuration\n'
-    'Modèles : Isolation Forest, LOF et, nouveau, One-Class SVM\n'
-    'Design : palette « Luxury Brown » — tons chocolat, crème et or',
-    bg='EBF3FB', border='1A2E4A')
-add_img(doc, og('streamlit_1.png'), width=5.8,
-        caption='Application Streamlit — page d\'accueil et sidebar de configuration (interface d\'origine)')
-
-heading(doc, '4.2 Corrections du Protocole d\'Évaluation', 2, NAVY)
-data_table(doc, ['Avant', 'Maintenant'], [
-    ('Scaler ajusté sur tout le jeu, puis découpage', 'Découpage d\'abord, scaler ajusté sur le train'),
-    ('Contamination calculée avec les étiquettes', 'Contamination = valeur du curseur'),
-    ('Métriques sur tout le jeu, train compris', 'Métriques sur le jeu de test seulement'),
-    ('LOF sur un échantillon, IF sur tout le jeu', 'Les deux évalués sur le même test (LOF novelty=True)'),
-    ('ROC-AUC sur la prédiction 0/1', 'ROC-AUC sur le score continu'),
-    ('Étiquettes décalées après suppression des lignes vides', 'Masque commun à X et y'),
-], left_cols=(0, 1))
-
-heading(doc, '4.3 Onglets Exploration et Analyse', 2, NAVY)
-add_img(doc, og('streamlit_2.png'), width=5.8,
-        caption='Onglet Exploration : distribution des classes avec interprétation automatique')
-add_img(doc, og('streamlit_5.png'), width=5.8,
-        caption='Onglet Analyse : profil moyen des anomalies et importance des variables')
-body(doc, 'Ces onglets ne dépendent pas du protocole d\'évaluation : ils sont inchangés. Les '
-     'captures montrent l\'interface d\'origine.')
-
-heading(doc, '4.4 Onglet Résultats — Métriques sur le Jeu de Test', 2, NAVY)
-add_img(doc, a('streamlit_resultats.png'), width=6.0,
-        caption='Onglet Résultats après correction : métriques, matrice de confusion et scores sur le jeu de test')
-body(doc, 'Vérifiée sur un échantillon de 20 000 transactions, l\'application calcule désormais ses '
-     'métriques sur 1 501 transactions de test (6 fraudes) jamais vues à l\'entraînement : précision '
-     '0,60, rappel 0,50 et ROC-AUC 0,992 pour l\'Isolation Forest, ROC-AUC 0,971 pour le One-Class '
-     'SVM. Avec si peu de fraudes de test, ces chiffres varient d\'un échantillon à l\'autre : '
-     'l\'application sert à explorer, les chiffres de référence sont ceux de la partie III.')
-
-heading(doc, '4.5 Guide du Projet — Contexte Intégré', 2, NAVY)
-add_img(doc, og('streamlit_7.png'), width=5.8,
-        caption='Onglet Guide du projet : contexte, problématique et dataset')
-body(doc, 'L\'onglet Guide reste la documentation intégrée de l\'application. Le fichier '
-     'streamlit/README.md liste les corrections et la commande de lancement (streamlit run '
-     'streamlit/app.py).')
-
-# ============================================================================
-# PARTIE V — APPLICATION WEB DJIB EXPRESS
-# ============================================================================
-section_title_page(doc, 'PARTIE V', 'Application Web Djib Express',
-                   'La banque digitale de Djibouti, conservée, modernisée et réellement protégée par l\'IA')
-
-heading(doc, '5.1 Contexte et Motivation', 2, NAVY)
-body(doc, 'La République de Djibouti connaît une transformation numérique rapide, '
-     'portée notamment par le développement des services de mobile money. Waafi, '
-     'D-Money, Saba Money et CAC Bank ont démocratisé l\'accès aux transferts d\'argent, '
-     'mais ces plateformes restent exposées à des risques de fraude croissants, en '
-     'l\'absence de systèmes de détection intelligents adaptés au contexte local.')
-colored_box(doc, 'Ce qui a été conservé, ce qui a été ajouté',
-    'Conservé : les applications Django (accounts, transactions, admin_panel), les URL, les pages, '
-    'les textes, les images, les wallets et l\'identifiant DjibXXXXX. Une '
-    'migration de données met à niveau une base existante sans perte.\n\n'
-    'Ajouté : la vérification de chaque opération avant le débit, le récapitulatif avant envoi, des alertes '
-    'à trois issues, un menu MLOps dans le Centre de Contrôle, une API REST pour le mobile et un '
-    'design entièrement refait, en violet et blanc.',
-    bg='1A2E4A', border='C8A020', title_color=GOLD)
-
-heading(doc, '5.2 Architecture Technique', 2, NAVY)
-colored_box(doc, 'Stack Technologique',
-    'Framework : Django 6 (Python 3.13) et Django REST Framework (API v1 par jeton)\n'
-    'Base de données : SQLite (développement) / PostgreSQL (production, docker-compose)\n'
-    'Frontend : gabarits Django, CSS sur mesure (Plus Jakarta Sans), Chart.js\n'
-    'IA : paquet fraudml partagé (règles, features, modèle Isolation Forest comportemental)\n'
-    'Scoring externe : service FastAPI optionnel, export ONNX\n'
-    'Serveur : Gunicorn dans une image Docker',
-    bg='EBF3FB', border='1A2E4A')
-for app in [
-    'accounts/ : utilisateurs, authentification, profils, appareils et historique de connexion',
-    'transactions/ : transferts, dépôts, retraits, historique, reçus',
-    'fraud/ : nouveau — évaluation des risques, versions des règles, registre, monitoring, veille',
-    'admin_panel/ : Centre de Contrôle, alertes IA, menu MLOps',
-    'api/ : API REST v1 utilisée par l\'application Flutter et l\'agent',
-]:
-    bullet(doc, app)
-
-heading(doc, '5.3 Page d\'Accueil et Présentation de la Plateforme', 2, NAVY)
-add_img(doc, a('site_landing.png'), width=5.8,
-        caption='Djib Express : page d\'accueil « Votre argent circule, en toute sécurité »')
-body(doc, 'La page d\'accueil d\'origine est conservée, texte compris, sous un design entièrement refait '
-     'dans l\'esprit des applications bancaires : fond blanc lavande, violet roi (#5B2BE0) et lilas, '
-     'un grand bandeau violet qui porte le titre, des cartes blanches qui le chevauchent et la police '
-     'Plus Jakarta Sans. Un thème nuit est proposé, et chaque page s\'adapte au téléphone.')
-add_img(doc, a('site_landing_wallets.png'), width=5.8,
-        caption='Section compatibilité : dépôts et retraits via Waafi, Saba Money, CAC Bank et D-Money')
-add_img(doc, a('site_landing_services.png'), width=5.8,
-        caption='Section services : envoi par identifiant Djib, dépôts et retraits via les wallets, reçus, notifications')
-add_img(doc, a('site_landing_about.png'), width=5.5,
-        caption='Section « Pourquoi choisir DJIB ? »')
-add_img(doc, a('site_landing_faq.png'), width=5.5,
-        caption='Section FAQ')
-
-heading(doc, '5.4 Système d\'Authentification et Gestion des Comptes', 2, NAVY)
-add_img(doc, a('site_login.png'), width=5.5, caption='Page de connexion')
-add_img(doc, a('site_register.png'), width=5.5, caption='Page de création de compte')
-body(doc, 'La connexion se fait par email et mot de passe. Chaque connexion enregistre l\'appareil '
-     'et le résultat (succès ou échec) : ces informations alimentent les règles de prise de contrôle '
-     'de compte (nouvel appareil, échecs répétés). À l\'inscription, l\'identifiant unique au format '
-     'DjibXXXXX est généré automatiquement.')
-
-heading(doc, '5.5 Espace Client : Tableau de Bord et Opérations', 2, NAVY)
-add_img(doc, a('site_dashboard.png'), width=5.8,
-        caption='Tableau de bord client : solde, opérations en cours et transactions récentes')
-heading(doc, 'Transfert : récapitulatif et contrôle invisible', 3, ACCENT)
-add_img(doc, a('site_transfer.png'), width=5.8,
-        caption='Transfert : identifiant, montant et récapitulatif (destinataire, frais, solde après envoi)')
-body(doc, 'Côté client, l\'application parle de sécurité, jamais de fraude ni de score. Pendant la '
-     'saisie, le nom du titulaire s\'affiche pour que le client vérifie le destinataire, et le '
-     'récapitulatif donne le montant, les frais (gratuits) et le solde après envoi. À la confirmation, '
-     'le moteur évalue l\'opération côté serveur, avant le débit : autoriser, réserver les fonds pour '
-     'vérification ou refuser. Une opération réservée apparaît au client comme « en cours de traitement, '
-     'fonds à l\'abri ».')
-heading(doc, 'Dépôt et retrait', 3, ACCENT)
-add_img(doc, a('site_deposit.png'), width=5.8,
-        caption='Demande de dépôt : choix du wallet, numéro Djib à créditer, montant et capture du transfert')
-add_img(doc, a('site_withdraw.png'), width=5.8,
-        caption='Demande de retrait : le montant est mis de côté jusqu\'à la décision de l\'administrateur')
-body(doc, 'Le processus de dépôt d\'origine est conservé et la capture d\'écran du transfert devient '
-     'obligatoire. Les retraits passent aussi par le moteur de risque : un retrait éclair juste après '
-     'un dépôt (encaissement de fonds volés) est mis en vérification.')
-heading(doc, 'Historique et sécurité', 3, ACCENT)
-add_img(doc, a('site_history.png'), width=5.8,
-        caption='Historique des transactions : envoyés, reçus, dépôts, retraits et leur statut')
-add_img(doc, a('site_alerts.png'), width=5.5,
-        caption='Page Sécurité : alertes du client et conseils')
-
-heading(doc, '5.6 Espace Administrateur : Centre de Contrôle', 2, NAVY)
-add_img(doc, a('risk_overview.png'), width=5.8,
-        caption='Centre de Contrôle : indicateurs, alertes ouvertes, opérations en attente, propositions de règles')
-body(doc, 'Le Centre de Contrôle d\'origine (dépôts, retraits, utilisateurs, alertes, transactions) '
-     'est conservé. Les indicateurs incluent maintenant le montant réservé en attente de décision et '
-     'le nombre de règles proposées par l\'agent de veille.')
-heading(doc, 'Gestion des dépôts, des retraits et des utilisateurs', 3, ACCENT)
-add_img(doc, a('admin_deposits.png'), width=5.8,
-        caption='Gestion des dépôts : comparaison de la capture au montant et au numéro, crédit atomique')
-add_img(doc, a('admin_withdrawals.png'), width=5.5,
-        caption='Gestion des retraits')
-add_img(doc, a('admin_users.png'), width=5.8,
-        caption='Gestion des utilisateurs : recherche, soldes, alertes, blocage manuel')
-heading(doc, 'Alertes IA et décision de l\'administrateur', 3, ACCENT)
-add_img(doc, a('admin_alerts.png'), width=5.8,
-        caption='Alertes IA : priorité, client, opération, règles déclenchées, score et décision du moteur')
-add_img(doc, a('risk_case.png'), width=5.8,
-        caption='Détail d\'une alerte : explication du score et trois décisions possibles')
-body(doc, 'Une alerte se tranche en trois issues : fraude confirmée (l\'émetteur est remboursé, le '
-     'destinataire passe sur liste de surveillance), faux positif (le transfert est libéré) ou '
-     'escalade (les fonds restent réservés). Chaque décision devient une étiquette pour le prochain '
-     'entraînement : c\'est la boucle de retour du cours.')
-add_img(doc, a('admin_transactions.png'), width=5.8,
-        caption='Toutes les transactions avec leur statut et leur score de risque')
-
-# ============================================================================
-# PARTIE VI — MOTEUR ANTIFRAUDE ET MLOPS
-# ============================================================================
-section_title_page(doc, 'PARTIE VI', 'Moteur Antifraude Hybride et Chaîne MLOps',
-                   '21 règles robustes, score hybride, registre, CI/CT et monitoring')
-
-heading(doc, '6.1 Des 7 Règles d\'Origine aux 21 Règles Robustes', 2, NAVY)
+heading(doc, '4.1 Des 7 Règles d\'Origine aux 21 Règles Robustes', 2, NAVY)
 body(doc, 'Le moteur d\'origine combinait 7 règles par une moyenne pondérée, avec un seuil de '
      'signalement à 0,45 et un blocage automatique du compte à 0,70. Ce moteur avait trois limites : '
      'une règle forte était diluée par la moyenne, le compte entier était bloqué sans décision '
@@ -1026,7 +863,7 @@ data_table(doc, ['ID', 'Règle', 'Catégorie', 'Poids', 'Action'], [
 add_img(doc, a('admin_rules.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : règles actives, conditions, déclenchements sur 7 jours, activation')
 
-heading(doc, '6.2 Score Hybride et Pré-autorisation', 2, NAVY)
+heading(doc, '4.2 Score Hybride et Pré-autorisation', 2, NAVY)
 formula_p = doc.add_paragraph()
 formula_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 fr = formula_p.add_run('risque = 1 − (1 − score_règles) × (1 − 0,5 × score_ML)')
@@ -1054,18 +891,18 @@ body(doc, 'Les règles couvrent parfaitement le SIM-swap, les arnaques et les re
 add_img(doc, fg('djib_decisions.png'), width=6.0,
         caption='Précision et rappel des alertes par approche, et répartition des décisions du moteur hybride')
 
-heading(doc, '6.3 Registre de Modèles et Quality Gates', 2, NAVY)
+heading(doc, '4.3 Registre de Modèles et Quality Gates', 2, NAVY)
 body(doc, 'Chaque entraînement enregistre une version du modèle avec ses métriques, ses '
      'hyperparamètres, l\'empreinte des données, le commit git et une model card. Une version doit '
      'franchir la porte de qualité : contrat de données respecté, PR-AUC ≥ 0,25 et ROC-AUC ≥ 0,90 '
      'sur Kaggle, rappel ≥ 0,60 au budget sur Djib, strictement meilleure que la ligne de base, '
      'non-régression (Δ ≥ −0,02 contre le champion) et perte de robustesse ≤ 0,05. Elle devient alors '
      'candidate : elle tourne en shadow, note chaque opération sans décider, et ne passe en production '
-     'qu\'après une approbation justifiée (Partie IX).')
+     'qu\'après une approbation justifiée (Partie XI).')
 add_img(doc, a('admin_models.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : registre des modèles, étapes, métriques, promotion et retour arrière')
 
-heading(doc, '6.4 Intégration, Entraînement et Livraison Continus', 2, NAVY)
+heading(doc, '4.4 Intégration, Entraînement et Livraison Continus', 2, NAVY)
 data_table(doc, ['Pipeline', 'Contenu'], [
     ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 24 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
     ('CT (ct.yml)', 'Chaque semaine ou à la demande de l\'agent : données → validation → entraînement → quality gates → registre'),
@@ -1077,7 +914,7 @@ body(doc, 'Le service FastAPI expose le même moteur (model-as-a-service). Il re
      'avec scikit-learn : 3·10⁻⁷). Latence mesurée en production simulée : 30 ms en médiane, 48 ms au '
      '95ᵉ centile.')
 
-heading(doc, '6.5 Monitoring de la Dérive', 2, NAVY)
+heading(doc, '4.5 Monitoring de la Dérive', 2, NAVY)
 add_img(doc, a('risk_monitoring.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : PSI par variable, taux d\'alertes, latence et précision des alertes')
 body(doc, 'Le PSI (Population Stability Index) compare la distribution récente de chaque variable '
@@ -1086,7 +923,7 @@ body(doc, 'Le PSI (Population Stability Index) compare la distribution récente 
      'précède souvent la model drift, mesurée par la précision des alertes confirmées par les '
      'administrateurs.')
 
-heading(doc, '6.6 IA à Haut Risque, Tests et Qualité', 2, NAVY)
+heading(doc, '4.6 IA à Haut Risque, Tests et Qualité', 2, NAVY)
 body(doc, 'Bloquer un portefeuille revient à priver quelqu\'un de son argent : le cours range ce type '
      'de système parmi les IA à haut risque. Nous en tirons quatre règles : aucun blocage de compte '
      'automatique (seul un humain bloque un compte), une explication pour chaque alerte, des tests '
@@ -1099,13 +936,288 @@ data_table(doc, ['Suite de tests', 'Nombre', 'Ce qui est vérifié'], [
     ('agent/tests', '5', 'Sortie de Claude filtrée, refus, pertinence, garde-fou de faux positifs, boucle complète'),
 ], left_cols=(2,))
 
-# ============================================================================
-# PARTIE VII — AGENT IA DE VEILLE
-# ============================================================================
-section_title_page(doc, 'PARTIE VII', 'Agent IA de Veille sur les Fraudes',
-                   'Lire les nouvelles méthodes de fraude et mettre à jour règles, modèles et applications')
 
-heading(doc, '7.1 Principe et Boucle de l\'Agent', 2, NAVY)
+SERVING_STATUS = ("L'image djib-serving a été construite puis testée sur le poste par scripts/smoke.sh, le même script que la CI : service prêt en 9 secondes avec le modèle v2 en production, la v3 en shadow et le modèle ONNX ; requête nominale acceptée ; montant négatif refusé avec une erreur 422. Ce test a d'abord échoué, et c'était utile : l'image installait scikit-learn 1.10 alors que le modèle a été écrit avec la version 1.8.0, et le service plantait au chargement. Les versions de l'entraînement, déjà notées dans les manifestes, sont maintenant figées dans les trois images. La pile docker compose complète (PostgreSQL, site, agent) n'a pas été démarrée sur ce poste.")
+MLFLOW_STATUS = ('Le suivi MLflow passe aussi en mode serveur : le service mlflow du même fichier compose (image officielle ghcr.io/mlflow/mlflow v3.1.1, port 5000) a démarré sur le poste, et un run envoyé depuis la machine hôte y a été enregistré puis relu (22/12/2026). Les entraînements de référence restent dans la base locale ml/mlflow.db ; pointer MLFLOW_TRACKING_URI vers http://localhost:5000 suffit pour les partager.')
+# ============================================================================
+# PARTIE V — ÉTAPE 5 · SERVING, CONTENEURS ET CLUSTER HDFS
+# ============================================================================
+section_title_page(doc, 'PARTIE V', 'Étape 5 · Serving, Conteneurs et Cluster HDFS',
+                   'Servir le modèle par API, l\'empaqueter dans Docker, distribuer les données sur HDFS')
+colored_box(doc, 'Ce que demande le cours — Séance 5 · Serving et conteneurs',
+            'Servir le pipeline par une API HTTP avec un contrat (FastAPI, Pydantic, /health, erreurs 422), charger '
+            'le modèle une seule fois sans réentraîner, empaqueter dans une image Docker non-root avec '
+            '.dockerignore et sonde de santé, composer les services et mesurer la latence p95.')
+
+heading(doc, '5.1 Le Service de Scoring et son Contrat', 2, NAVY)
+body(doc, 'Le service FastAPI (serving/app.py) charge au démarrage le modèle en production et le modèle en shadow '
+     'depuis le registre, puis expose /health, /v1/score (features Djib vers score, décision et règles '
+     'déclenchées) et /v1/lab/kaggle (Isolation Forest exporté en ONNX). Le contrat Pydantic borne les valeurs '
+     'et, depuis cette version, refuse tout champ inconnu (extra="forbid") : un corps invalide reçoit une '
+     'erreur 422. Les tests vérifient la requête nominale, un montant négatif, un champ absent et un champ '
+     'en trop.')
+data_table(doc, ['Exigence du TP 5', 'Dans le projet'], [
+    ['API FastAPI + Pydantic, /health', 'serving/app.py : /health, /v1/score, /v1/lab/kaggle, /admin/reload'],
+    ['Valeurs bornées, extras interdits', 'Field(ge=0), V de 28 valeurs exactement, extra="forbid"'],
+    ['Modèle chargé une fois', 'lifespan FastAPI ; aucun entraînement au démarrage'],
+    ['Tests TestClient (200 / 422)', 'serving/tests/test_api.py : 4 tests'],
+    ['Dockerfile non-root, .dockerignore', 'infra/docker/Dockerfile.serving (utilisateur djib, HEALTHCHECK)'],
+    ['Composition', 'docker-compose.yml : PostgreSQL, scoring, site, agent'],
+], left_cols=(0, 1), weights=[1.1, 1.9])
+body(doc, SERVING_STATUS)
+
+heading(doc, '5.2 Un Cluster HDFS pour les Données et les Modèles', 2, NAVY)
+body(doc, 'HDFS ne figure pas dans les six séances, mais il montre où vivraient les données d\'un opérateur '
+     'mobile money qui dépassent un disque. Le fichier infra/hdfs/docker-compose.hdfs.yml démarre l\'image '
+     'officielle apache/hadoop 3.4.1 : un NameNode, qui garde l\'arborescence et la carte des blocs, et deux '
+     'DataNodes, qui stockent les blocs. Avec une réplication de 2, chaque bloc existe sur les deux DataNodes : '
+     'la perte de l\'un ne perd aucune donnée. DVC reste la référence des versions ; HDFS en est une copie '
+     'distribuée et contrôlée.')
+body(doc, 'La tâche hdfs-load dépose les données brutes, préparées et synthétiques, les artefacts du registre '
+     '(v1 à v3) et les rapports, puis relit chaque fichier depuis le cluster et compare son SHA-256 à '
+     'l\'original et aux manifestes d\'entraînement.')
+data_table(doc, ['Vérification sur le poste (22/12/2026)', 'Résultat'], [
+    ['DataNodes vivants', '2 sur 2'],
+    ['Fichiers chargés puis relus identiques', '26 sur 26, 0 en échec'],
+    ['Données comparées aux manifestes', 'CSV brut, Parquet préparé, jeu Djib : SHA-256 identiques'],
+    ['État du système de fichiers (fsck)', 'HEALTHY : 27 blocs, réplication moyenne 2,0, aucun bloc sous-répliqué'],
+    ['Artefact djib-behavior v1, v2, v3', 'même SHA-256 : réentraînement identique octet pour octet'],
+], left_cols=(0, 1), weights=[1.3, 1.7])
+
+heading(doc, '5.3 Une Tâche Lancée sur les Données du Cluster', 2, NAVY)
+body(doc, 'La commande python -m fraudml.hdfs_io batch lit les transactions Djib depuis HDFS (WebHDFS), vérifie '
+     'leur empreinte contre le manifeste, applique le contrat de données, note la fenêtre de test avec le '
+     'modèle en production, puis réécrit les scores et un résumé dans /djib/scores/ sur le cluster. Le '
+     'résultat reproduit exactement la PR-AUC mesurée à l\'entraînement.')
+data_table(doc, ['Indicateur', 'Valeur'], [
+    ['Source', '/djib/synthetic/djib_transactions.parquet (SHA-256 = manifeste)'],
+    ['Opérations notées', '23 289 (30 % les plus récentes)'],
+    ['Modèle et règles', 'djib-behavior v2 (production), règles 2026.12.20-1'],
+    ['Décisions', 'autoriser 22 586 · revue 356 · retenir 261 · refuser 86'],
+    ['PR-AUC obtenue / à l\'entraînement', '0,8242 / 0,8242 : reproduite'],
+    ['Durée', '35,5 s'],
+], left_cols=(0, 1), weights=[1.1, 1.9])
+heading(doc, '5.4 Un Serveur MLflow Partagé', 2, NAVY)
+body(doc, MLFLOW_STATUS)
+
+# ============================================================================
+# PARTIE VI — ÉTAPE 6 · MONITORING, GOUVERNANCE ET REPRODUCTIBILITÉ
+# ============================================================================
+section_title_page(doc, 'PARTIE VI', 'Étape 6 · Monitoring, Gouvernance et Reproductibilité',
+                   'Surveiller l\'application en temps réel, tracer les décisions, rejouer chaque résultat')
+colored_box(doc, 'Ce que demande le cours — Séances 1, 4 et 6 · Exploitation',
+            'Surveiller à quatre niveaux (service, données, modèle, métier), détecter la dérive, répondre aux '
+            'incidents par un rollback, gouverner (accès, traçabilité, audit) et rendre chaque résultat '
+            'reproductible. Ces exigences sont devenues quatre pages du Centre de contrôle, section « Pilotage MLOps ».')
+
+heading(doc, '6.1 Surveillance en Temps Réel', 2, NAVY)
+body(doc, 'La page Temps réel se met à jour toutes les 3 secondes par un flux JSON. Elle montre les clients en '
+     'ligne (vus depuis moins de 5 minutes, grâce à un champ de présence mis à jour par le middleware), les '
+     'opérations et le volume de la dernière heure, les décisions du moteur (autoriser, revue, retenir, '
+     'refuser), la latence p95 du scoring, les connexions échouées, les alertes ouvertes, un graphique des '
+     'opérations par minute et un flux d\'événements (opérations, connexions, alertes). Le tableau des clients '
+     'actifs donne leur canal (site ou application), leur page, leurs opérations et leur dernière décision.')
+add_img(doc, a('admin_live.png'), 6.2, 'Page Temps réel : clients en ligne, décisions et flux d\'événements')
+body(doc, 'Elle complète la page Monitoring, qui suit la dérive : PSI de chaque feature et des scores contre la '
+     'référence du champion, précision des alertes confirmées, diagnostic d\'incident et rollback.')
+
+heading(doc, '6.2 Modèles, Versions et Métriques Expliqués', 2, NAVY)
+body(doc, 'La page Modèles et métriques réunit le benchmark Kaggle (cinq modèles, avec le principe de chacun), le '
+     'moteur Djib (règles seules, modèle seul, hybride), le test de McNemar, les versions v1 à v3 du registre '
+     'avec leur état, et la définition de 17 métriques : ce que chacune mesure et pourquoi nous l\'utilisons.')
+add_img(doc, a('admin_metrics.png'), 6.2, 'Page Modèles et métriques : benchmark, moteur livré et registre')
+
+heading(doc, '6.3 Gouvernance', 2, NAVY)
+body(doc, 'La page Gouvernance rend visibles la politique de promotion (candidate, shadow, approbation, '
+     'production), les seuils de la porte de qualité, les comptes qui ont le droit de décider, le journal '
+     'des événements du registre (avec approbateur et justification), les versions des règles, les verdicts '
+     'sur les alertes et les fiches des modèles en production (usage prévu, limites). La promotion '
+     'automatique est désactivée : aucun modèle ne passe en production sans décision humaine.')
+add_img(doc, a('admin_governance.png'), 6.2, 'Page Gouvernance : politique, seuils, rôles et journal')
+
+heading(doc, '6.4 Reproductibilité', 2, NAVY)
+body(doc, 'La page Reproductibilité affiche, pour chaque entraînement, le commit, les données (chemin et '
+     'SHA-256), le contrat, le découpage, la graine, l\'environnement (versions des bibliothèques), les '
+     'scores des 5 graines et l\'intervalle bootstrap. Elle liste aussi les artefacts du registre et les '
+     'étapes de dvc.lock avec l\'empreinte de leurs entrées et sorties. Un bouton recalcule le SHA-256 de '
+     'chaque artefact pour contrôler son intégrité.')
+add_img(doc, a('admin_reproducibility.png'), 6.2, 'Page Reproductibilité : manifestes, graines et artefacts')
+# ============================================================================
+# PARTIE VII — APPLICATION WEB DJIB EXPRESS
+# ============================================================================
+section_title_page(doc, 'PARTIE VII', 'Application Web Djib Express',
+                   'La banque digitale : espace client et centre de contrôle')
+
+heading(doc, '7.1 Contexte et Motivation', 2, NAVY)
+body(doc, 'La République de Djibouti connaît une transformation numérique rapide, '
+     'portée notamment par le développement des services de mobile money. Waafi, '
+     'D-Money, Saba Money et CAC Bank ont démocratisé l\'accès aux transferts d\'argent, '
+     'mais ces plateformes restent exposées à des risques de fraude croissants, en '
+     'l\'absence de systèmes de détection intelligents adaptés au contexte local.')
+colored_box(doc, 'Ce qui a été conservé, ce qui a été ajouté',
+    'Conservé : les applications Django (accounts, transactions, admin_panel), les URL, les pages, '
+    'les textes, les images, les wallets et l\'identifiant DjibXXXXX. Une '
+    'migration de données met à niveau une base existante sans perte.\n\n'
+    'Ajouté : la vérification de chaque opération avant le débit, le récapitulatif avant envoi, des alertes '
+    'à trois issues, un menu MLOps dans le Centre de Contrôle, une API REST pour le mobile et un '
+    'design entièrement refait, en violet et blanc.',
+    bg='1A2E4A', border='C8A020', title_color=GOLD)
+
+heading(doc, '7.2 Architecture Technique', 2, NAVY)
+colored_box(doc, 'Stack Technologique',
+    'Framework : Django 6 (Python 3.13) et Django REST Framework (API v1 par jeton)\n'
+    'Base de données : SQLite (développement) / PostgreSQL (production, docker-compose)\n'
+    'Frontend : gabarits Django, CSS sur mesure (Plus Jakarta Sans), Chart.js\n'
+    'IA : paquet fraudml partagé (règles, features, modèle Isolation Forest comportemental)\n'
+    'Scoring externe : service FastAPI optionnel, export ONNX\n'
+    'Serveur : Gunicorn dans une image Docker',
+    bg='EBF3FB', border='1A2E4A')
+for app in [
+    'accounts/ : utilisateurs, authentification, profils, appareils et historique de connexion',
+    'transactions/ : transferts, dépôts, retraits, historique, reçus',
+    'fraud/ : nouveau — évaluation des risques, versions des règles, registre, monitoring, veille',
+    'admin_panel/ : Centre de Contrôle, alertes IA, menu MLOps',
+    'api/ : API REST v1 utilisée par l\'application Flutter et l\'agent',
+]:
+    bullet(doc, app)
+
+heading(doc, '7.3 Page d\'Accueil et Présentation de la Plateforme', 2, NAVY)
+add_img(doc, a('site_landing.png'), width=5.8,
+        caption='Djib Express : page d\'accueil « Votre argent circule, en toute sécurité »')
+body(doc, 'La page d\'accueil d\'origine est conservée, texte compris, sous un design entièrement refait '
+     'dans l\'esprit des applications bancaires : fond blanc lavande, violet roi (#5B2BE0) et lilas, '
+     'un grand bandeau violet qui porte le titre, des cartes blanches qui le chevauchent et la police '
+     'Plus Jakarta Sans. Un thème nuit est proposé, et chaque page s\'adapte au téléphone.')
+add_img(doc, a('site_landing_wallets.png'), width=5.8,
+        caption='Section compatibilité : dépôts et retraits via Waafi, Saba Money, CAC Bank et D-Money')
+add_img(doc, a('site_landing_services.png'), width=5.8,
+        caption='Section services : envoi par identifiant Djib, dépôts et retraits via les wallets, reçus, notifications')
+add_img(doc, a('site_landing_about.png'), width=5.5,
+        caption='Section « Pourquoi choisir DJIB ? »')
+add_img(doc, a('site_landing_faq.png'), width=5.5,
+        caption='Section FAQ')
+
+heading(doc, '7.4 Système d\'Authentification et Gestion des Comptes', 2, NAVY)
+add_img(doc, a('site_login.png'), width=5.5, caption='Page de connexion')
+add_img(doc, a('site_register.png'), width=5.5, caption='Page de création de compte')
+body(doc, 'La connexion se fait par email et mot de passe. Chaque connexion enregistre l\'appareil '
+     'et le résultat (succès ou échec) : ces informations alimentent les règles de prise de contrôle '
+     'de compte (nouvel appareil, échecs répétés). À l\'inscription, l\'identifiant unique au format '
+     'DjibXXXXX est généré automatiquement.')
+
+heading(doc, '7.5 Espace Client : Tableau de Bord et Opérations', 2, NAVY)
+add_img(doc, a('site_dashboard.png'), width=5.8,
+        caption='Tableau de bord client : solde, opérations en cours et transactions récentes')
+heading(doc, 'Transfert : récapitulatif et contrôle invisible', 3, ACCENT)
+add_img(doc, a('site_transfer.png'), width=5.8,
+        caption='Transfert : identifiant, montant et récapitulatif (destinataire, frais, solde après envoi)')
+body(doc, 'Côté client, l\'application parle de sécurité, jamais de fraude ni de score. Pendant la '
+     'saisie, le nom du titulaire s\'affiche pour que le client vérifie le destinataire, et le '
+     'récapitulatif donne le montant, les frais (gratuits) et le solde après envoi. À la confirmation, '
+     'le moteur évalue l\'opération côté serveur, avant le débit : autoriser, réserver les fonds pour '
+     'vérification ou refuser. Une opération réservée apparaît au client comme « en cours de traitement, '
+     'fonds à l\'abri ».')
+heading(doc, 'Dépôt et retrait', 3, ACCENT)
+add_img(doc, a('site_deposit.png'), width=5.8,
+        caption='Demande de dépôt : choix du wallet, numéro Djib à créditer, montant et capture du transfert')
+add_img(doc, a('site_withdraw.png'), width=5.8,
+        caption='Demande de retrait : le montant est mis de côté jusqu\'à la décision de l\'administrateur')
+body(doc, 'Le processus de dépôt d\'origine est conservé et la capture d\'écran du transfert devient '
+     'obligatoire. Les retraits passent aussi par le moteur de risque : un retrait éclair juste après '
+     'un dépôt (encaissement de fonds volés) est mis en vérification.')
+heading(doc, 'Historique et sécurité', 3, ACCENT)
+add_img(doc, a('site_history.png'), width=5.8,
+        caption='Historique des transactions : envoyés, reçus, dépôts, retraits et leur statut')
+add_img(doc, a('site_alerts.png'), width=5.5,
+        caption='Page Sécurité : alertes du client et conseils')
+
+heading(doc, '7.6 Espace Administrateur : Centre de Contrôle', 2, NAVY)
+add_img(doc, a('risk_overview.png'), width=5.8,
+        caption='Centre de Contrôle : indicateurs, alertes ouvertes, opérations en attente, propositions de règles')
+body(doc, 'Le Centre de Contrôle d\'origine (dépôts, retraits, utilisateurs, alertes, transactions) '
+     'est conservé. Les indicateurs incluent maintenant le montant réservé en attente de décision et '
+     'le nombre de règles proposées par l\'agent de veille.')
+heading(doc, 'Gestion des dépôts, des retraits et des utilisateurs', 3, ACCENT)
+add_img(doc, a('admin_deposits.png'), width=5.8,
+        caption='Gestion des dépôts : comparaison de la capture au montant et au numéro, crédit atomique')
+add_img(doc, a('admin_withdrawals.png'), width=5.5,
+        caption='Gestion des retraits')
+add_img(doc, a('admin_users.png'), width=5.8,
+        caption='Gestion des utilisateurs : recherche, soldes, alertes, blocage manuel')
+heading(doc, 'Alertes IA et décision de l\'administrateur', 3, ACCENT)
+add_img(doc, a('admin_alerts.png'), width=5.8,
+        caption='Alertes IA : priorité, client, opération, règles déclenchées, score et décision du moteur')
+add_img(doc, a('risk_case.png'), width=5.8,
+        caption='Détail d\'une alerte : explication du score et trois décisions possibles')
+body(doc, 'Une alerte se tranche en trois issues : fraude confirmée (l\'émetteur est remboursé, le '
+     'destinataire passe sur liste de surveillance), faux positif (le transfert est libéré) ou '
+     'escalade (les fonds restent réservés). Chaque décision devient une étiquette pour le prochain '
+     'entraînement : c\'est la boucle de retour du cours.')
+add_img(doc, a('admin_transactions.png'), width=5.8,
+        caption='Toutes les transactions avec leur statut et leur score de risque')
+
+# ============================================================================
+# PARTIE VIII — APPLICATION INTERACTIVE STREAMLIT
+# ============================================================================
+section_title_page(doc, 'PARTIE VIII', 'Application Interactive Streamlit',
+                   "Du notebook à l'application, protocole corrigé")
+
+heading(doc, '8.1 Architecture et Conception de l\'Application', 2, NAVY)
+body(doc, 'L\'application Streamlit d\'origine est conservée dans le dossier streamlit/ du dépôt, '
+     'avec ses six onglets (Exploration, Modèles, Résultats, Analyse, Comparaison, Guide), sa '
+     'sidebar de configuration, ses cartes d\'interprétation automatique et son thème « Luxury '
+     'Brown ». Seul son protocole d\'évaluation a été corrigé.')
+colored_box(doc, 'Architecture de l\'Application',
+    'Technologie : Streamlit 1.54 (Python)\n'
+    'Librairies : scikit-learn, Pandas, NumPy, Matplotlib, Seaborn\n'
+    'Structure : 6 onglets thématiques + sidebar de configuration\n'
+    'Modèles : Isolation Forest, LOF et, nouveau, One-Class SVM\n'
+    'Design : palette « Luxury Brown » — tons chocolat, crème et or',
+    bg='EBF3FB', border='1A2E4A')
+add_img(doc, og('streamlit_1.png'), width=5.8,
+        caption='Application Streamlit — page d\'accueil et sidebar de configuration (interface d\'origine)')
+
+heading(doc, '8.2 Corrections du Protocole d\'Évaluation', 2, NAVY)
+data_table(doc, ['Avant', 'Maintenant'], [
+    ('Scaler ajusté sur tout le jeu, puis découpage', 'Découpage d\'abord, scaler ajusté sur le train'),
+    ('Contamination calculée avec les étiquettes', 'Contamination = valeur du curseur'),
+    ('Métriques sur tout le jeu, train compris', 'Métriques sur le jeu de test seulement'),
+    ('LOF sur un échantillon, IF sur tout le jeu', 'Les deux évalués sur le même test (LOF novelty=True)'),
+    ('ROC-AUC sur la prédiction 0/1', 'ROC-AUC sur le score continu'),
+    ('Étiquettes décalées après suppression des lignes vides', 'Masque commun à X et y'),
+], left_cols=(0, 1))
+
+heading(doc, '8.3 Onglets Exploration et Analyse', 2, NAVY)
+add_img(doc, og('streamlit_2.png'), width=5.8,
+        caption='Onglet Exploration : distribution des classes avec interprétation automatique')
+add_img(doc, og('streamlit_5.png'), width=5.8,
+        caption='Onglet Analyse : profil moyen des anomalies et importance des variables')
+body(doc, 'Ces onglets ne dépendent pas du protocole d\'évaluation : ils sont inchangés. Les '
+     'captures montrent l\'interface d\'origine.')
+
+heading(doc, '8.4 Onglet Résultats — Métriques sur le Jeu de Test', 2, NAVY)
+add_img(doc, a('streamlit_resultats.png'), width=6.0,
+        caption='Onglet Résultats après correction : métriques, matrice de confusion et scores sur le jeu de test')
+body(doc, 'Vérifiée sur un échantillon de 20 000 transactions, l\'application calcule désormais ses '
+     'métriques sur 1 501 transactions de test (6 fraudes) jamais vues à l\'entraînement : précision '
+     '0,60, rappel 0,50 et ROC-AUC 0,992 pour l\'Isolation Forest, ROC-AUC 0,971 pour le One-Class '
+     'SVM. Avec si peu de fraudes de test, ces chiffres varient d\'un échantillon à l\'autre : '
+     'l\'application sert à explorer, les chiffres de référence sont ceux de la partie III.')
+
+heading(doc, '8.5 Guide du Projet — Contexte Intégré', 2, NAVY)
+add_img(doc, og('streamlit_7.png'), width=5.8,
+        caption='Onglet Guide du projet : contexte, problématique et dataset')
+body(doc, 'L\'onglet Guide reste la documentation intégrée de l\'application. Le fichier '
+     'streamlit/README.md liste les corrections et la commande de lancement (streamlit run '
+     'streamlit/app.py).')
+
+# ============================================================================
+# PARTIE IX — AGENT IA DE VEILLE SUR LES FRAUDES
+# ============================================================================
+section_title_page(doc, 'PARTIE IX', 'Agent IA de Veille sur les Fraudes',
+                   'Lire les nouvelles méthodes de fraude et mettre à jour règles et modèles')
+
+heading(doc, '9.1 Principe et Boucle de l\'Agent', 2, NAVY)
 body(doc, 'Les fraudeurs changent de méthode plus vite qu\'on ne réentraîne un modèle. L\'agent '
      'ferme cette boucle. À chaque exécution, planifiée ou en continu, il suit sept étapes :')
 for st in [
@@ -1119,7 +1231,7 @@ for st in [
 ]:
     bullet(doc, st)
 
-heading(doc, '7.2 Sécurité de l\'Agent', 2, NAVY)
+heading(doc, '9.2 Sécurité de l\'Agent', 2, NAVY)
 data_table(doc, ['Risque', 'Parade'], [
     ('Article piégé (prompt injection)', 'Le texte est traité comme une donnée ; la sortie est un JSON validé puis filtré champ par champ'),
     ('Règle qui exécute du code', 'Impossible : le langage des règles n\'a pas d\'eval'),
@@ -1129,7 +1241,7 @@ data_table(doc, ['Risque', 'Parade'], [
     ('Pas de clé API', 'Repli automatique sur l\'analyseur heuristique : la veille ne s\'arrête jamais'),
 ], left_cols=(1,))
 
-heading(doc, '7.3 Résultats et Mise à Jour des Applications', 2, NAVY)
+heading(doc, '9.3 Résultats et Mise à Jour des Applications', 2, NAVY)
 add_img(doc, a('risk_intel.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : propositions de l\'agent avec le résultat de leur backtest')
 data_table(doc, ['Technique (flux de démonstration)', 'Faux positifs', 'Résultat'], [
@@ -1146,12 +1258,12 @@ body(doc, 'Le flux de démonstration contient des articles fictifs, clairement �
      'sur les stores n\'est nécessaire, car le moteur tourne côté serveur.')
 
 # ============================================================================
-# PARTIE VIII — APPLICATION MOBILE FLUTTER
+# PARTIE X — APPLICATION MOBILE FLUTTER
 # ============================================================================
-section_title_page(doc, 'PARTIE VIII', 'Application Mobile Flutter',
-                   'Les mêmes fonctions et la même protection que le site, sur Android et iOS')
+section_title_page(doc, 'PARTIE X', 'Application Mobile Flutter',
+                   'Les mêmes fonctions et la même protection que le site')
 
-heading(doc, '8.1 Conception', 2, NAVY)
+heading(doc, '10.1 Conception', 2, NAVY)
 body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et la palette violet et blanc '
      'du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
      'un jeton et un identifiant d\'appareil. Le moteur reste unique, côté serveur.')
@@ -1161,7 +1273,7 @@ data_table(doc, ['Espace', 'Écrans'], [
     ('Administrateur', 'Vue d\'ensemble, alertes (confirmer, faux positif, escalader), dépôts et retraits, utilisateurs, veille IA'),
 ], left_cols=(1,))
 
-heading(doc, '8.2 État et Vérification', 2, NAVY)
+heading(doc, '10.2 État et Vérification', 2, NAVY)
 colored_box(doc, 'Ce qui a été vérifié',
     'Les 20 points d\'entrée de l\'API utilisés par l\'application ont été appelés comme le fait '
     'l\'application (jeton et identifiant d\'appareil) : tous répondent correctement, un client reçoit '
@@ -1171,12 +1283,12 @@ colored_box(doc, 'Ce qui a été vérifié',
     bg='FFF3E0', border='C8A020', title_color=BROWN_T)
 
 # ============================================================================
-# PARTIE IX — APPLICATION DU COURS MLOPS
+# PARTIE XI — AUDIT DU COURS, ÉTAPE PAR ÉTAPE
 # ============================================================================
-section_title_page(doc, 'PARTIE IX', 'Application du Cours MLOps',
-                   'Séances 1 à 4, principes et architectures, pièges du ML, PMML, TD et TP appliqués au projet')
+section_title_page(doc, 'PARTIE XI', 'Audit du Cours, Étape par Étape',
+                   'Séances 1 à 6, TD et TP : ce qui est fait, vérifié, et ce qui reste')
 
-heading(doc, '9.1 Problème Testable et Niveau de Maturité', 2, NAVY)
+heading(doc, '11.1 Problème Testable et Niveau de Maturité', 2, NAVY)
 body(doc, 'Le cours demande de définir le problème de façon testable avant toute expérience. Nos critères '
      'sont fixés à l\'avance dans params.yaml : critère ML (PR-AUC hybride sur un test temporel supérieure '
      'à celle des règles seules, rappel au budget ≥ 0,60), critère métier (moins de 1 % de clients '
@@ -1185,7 +1297,7 @@ body(doc, 'Le cours demande de définir le problème de façon testable avant to
      'pipeline automatisé et rejouable, mise en production soumise à une décision humaine, ce qui est '
      'voulu pour un système à haut risque.')
 
-heading(doc, '9.2 Données et Reproductibilité', 2, NAVY)
+heading(doc, '11.2 Données et Reproductibilité', 2, NAVY)
 data_table(doc, ['Exigence (séance 2, TP01, TP02)', 'Application'], [
     ('Contrat de données bloquant', 'Kaggle : 12 attentes ; Djib : 8 attentes ; l\'entraînement s\'arrête si une attente critique échoue'),
     ('Partition adaptée', 'Kaggle stratifiée 70/20/10 ; Djib temporelle 70/30 (on prédit le futur)'),
@@ -1196,7 +1308,7 @@ data_table(doc, ['Exigence (séance 2, TP01, TP02)', 'Application'], [
     ('Limites d\'une graine', '5 graines : PR-AUC hybride 0,8225 ± 0,0031 ; Isolation Forest Kaggle 0,2636 ± 0,0189'),
 ], left_cols=(1,))
 
-heading(doc, '9.3 Évaluation et Porte de Qualité', 2, NAVY)
+heading(doc, '11.3 Évaluation et Porte de Qualité', 2, NAVY)
 body(doc, 'Avec 0,17 % de fraudes, l\'accuracy trompe : celle de l\'Isolation Forest vaut 0,997, alors que '
      'son exactitude équilibrée est de 0,69 et son MCC de 0,31. Nous rapportons donc la PR-AUC, le MCC et '
      'l\'exactitude équilibrée, et nous comparons chaque modèle à une ligne de base évaluée sur le même test.')
@@ -1211,7 +1323,7 @@ body(doc, 'La porte de qualité (fraudml/gates.py) réunit toutes les conditions
      'champion, robustesse et garde-fou métier. Chaque condition est enregistrée avec sa valeur, son seuil et '
      'son verdict. Conformément au TP03, un test vérifie qu\'elle échoue réellement avec un seuil de 1,01.')
 
-heading(doc, '9.4 Suivi des Expériences, Registre et Promotion', 2, NAVY)
+heading(doc, '11.4 Suivi des Expériences, Registre et Promotion', 2, NAVY)
 body(doc, 'Chaque entraînement crée un run MLflow (serveur local SQLite) : paramètres, métriques, PR-AUC par '
      'graine, tags (commit, SHA-256, verdict de la porte), jeu d\'entraînement et manifeste. Le modèle est '
      'enregistré avec sa signature et un exemple d\'entrée dans le Model Registry. Si la porte passe, il '
@@ -1223,7 +1335,7 @@ body(doc, 'La page Registre calcule aussi les quatre indicateurs de livraison à
      'fréquence de mise en production, délai création → production, taux d\'échec des changements et temps '
      'de restauration.')
 
-heading(doc, '9.5 Pièges du ML, Incident et PMML', 2, NAVY)
+heading(doc, '11.5 Pièges du ML, Incident et PMML', 2, NAVY)
 data_table(doc, ['Piège (Lones)', 'Constat et correction'], [
     ('Choisir sur le test', 'Corrigé : le meilleur modèle non supervisé était choisi sur la PR-AUC de test ; il l\'est désormais sur la validation'),
     ('Un chiffre sans dispersion', 'IC 95 % bootstrap de la PR-AUC Kaggle : [0,170 ; 0,429], large car le test ne contient que 47 fraudes'),
@@ -1240,6 +1352,24 @@ body(doc, 'Le TD01 est appliqué par un tableau « Diagnostic d\'incident » sur
      'immédiat, ré-entraînement en candidate, conditions de remise en production, preuves à conserver. Enfin, '
      'le circuit PMML du cours (exporter, valider par parité, versionner, servir) est appliqué avec ONNX : '
      'écart de 2,8·10⁻⁷ avec scikit-learn. L\'export PMML lui-même n\'a pas été réalisé, faute de Java.')
+
+
+page_break(doc)
+heading(doc, '11.6 Bilan de l\'Audit, Étape par Étape', 2, NAVY)
+body(doc, 'Le document docs/09_audit_cours_etape_par_etape.md reprend chaque exigence des six séances. Le '
+     'tableau ci-dessous en donne la synthèse ; « partiel » signifie que le travail est écrit mais n\'a pas été '
+     'vérifié jusqu\'au bout sur le poste.')
+data_table(doc, ['Étape du cycle', 'Fait et vérifié', 'Partiel ou non fait'], [
+    ['0 · Cadrage', 'critères testables, maturité 1, ML Canvas', '—'],
+    ['1 · Données', 'EDA, contrat bloquant (12 + 8 attentes)', '—'],
+    ['2 · Préparation', 'partitions sans fuite, SHA-256, DVC, 5 graines, HDFS', 'remote DVC partagé'],
+    ['3 · Modèles', '5 modèles, lignes de base, sélection sur validation', 'recherche d\'hyperparamètres'],
+    ['4 · Évaluation', 'métriques, porte bloquante, tests automatisés, bootstrap, McNemar', '—'],
+    ['5 · Registre', 'MLflow (local et serveur Docker), registre v1 à v3, promotion approuvée, gouvernance', 'runs de référence pas encore poussés sur le serveur'],
+    ['6 · Serving', 'FastAPI, contrat strict, image testée (smoke test), cluster HDFS', 'pile docker compose complète'],
+    ['7 · CI/CD', 'workflows ci et ct, smoke test réussi en local', 'exécution sur GitHub, PR bloquée, GHCR'],
+    ['8 · Monitoring', 'PSI, runbook, temps réel, reproductibilité', '—'],
+], left_cols=(0, 1, 2), weights=[0.9, 1.6, 1.1])
 
 # ============================================================================
 # CONCLUSION GÉNÉRALE

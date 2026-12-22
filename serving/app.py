@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from fraudml import registry
 from fraudml.config import REGISTRY_DIR
@@ -115,10 +115,12 @@ app = FastAPI(title="Djib Express — scoring de fraude", version="1.0.0", lifes
 
 # ------------------------------------------------------------------ schémas
 class ScoreIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")     # contrat strict : un champ inconnu → 422
     features: dict = Field(..., description="Sortie de fraudml.features.compute_features (26 signaux + contexte)")
 
 
 class KaggleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     Time: float = Field(..., ge=0, description="Secondes depuis la première transaction du jeu")
     Amount: float = Field(..., ge=0)
     V: list[float] = Field(..., min_length=28, max_length=28, description="V1..V28 (composantes ACP)")
