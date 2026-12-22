@@ -1,0 +1,8 @@
+{% load djib %}<tr><td data-label="Client"><a href="{% url 'user_detail' u.pk %}"><b>{{ u.name }}</b></a><small class="mono block">{{ u.djib_id }}</small></td>
+  <td data-label="Présence"><span class="presence {% if u.online %}on{% endif %}"><i></i>{% if u.online %}en ligne{% else %}il y a {% widthratio u.seen_s 60 1 %} min{% endif %}</span></td>
+  <td data-label="Canal">{% if u.channel == "app" %}app mobile{% else %}site web{% endif %}</td>
+  <td data-label="Page"><small class="mono">{{ u.page }}</small></td>
+  <td data-label="Opérations (1 h)" class="num">{{ u.ops_hour }}</td>
+  <td data-label="Envoyé (1 h)" class="num">{{ u.out_hour|fdj }} <small>Fdj</small></td>
+  <td data-label="Dernière décision">{% if u.last_decision == "allow" %}<span class="badge ok">autorisée</span>{% elif u.last_decision == "review" %}<span class="badge warn">revue</span>{% elif u.last_decision == "hold" %}<span class="badge hold">fonds réservés</span>{% elif u.last_decision == "block" %}<span class="badge danger">refusée</span>{% else %}—{% endif %}{% if u.blocked %} <span class="badge danger">bloqué</span>{% endif %}</td>
+  <td data-label="Réservé" class="num">{% if u.held %}{{ u.held|fdj }} <small>Fdj</small>{% else %}—{% endif %}</td></tr>

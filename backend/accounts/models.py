@@ -65,6 +65,10 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
+    # Présence en temps réel (Centre de contrôle > Temps réel) : mis à jour par le middleware
+    last_seen = models.DateTimeField(null=True, blank=True, db_index=True)
+    last_channel = models.CharField(max_length=10, blank=True)
+    last_path = models.CharField(max_length=120, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["full_name", "phone"]

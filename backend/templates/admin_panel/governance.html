@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Gouvernance{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-scale"/></svg></span>
+  <div><h1>Gouvernance</h1>
+  <p>Qui a le droit de décider, selon quelle politique, et la trace de chaque décision : modèles, règles, alertes et propositions de l'agent. Rien n'est promu sans approbateur ni justification.</p></div></div></div>
+
+<div class="grid g-3">
+  <section class="card">
+    <div class="card-head"><h3>Politique de promotion</h3></div>
+    <ol class="gv-steps">
+      <li><b>Candidat</b><span>porte de qualité franchie, enregistré au registre</span></li>
+      <li><b>Shadow</b><span>note les vraies opérations sans décider</span></li>
+      <li><b>Approbation</b><span>administrateur nommé + justification écrite</span></li>
+      <li><b>Production</b><span>alias champion déplacé, rollback toujours possible</span></li>
+    </ol>
+    <p class="fine mt-1">Promotion automatique : <b>{% if g.auto_promote %}activée{% else %}désactivée{% endif %}</b> (ml/params.yaml).</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h3>Seuils de la porte de qualité</h3></div>
+    <dl class="kv">{% for k, v in g.gates.items %}<dt class="mono">{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+  </section>
+  <section class="card">
+    <div class="card-head"><h3>Rôles et accès</h3></div>
+    <ul class="gv-roles">{% for a in g.admins %}<li><span class="avatar sm">{{ a.full_name|initials }}</span><div><b>{{ a.full_name }}</b><small>{% if a.is_superuser %}super-administrateur{% elif a.is_admin %}administrateur{% else %}équipe risque{% endif %} · {{ a.djib_id }}</small></div></li>{% endfor %}</ul>
+    <p class="fine mt-1">Les clients n'ont aucun accès au Centre de contrôle. Lecture, promotion et décision sont réservées à ces comptes.</p>
+  </section>
+</div>
+
+<section class="card flush">
+  <div class="card-head"><h3>Journal des décisions sur les modèles</h3><span class="fine">depuis ml/registry/registry.json</span></div>
+  <div class="table-wrap"><table class="data responsive">
+    <thead><tr><th>Date (UTC)</th><th>Modèle</th><th>Version</th><th>Événement</th><th>Approbateur</th><th>Justification</th></tr></thead>
+    <tbody>{% for e in g.model_events %}<tr>
+      <td data-label="Date"><small class="mono">{{ e.at }}</small></td>
+      <td data-label="Modèle"><b>{{ e.model }}</b></td><td data-label="Version" class="mono">{{ e.version }}</td>
+      <td data-label="Événement"><span class="badge {{ e.stage }}">{% if e.event == "rollback" %}rollback{% elif e.event == "approved_promotion" %}promotion approuvée{% elif e.event == "candidate" %}candidate{% elif e.event == "rejected_by_gate" %}refusée par la porte{% elif e.stage == "production" %}production{% else %}{{ e.stage }}{% endif %}</span></td>
+      <td data-label="Approbateur">{{ e.approver|default:"—" }}</td><td data-label="Justification"><small>{{ e.note|default:"—" }}</small></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<div class="grid g-2">
+  <section class="card flush">
+    <div class="card-head"><h3>Versions des règles</h3><a class="link" href="{% url 'rules' %}">Gérer</a></div>
+    <div class="table-wrap"><table class="data responsive">
+      <thead><tr><th>Version</th><th>Origine</th><th>Auteur</th><th>Date</th><th>État</th></tr></thead>
+      <tbody>{% for r in g.rulesets %}<tr><td data-label="Version" class="mono">{{ r.version }}</td><td data-label="Origine">{{ r.get_source_display }}</td>
+        <td data-label="Auteur">{{ r.created_by.full_name|default:"dépôt" }}</td><td data-label="Date"><small>{{ r.created_at|date:"d/m/Y H:i" }}</small></td>
+        <td data-label="État">{% if r.is_active %}<span class="badge ok">active</span>{% else %}<span class="badge muted">archivée</span>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card flush">
+    <div class="card-head"><h3>Décisions sur les alertes</h3>
+      <span class="fine">{{ g.alert_counts.confirmed|default:0 }} fraudes confirmées · {{ g.alert_counts.false_positive|default:0 }} faux positifs · {{ g.alert_counts.escalated|default:0 }} escaladées · {{ g.alert_counts.open|default:0 }} ouvertes</span></div>
+    {% if g.alert_decisions %}<div class="table-wrap"><table class="data responsive">
+      <thead><tr><th>Client</th><th>Décision</th><th>Analyste</th><th>Date</th></tr></thead>
+      <tbody>{% for a in g.alert_decisions %}<tr><td data-label="Client"><a href="{% url 'alert_detail' a.pk %}">{{ a.user.full_name }}</a></td>
+        <td data-label="Décision"><span class="badge {{ a.status }}">{{ a.get_status_display }}</span></td>
+        <td data-label="Analyste">{{ a.analyst.full_name|default:"—" }}</td><td data-label="Date"><small>{{ a.resolved_at|date:"d/m/Y H:i"|default:"—" }}</small></td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-alert"/></svg></span><p>Aucune alerte tranchée pour l'instant. Chaque verdict devient une étiquette pour le prochain entraînement.</p></div>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h3>Fiches des modèles en production</h3><span class="fine">usage prévu et limites, publiés avec chaque version</span></div>
+  <div class="grid g-2">{% for c in g.cards %}
+    <article class="gv-card"><h4><span class="mono">{{ c.name }}</span> {{ c.version }}</h4>
+      <p><b>Usage prévu.</b> {{ c.intended_use|default:c.description }}</p>
+      <p><b>Limites.</b> {{ c.limitations|default:"—" }}</p></article>{% endfor %}</div>
+  <p class="fine mt-1">Système classé à haut risque (accès à un service financier) : aucun compte n'est bloqué sans revue humaine et chaque décision est journalisée avec les versions du modèle et des règles.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Modèles et métriques{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-chart"/></svg></span>
+  <div><h1>Modèles et métriques</h1>
+  <p>Les modèles que nous avons comparés, celui qui est en production, ses versions dans le registre et le sens de chaque métrique. Toutes les valeurs sont lues dans les rapports d'entraînement.</p></div></div>
+  <div class="actions"><a class="btn" href="{% url 'models' %}"><svg class="i"><use href="#i-cpu"/></svg>Registre</a></div></div>
+
+<section class="card flush">
+  <div class="card-head"><h3>1. Benchmark du sujet : Kaggle Credit Card Fraud</h3>
+    <span class="fine">{{ m.kaggle_split.train|fdj }} / {{ m.kaggle_split.val|fdj }} / {{ m.kaggle_split.test|fdj }} opérations ({{ m.kaggle_split.strategy }}), {{ m.kaggle_split.fraud_test }} fraudes en test</span></div>
+  <div class="table-wrap"><table class="data responsive">
+    <thead><tr><th>Modèle</th><th>Famille</th><th>Principe</th><th class="num">ROC-AUC</th><th class="num">PR-AUC</th><th class="num">Rappel à 0,2 %</th><th class="num">Précision à 0,2 %</th><th class="num">MCC</th></tr></thead>
+    <tbody>{% for r in m.kaggle %}<tr{% if r.best %} class="row-best"{% endif %}>
+      <td data-label="Modèle"><b>{{ r.name }}</b>{% if r.best %} <span class="badge ok">retenu</span>{% endif %}</td>
+      <td data-label="Famille"><span class="badge {% if r.kind == 'Non supervisé' %}info{% else %}muted{% endif %}">{{ r.kind }}</span></td>
+      <td data-label="Principe"><small>{{ r.how }}</small></td>
+      <td data-label="ROC-AUC" class="num">{{ r.roc_auc|floatformat:3 }}</td>
+      <td data-label="PR-AUC" class="num"><b>{{ r.pr_auc|floatformat:3 }}</b></td>
+      <td data-label="Rappel à 0,2 %" class="num">{{ r.recall|pct }} %</td>
+      <td data-label="Précision à 0,2 %" class="num">{{ r.precision|pct }} %</td>
+      <td data-label="MCC" class="num">{{ r.mcc|floatformat:3 }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-foot mm-notes">
+    <p><b>Pourquoi l'Isolation Forest ?</b> Meilleure PR-AUC des trois modèles non supervisés imposés par le sujet, choisie sur le jeu de <b>validation</b> ; le test n'a servi qu'une fois, pour ce tableau. XGBoost utilise les étiquettes : il montre le plafond atteignable avec de l'apprentissage supervisé.</p>
+    <p><b>Lignes de base :</b> {% for name, b in m.baselines.items %}{{ name }} PR-AUC {{ b.pr_auc|floatformat:4 }}{% if not forloop.last %} · {% endif %}{% endfor %}.
+    <b>Contrôle temporel :</b> en entraînant sur le passé et en testant sur la suite, la PR-AUC de l'Isolation Forest tombe à {{ m.temporal.pr_auc|floatformat:3 }}. C'est la dérive qui justifie la surveillance et le réentraînement.</p>
+  </div>
+</section>
+
+<div class="grid g-2">
+  <section class="card flush">
+    <div class="card-head"><h3>2. Moteur livré dans Djib Express</h3><span class="fine">test chronologique, {{ m.djib_split.fraud_test }} fraudes</span></div>
+    <div class="table-wrap"><table class="data responsive">
+      <thead><tr><th>Approche</th><th class="num">PR-AUC</th><th class="num">Rappel</th></tr></thead>
+      <tbody>{% for r in m.djib %}<tr{% if r.best %} class="row-best"{% endif %}><td data-label="Approche"><b>{{ r.name }}</b>{% if r.best %} <span class="badge ok">en production</span>{% endif %}</td>
+        <td data-label="PR-AUC" class="num"><b>{{ r.pr_auc|floatformat:3 }}</b></td><td data-label="Rappel" class="num">{% if r.recall is not None %}{{ r.recall|pct }} %{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if m.mcnemar %}<p class="card-foot fine">Test de McNemar sur les mêmes opérations de test : {{ m.mcnemar.a_right_b_wrong }} cas où seules les règles ont raison, {{ m.mcnemar.a_wrong_b_right }} où seul l'hybride a raison. p = {{ m.mcnemar.p_value|stringformat:".1e" }} : les deux décisions diffèrent significativement. L'hybride arrête plus de fraudes (rappel 86 % contre 81 %) au prix d'alertes supplémentaires envoyées en revue.</p>{% endif %}
+  </section>
+  <section class="card">
+    <div class="card-head"><h3>3. Registre : de la v1 à la v3</h3></div>
+    <ol class="mm-versions">{% for v in m.versions %}
+      <li class="{% if v.production %}prod{% elif v.staging %}cand{% endif %}"><span class="mono"><b>{{ v.model }}</b> {{ v.version }}</span>
+        <span class="badge {{ v.stage }}">{% if v.production %}champion en production{% elif v.staging %}candidate ({{ v.status|default:"en attente" }}){% else %}{{ v.stage }}{% endif %}</span>
+        <small>créée le {{ v.created }} · {% for k, val in v.metrics.items %}{% if forloop.counter <= 3 %}{{ k }} {{ val|floatformat:3 }}{% if not forloop.last and forloop.counter < 3 %} · {% endif %}{% endif %}{% endfor %}</small></li>{% endfor %}
+    </ol>
+    <p class="fine mt-1">Registre maison <code>ml/registry/registry.json</code>, synchronisé avec le registre MLflow : {{ m.mlflow_kaggle.registered_model }} (alias {{ m.mlflow_kaggle.alias }}) et {{ m.mlflow_djib.registered_model }} (alias {{ m.mlflow_djib.alias }}), expérience <code>{{ m.mlflow_djib.experiment }}</code>.</p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h3>4. Ce que mesure chaque métrique</h3><span class="fine">{{ m.metrics|length }} métriques utilisées dans le projet</span></div>
+  <div class="mm-gloss">{% for name, what, why in m.metrics %}
+    <article><h4>{{ name }}</h4><p>{{ what }}</p><p class="fine">{{ why }}</p></article>{% endfor %}</div>
+</section>
+{% endblock %}

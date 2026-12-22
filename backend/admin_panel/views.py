@@ -12,6 +12,12 @@ Pages ajoutées (cours MLOps) :
   * monitoring      : dérive des données (PSI), latence, précision des alertes, shadow ;
   * veille IA       : propositions de l'agent, avec leur backtest, à valider ;
   * simulation      : rejoue une vraie attaque à travers le vrai flux de paiement.
+
+Pilotage MLOps (cours, séances 2 à 6) :
+  * temps réel      : présence des utilisateurs, flux des opérations et décisions, rafraîchi toutes les 3 s ;
+  * gouvernance     : journal des décisions (modèles, règles, alertes, veille), rôles, politique de promotion ;
+  * reproductibilité: données, code, graines, environnement, étapes DVC, contrôle d'intégrité des artefacts ;
+  * modèles et métriques : modèles comparés, versions du registre, définition de chaque métrique.
 """
 import json
 from datetime import timedelta
@@ -22,12 +28,15 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncHour
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import LoginEvent, User
 from fraud import monitoring, rulesets
+
+from . import insights
 from fraud.models import RiskAssessment, RuleSetVersion, Watchlist
 from fraud.services import active_rules, reset_cache
 from fraud.simulator import SCENARIOS
@@ -385,3 +394,34 @@ def simulate(request):
     from fraud.simulator import run_scenario
     messages.info(request, run_scenario(request.POST.get("scenario", "ato_drain")))
     return redirect("manage_alerts")
+
+
+# ====================================================================== pilotage MLOps
+@admin_required
+def live(request):
+    return render(request, "admin_panel/live.html", {"snap": insights.live_snapshot()})
+
+
+@admin_required
+def live_feed(request):
+    """Même instantané en JSON : la page le relit toutes les 3 secondes."""
+    return JsonResponse(insights.live_snapshot())
+
+
+@admin_required
+def governance(request):
+    return render(request, "admin_panel/governance.html", {"g": insights.governance()})
+
+
+@admin_required
+def reproducibility(request):
+    check = request.method == "POST"
+    data = insights.reproducibility(check_integrity=check)
+    if check:
+        messages.success(request, "Empreintes SHA-256 des artefacts recalculées à l'instant.")
+    return render(request, "admin_panel/reproducibility.html", {"r": data})
+
+
+@admin_required
+def models_metrics(request):
+    return render(request, "admin_panel/models_metrics.html", {"m": insights.models_and_metrics()})

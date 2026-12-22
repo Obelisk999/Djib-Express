@@ -253,7 +253,7 @@
     const C = Chart.defaults;
     C.color = cssVar("--text-2"); C.font.family = "'Plus Jakarta Sans', sans-serif"; C.font.weight = 600; C.borderColor = cssVar("--line");
     C.maintainAspectRatio = false; C.elements.arc.borderColor = cssVar("--surface"); C.elements.arc.borderWidth = 3;
-    C.animation = reduced ? false : { duration: 1100, easing: "easeOutQuart" };
+    if (reduced) C.animation = false; else if (C.animation) { C.animation.duration = 1100; C.animation.easing = "easeOutQuart"; }
     C.plugins.tooltip.backgroundColor = cssVar("--surface-3"); C.plugins.tooltip.titleColor = cssVar("--text"); C.plugins.tooltip.bodyColor = cssVar("--text-2");
     C.plugins.tooltip.borderColor = cssVar("--line-2"); C.plugins.tooltip.borderWidth = 1; C.plugins.tooltip.padding = 10; C.plugins.tooltip.cornerRadius = 10;
   };
