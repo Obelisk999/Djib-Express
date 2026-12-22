@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Reproductibilité{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-repeat"/></svg></span>
+  <div><h1>Reproductibilité</h1>
+  <p>Pour chaque modèle : les données exactes (empreinte SHA-256), le commit du code, la graine, l'environnement et les étapes DVC qui l'ont produit. De quoi le reconstruire à l'identique.</p></div></div>
+  <form method="post" class="actions">{% csrf_token %}<button class="btn" type="submit"><svg class="i"><use href="#i-shield-check"/></svg>Vérifier l'intégrité des modèles</button></form></div>
+
+<div class="grid g-2">{% for mf in r.manifests %}
+  <section class="card">
+    <div class="card-head"><h3>Dernier entraînement {% if mf.track == "kaggle" %}Kaggle{% else %}Djib{% endif %}</h3><span class="badge info mono">{{ mf.run_id }}</span></div>
+    <dl class="kv">
+      <dt>Lancé le</dt><dd>{{ mf.started_at }} UTC</dd>
+      <dt>Commit</dt><dd class="mono">{{ mf.git.short }} · {{ mf.git.branch }}{% if mf.git.dirty %} <span class="badge warn">modifs non commitées</span>{% endif %}</dd>
+      <dt>Données</dt><dd><span class="mono">{{ mf.data.path }}</span><small class="block mono">sha256 {{ mf.data.sha256|slice:":20" }}…</small></dd>
+      <dt>Lignes · contrat</dt><dd>{{ mf.data.rows|fdj }} · {% if mf.data.contract_ok is True %}<span class="badge ok">respecté</span>{% elif mf.data.contract_ok is False %}<span class="badge danger">violé</span>{% else %}<span class="badge muted">vérifié au chargement</span>{% endif %}</dd>
+      <dt>Découpage</dt><dd>{{ mf.split.strategy }} ({{ mf.split.train|fdj }} / {% if mf.split.val %}{{ mf.split.val|fdj }} / {% endif %}{{ mf.split.test|fdj }})</dd>
+      <dt>Graine</dt><dd class="mono">{{ mf.seed }}</dd>
+      <dt>Métrique principale</dt><dd>{{ mf.primary }}</dd>
+      <dt>Environnement</dt><dd>Python {{ mf.env.python }} · {{ mf.env.os }}<small class="block">{% for p, v in mf.env.packages.items %}{{ p }} {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</small></dd>
+    </dl>
+    {% if mf.by_seed %}<div class="rp-seeds"><p class="fine">Même entraînement, 5 graines différentes : écart-type {{ mf.seed_std|floatformat:4 }}</p>
+      <div class="rp-seedlist">{% for v in mf.by_seed %}<span><i>graine {{ forloop.counter0 }}</i><b>{{ v|floatformat:3 }}</b></span>{% endfor %}</div>
+      {% if mf.boot %}<p class="fine">Intervalle bootstrap 95 % ({{ mf.boot.n_boot }} tirages) : [{{ mf.boot.ci_low|floatformat:3 }} ; {{ mf.boot.ci_high|floatformat:3 }}]</p>{% endif %}</div>{% endif %}
+  </section>{% endfor %}
+</div>
+
+<section class="card flush">
+  <div class="card-head"><h3>Artefacts du registre</h3>
+    <span class="fine">{% if r.checked %}SHA-256 recalculés à l'instant sur les fichiers model.joblib{% else %}Cliquez sur « Vérifier l'intégrité » pour recalculer l'empreinte de chaque artefact{% endif %}</span></div>
+  <div class="table-wrap"><table class="data responsive">
+    <thead><tr><th>Modèle</th><th>Version</th><th>Étape</th><th>Données</th><th>Commit</th><th>Paramètres</th><th>Règles</th><th class="num">Taille</th>{% if r.checked %}<th>SHA-256 de l'artefact</th>{% endif %}</tr></thead>
+    <tbody>{% for v in r.versions %}<tr>
+      <td data-label="Modèle"><b>{{ v.model }}</b></td><td data-label="Version" class="mono">{{ v.version }}</td>
+      <td data-label="Étape"><span class="badge {{ v.stage }}">{% if v.stage == "staging" %}candidate{% else %}{{ v.stage }}{% endif %}</span></td>
+      <td data-label="Données" class="mono"><small>{{ v.data_version }}</small></td><td data-label="Commit" class="mono"><small>{{ v.git }}</small></td>
+      <td data-label="Paramètres" class="mono"><small>{{ v.params_hash }}</small></td><td data-label="Règles" class="mono"><small>{{ v.rules|default:"—" }}</small></td>
+      <td data-label="Taille" class="num">{{ v.size_kb|default:"—" }} <small>Ko</small></td>
+      {% if r.checked %}<td data-label="SHA-256" class="mono"><small title="{{ v.sha256 }}">{{ v.sha256|slice:":16" }}…</small></td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+
+<div class="grid g-2">
+  <section class="card flush">
+    <div class="card-head"><h3>Pipeline DVC (dvc.lock)</h3><span class="fine">chaque étape et l'empreinte md5 de ses entrées et sorties</span></div>
+    <ol class="rp-dag">{% for s in r.stages %}
+      <li><b>{{ s.name }}</b><code>{{ s.cmd }}</code>
+        <small>{% for p, h in s.deps %}<span class="mono">{{ p }}</span> {{ h }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>
+        {% if s.outs %}<small class="rp-out">→ {% for p, h in s.outs %}<span class="mono">{{ p }}</span> {{ h }}{% if not forloop.last %} · {% endif %}{% endfor %}</small>{% endif %}</li>{% endfor %}
+    </ol>
+  </section>
+  <section class="card">
+    <div class="card-head"><h3>Reconstruire un modèle</h3></div>
+    <pre class="code">git checkout {{ r.manifests.0.git.short|default:"&lt;commit&gt;" }}
+dvc pull                 # récupère les données de ce commit
+pip install -r ml/requirements.lock.txt
+cd ml &amp;&amp; dvc repro       # rejoue prepare → train
+python -m fraudml.registry list</pre>
+    <p class="fine mt-1">Suivi MLflow : base <code>{{ r.mlflow.tracking_uri }}</code>, expérience <code>{{ r.mlflow.experiment }}</code>. Derniers runs : {% for x in r.runs %}<span class="mono">{{ x }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  </section>
+</div>
+{% endblock %}

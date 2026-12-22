@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load djib %}
+{% block title %}Temps réel{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-main"><span class="ph-ic"><svg class="i"><use href="#i-pulse"/></svg></span>
+  <div><h1>Surveillance en temps réel</h1>
+  <p>Qui est connecté, ce qui se passe et ce que le moteur décide, mis à jour toutes les 3 secondes. Dernière lecture : <b id="lvNow">{{ snap.now }}</b>.</p></div></div>
+  <div class="actions"><span class="live-badge" id="lvState"><i></i>En direct</span>
+    <button class="btn ghost sm" type="button" id="lvPause" aria-pressed="false"><svg class="i"><use href="#i-clock"/></svg><span>Mettre en pause</span></button></div>
+</div>
+
+<div class="grid g-4 stagger">
+  <div class="stat"><span class="label">Clients en ligne <small>(5 min)</small></span><span class="value" data-lv="online">{{ snap.online }}</span>
+    <span class="fine"><b data-lv="active">{{ snap.active }}</b> actifs sur 30 min · {{ snap.clients }} clients</span></div>
+  <div class="stat"><span class="label">Opérations sur 1 h</span><span class="value" data-lv="ops_hour">{{ snap.ops_hour }}</span>
+    <span class="fine"><b data-lv="volume_hour" data-fmt="fdj">{{ snap.volume_hour|fdj }}</b> Fdj</span></div>
+  <div class="stat"><span class="label">Décisions du moteur sur 1 h</span>
+    <span class="value"><span data-lv="scored_hour">{{ snap.scored_hour }}</span></span>
+    <span class="fine lv-dec"><span class="ok">✓ <b data-lv="decisions.allow">{{ snap.decisions.allow }}</b></span> <span class="warn">revue <b data-lv="decisions.review">{{ snap.decisions.review }}</b></span> <span class="hold">gel <b data-lv="decisions.hold">{{ snap.decisions.hold }}</b></span> <span class="bad">refus <b data-lv="decisions.block">{{ snap.decisions.block }}</b></span></span></div>
+  <div class="stat"><span class="label">Latence p95 du scoring</span><span class="value"><span data-lv="latency_p95">{{ snap.latency_p95|default:"—" }}</span> <small>ms</small></span>
+    <span class="fine"><b data-lv="failed_logins_hour">{{ snap.failed_logins_hour }}</b> connexions échouées · <b data-lv="open_alerts">{{ snap.open_alerts }}</b> alertes ouvertes</span></div>
+</div>
+
+<div class="grid lv-grid">
+  <section class="card">
+    <div class="card-head"><h3>Opérations par minute</h3><span class="fine">30 dernières minutes</span></div>
+    <div class="chart-box sm"><canvas id="lvChart" role="img" aria-label="Nombre d'opérations par minute sur les 30 dernières minutes"></canvas></div>
+    <div class="lv-held"><svg class="i"><use href="#i-lock"/></svg><span>Fonds réservés en attente de décision : <b data-lv="held_total" data-fmt="fdj">{{ snap.held_total|fdj }}</b> Fdj</span></div>
+  </section>
+  <section class="card flush">
+    <div class="card-head"><h3>Flux des événements</h3><span class="fine">opérations, connexions, alertes</span></div>
+    <ol class="lv-feed" id="lvFeed" aria-live="polite">{% for e in snap.events %}{% include "admin_panel/_live_event.html" %}{% endfor %}</ol>
+  </section>
+</div>
+
+<section class="card flush">
+  <div class="card-head"><h3>Utilisateurs actifs</h3><span class="fine">Vus dans les 30 dernières minutes, les plus récents en premier</span></div>
+  <div class="table-wrap"><table class="data responsive">
+    <thead><tr><th>Client</th><th>Présence</th><th>Canal</th><th>Page</th><th class="num">Opérations (1 h)</th><th class="num">Envoyé (1 h)</th><th>Dernière décision</th><th class="num">Réservé</th></tr></thead>
+    <tbody id="lvUsers">{% for u in snap.users %}{% include "admin_panel/_live_user.html" %}{% empty %}
+      <tr class="lv-empty"><td colspan="8"><div class="empty"><span class="empty-ic"><svg class="i"><use href="#i-users"/></svg></span><p>Aucun client actif depuis 30 minutes. Connectez-vous avec un compte client dans une autre fenêtre pour le voir apparaître ici.</p></div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+  const URL_FEED = "{% url 'live_feed' %}", USER_URL = "{% url 'user_detail' 0 %}", ALERT_URL = "{% url 'alert_detail' 0 %}";
+  const fmt = (n) => Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ago = (s) => s < 60 ? `il y a ${s} s` : s < 3600 ? `il y a ${Math.floor(s / 60)} min` : `il y a ${Math.floor(s / 3600)} h`;
+  const DEC = { allow: ["ok", "autorisée"], review: ["warn", "revue"], hold: ["hold", "fonds réservés"], block: ["danger", "refusée"] };
+  let chart, paused = false, lastTop = "";
+
+  const eventHtml = (e) => {
+    if (e.kind === "op") {
+      const d = DEC[e.decision];
+      return `<li class="lv-ev op"><span class="lv-ic"><svg class="i"><use href="#i-layers"/></svg></span><div><b>${esc(e.type)}</b> · ${esc(e.who)}<small>${e.at} · ${ago(e.ago_s)} · ${esc(e.channel)}</small></div><span class="lv-amt">${fmt(e.amount)} <small>Fdj</small></span>${d ? `<span class="badge ${d[0]}">${d[1]}</span>` : ""}</li>`;
+    }
+    if (e.kind === "login") {
+      return `<li class="lv-ev login ${e.success ? "" : "fail"}"><span class="lv-ic"><svg class="i"><use href="#i-${e.success ? "user" : "lock"}"/></svg></span><div><b>${e.success ? "Connexion" : "Connexion échouée"}</b> · ${esc(e.who)}<small>${e.at} · ${ago(e.ago_s)} · ${esc(e.channel)} · ${esc(e.country)}</small></div><span class="badge ${e.success ? "ok" : "danger"}">${e.success ? "réussie" : "échec"}</span></li>`;
+    }
+    return `<li class="lv-ev alert"><span class="lv-ic"><svg class="i"><use href="#i-alert"/></svg></span><div><a href="${ALERT_URL.replace("0/", e.pk + "/")}"><b>Alerte</b></a> · ${esc(e.who)}<small>${e.at} · ${ago(e.ago_s)} · score ${e.score}</small></div><span class="badge ${e.status === "open" ? "danger" : "muted"}">${e.status === "open" ? "à traiter" : "close"}</span></li>`;
+  };
+  const userHtml = (u) => {
+    const d = DEC[u.last_decision];
+    return `<tr><td data-label="Client"><a href="${USER_URL.replace("0/", u.pk + "/")}"><b>${esc(u.name)}</b></a><small class="mono block">${esc(u.djib_id)}</small></td>
+      <td data-label="Présence"><span class="presence ${u.online ? "on" : ""}"><i></i>${u.online ? "en ligne" : ago(u.seen_s)}</span></td>
+      <td data-label="Canal">${u.channel === "app" ? "app mobile" : "site web"}</td>
+      <td data-label="Page"><small class="mono">${esc(u.page)}</small></td>
+      <td data-label="Opérations (1 h)" class="num">${u.ops_hour}</td>
+      <td data-label="Envoyé (1 h)" class="num">${fmt(u.out_hour)} <small>Fdj</small></td>
+      <td data-label="Dernière décision">${d ? `<span class="badge ${d[0]}">${d[1]}</span>` : "—"}${u.blocked ? ' <span class="badge danger">bloqué</span>' : ""}</td>
+      <td data-label="Réservé" class="num">${u.held ? fmt(u.held) + " <small>Fdj</small>" : "—"}</td></tr>`;
+  };
+
+  const apply = (s) => {
+    document.querySelectorAll("[data-lv]").forEach((el) => {
+      const v = el.dataset.lv.split(".").reduce((o, k) => (o == null ? o : o[k]), s);
+      const txt = v == null ? "—" : el.dataset.fmt === "fdj" ? fmt(v) : String(v);
+      if (el.textContent !== txt) { el.textContent = txt; el.classList.remove("lv-flash"); void el.offsetWidth; el.classList.add("lv-flash"); }
+    });
+    document.getElementById("lvNow").textContent = s.now;
+    const top = s.events.length ? s.events[0].at + s.events[0].kind + s.events[0].who : "";
+    const feed = document.getElementById("lvFeed");
+    feed.innerHTML = s.events.map(eventHtml).join("");
+    if (lastTop && top !== lastTop && feed.firstElementChild) feed.firstElementChild.classList.add("lv-new");
+    lastTop = top;
+    const tb = document.getElementById("lvUsers");
+    tb.innerHTML = s.users.length ? s.users.map(userHtml).join("")
+      : `<tr class="lv-empty"><td colspan="8"><div class="empty"><p>Aucun client actif depuis 30 minutes.</p></div></td></tr>`;
+    if (chart) { chart.data.datasets[0].data = s.per_min; chart.update(); }
+  };
+
+  const tick = async () => {
+    if (paused || document.hidden) return;
+    try {
+      const r = await fetch(URL_FEED, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+      if (!r.ok) throw new Error(r.status);
+      apply(await r.json());
+      document.getElementById("lvState").classList.remove("off");
+    } catch (_) { document.getElementById("lvState").classList.add("off"); }
+  };
+
+  window.addEventListener("load", () => {
+    if (window.Chart) {
+      DJIB.chartTheme(); const P = DJIB.palette();
+      const labels = Array.from({ length: 30 }, (_, i) => (i === 29 ? "maintenant" : `−${29 - i} min`));
+      chart = new Chart(document.getElementById("lvChart"), {
+        type: "line",
+        data: { labels, datasets: [{ label: "Opérations", data: {{ snap.per_min|safe }}, tension: .35, fill: true, pointRadius: 0, borderWidth: 2.5,
+          borderColor: P.gold, backgroundColor: (ctx) => { const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 220); g.addColorStop(0, P.gold + "55"); g.addColorStop(1, P.gold + "00"); return g; } }] },
+        options: { animations: { colors: false }, plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } } } } });
+    }
+    setInterval(tick, 3000);
+  });
+  const pauseBtn = document.getElementById("lvPause");
+  pauseBtn.addEventListener("click", () => {
+    paused = !paused;
+    pauseBtn.setAttribute("aria-pressed", paused);
+    pauseBtn.querySelector("span").textContent = paused ? "Reprendre" : "Mettre en pause";
+    document.getElementById("lvState").classList.toggle("off", paused);
+    if (!paused) tick();
+  });
+})();
+</script>
+{% endblock %}

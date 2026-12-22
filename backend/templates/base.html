@@ -24,6 +24,7 @@
     {% if u.is_controller %}
       <p class="side-label">Opérations</p>
       <a class="side-link {% if n == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><svg class="i"><use href="#i-home"/></svg><span>Vue d'ensemble</span></a>
+      <a class="side-link {% if n == 'live' %}active{% endif %}" href="{% url 'live' %}"><svg class="i"><use href="#i-pulse"/></svg><span>Temps réel</span><i class="live-dot" aria-hidden="true"></i></a>
       <a class="side-link {% if n == 'manage_deposits' or n == 'process_deposit' %}active{% endif %}" href="{% url 'manage_deposits' %}"><svg class="i"><use href="#i-in"/></svg><span>Dépôts</span></a>
       <a class="side-link {% if n == 'manage_withdrawals' or n == 'process_withdrawal' %}active{% endif %}" href="{% url 'manage_withdrawals' %}"><svg class="i"><use href="#i-out"/></svg><span>Retraits</span></a>
       <a class="side-link {% if n == 'manage_users' or n == 'user_detail' %}active{% endif %}" href="{% url 'manage_users' %}"><svg class="i"><use href="#i-users"/></svg><span>Clients</span></a>
@@ -34,6 +35,10 @@
       <a class="side-link {% if n == 'models' %}active{% endif %}" href="{% url 'models' %}"><svg class="i"><use href="#i-cpu"/></svg><span>Modèles</span></a>
       <a class="side-link {% if n == 'monitoring' %}active{% endif %}" href="{% url 'monitoring' %}"><svg class="i"><use href="#i-activity"/></svg><span>Monitoring</span></a>
       <a class="side-link {% if n == 'intel' %}active{% endif %}" href="{% url 'intel' %}"><svg class="i"><use href="#i-eye"/></svg><span>Veille IA</span>{% if nav_new_intel %}<em class="side-count">{{ nav_new_intel }}</em>{% endif %}</a>
+      <p class="side-label">Pilotage MLOps</p>
+      <a class="side-link {% if n == 'models_metrics' %}active{% endif %}" href="{% url 'models_metrics' %}"><svg class="i"><use href="#i-chart"/></svg><span>Modèles et métriques</span></a>
+      <a class="side-link {% if n == 'governance' %}active{% endif %}" href="{% url 'governance' %}"><svg class="i"><use href="#i-scale"/></svg><span>Gouvernance</span></a>
+      <a class="side-link {% if n == 'reproducibility' %}active{% endif %}" href="{% url 'reproducibility' %}"><svg class="i"><use href="#i-repeat"/></svg><span>Reproductibilité</span></a>
     {% else %}
       <p class="side-label">Mon argent</p>
       <a class="side-link {% if n == 'user_dashboard' %}active{% endif %}" href="{% url 'user_dashboard' %}"><svg class="i"><use href="#i-home"/></svg><span>Accueil</span></a>

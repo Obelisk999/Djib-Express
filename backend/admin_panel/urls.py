@@ -22,4 +22,10 @@ urlpatterns = [
     path("monitoring/", views.monitoring_view, name="monitoring"),
     path("intel/", views.intel, name="intel"),
     path("simulate/", views.simulate, name="simulate"),
+    # Pilotage MLOps
+    path("live/", views.live, name="live"),
+    path("live/feed.json", views.live_feed, name="live_feed"),
+    path("governance/", views.governance, name="governance"),
+    path("reproducibility/", views.reproducibility, name="reproducibility"),
+    path("models/metrics/", views.models_metrics, name="models_metrics"),
 ]
