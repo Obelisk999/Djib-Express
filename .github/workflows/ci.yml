@@ -93,4 +93,5 @@ jobs:
           IMG=ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')/djib-serving
           docker tag djib-serving:candidate "$IMG:${{ github.sha }}"
           docker push "$IMG:${{ github.sha }}"
-          docker image inspect -f '{{index .RepoDigests 0}}' "$IMG:${{ github.sha }}"
+          # le digest est affiché par docker push ; RepoDigests peut être vide avec le stockage containerd
+          docker image inspect -f '{{json .RepoDigests}}' "$IMG:${{ github.sha }}" || true
