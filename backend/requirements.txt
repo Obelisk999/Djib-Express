@@ -8,3 +8,12 @@ httpx>=0.28
 PyYAML>=6
 psycopg[binary]>=3.2      # PostgreSQL (Docker) ; SQLite suffit en développement
 gunicorn>=23
+
+# Versions figées sur celles de l'entraînement (ml/reports/manifest_*.json) : un modèle joblib
+# ne se recharge que dans la version de scikit-learn qui l'a écrit (voir serving/requirements.txt).
+scikit-learn==1.8.0
+numpy==2.3.4
+pandas==2.3.3
+scipy==1.17.0
+joblib==1.5.3
+pyarrow==23.0.0

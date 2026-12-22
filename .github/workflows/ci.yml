@@ -52,7 +52,45 @@ jobs:
     needs: [test]
     runs-on: ubuntu-latest
     strategy:
-      matrix: {image: [backend, serving, agent]}
+      matrix: {image: [backend, agent]}
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f infra/docker/Dockerfile.${{ matrix.image }} -t djib-${{ matrix.image }}:${{ github.sha }} .
+
+  serving-image:
+    # TP 6 : construire UNE fois l'image du service, la tester (smoke), puis livrer
+    # exactement cette image (image.tar) : on ne reconstruit pas avant publication.
+    needs: [test, model-gates]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/docker/Dockerfile.serving -t djib-serving:candidate .
+      - name: Test de fumée (health, requête nominale, 422)
+        run: bash scripts/smoke.sh djib-serving:candidate
+      - name: Exporter l'image réellement testée
+        if: github.event_name == 'push'
+        run: |
+          docker image inspect -f '{{.Id}}' djib-serving:candidate | tee image-id.txt
+          docker save djib-serving:candidate -o image.tar
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with: {name: serving-image, path: "image.tar\nimage-id.txt", retention-days: 7}
+
+  publish:
+    # Livraison : seulement sur push vers main, seulement si tout ce qui précède a réussi.
+    needs: [serving-image, docker, lint]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {contents: read, packages: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: serving-image}
+      - run: docker load -i image.tar
+      - name: Connexion à GHCR (jeton éphémère du run, aucun secret dans le code)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Tag par SHA Git et publication
+        run: |
+          IMG=ghcr.io/$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')/djib-serving
+          docker tag djib-serving:candidate "$IMG:${{ github.sha }}"
+          docker push "$IMG:${{ github.sha }}"
+          docker image inspect -f '{{index .RepoDigests 0}}' "$IMG:${{ github.sha }}"

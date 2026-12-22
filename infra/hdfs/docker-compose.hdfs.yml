@@ -1,0 +1,78 @@
+# Cluster de données Djib Express : HDFS (1 NameNode + 2 DataNodes) et serveur MLflow.
+#
+#   docker compose -f infra/hdfs/docker-compose.hdfs.yml up -d          # démarre le cluster
+#   docker compose -f infra/hdfs/docker-compose.hdfs.yml run --rm hdfs-load   # charge données + modèles
+#
+#   http://localhost:9870   interface du NameNode (Datanodes, Browse the file system)
+#   http://localhost:5000   serveur MLflow (expériences, registre)
+#
+# Rôles :
+#   namenode   garde l'arborescence et la carte des blocs (métadonnées), pas les données ;
+#   datanode1/2 stockent les blocs (128 Mo) ; réplication 2 : chaque bloc existe sur les deux,
+#              la perte d'un DataNode ne perd aucune donnée ;
+#   hdfs-load  tâche ponctuelle : dépose les données brutes, préparées, synthétiques, les
+#              artefacts du registre et les rapports, puis vérifie l'empreinte SHA-256 de
+#              chaque fichier relu depuis HDFS contre les manifestes (reproductibilité) ;
+#   Les blocs vivent dans les conteneurs : « stop/start » les garde, « down » les efface
+#   (on recharge alors avec hdfs-load : HDFS est ici une copie distribuée, DVC reste la référence).
+#   mlflow     serveur de suivi : même rôle que mlflow ui en local, accessible à l'équipe.
+name: djib-cluster
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  env_file: [hadoop.env]
+  networks: [cluster]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      ENSURE_NAMENODE_DIR: /tmp/hadoop-root/dfs/name     # formate le NameNode au premier démarrage
+    ports: ["9870:9870", "8020:8020"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9870/ >/dev/null"]
+      interval: 5s
+      retries: 30
+
+  datanode1:
+    <<: *hadoop
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    depends_on: {namenode: {condition: service_healthy}}
+    ports: ["9864:9864"]
+
+  datanode2:
+    <<: *hadoop
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    depends_on: {namenode: {condition: service_healthy}}
+    environment:
+      HDFS-SITE.XML_dfs.datanode.http.address: 0.0.0.0:9865
+    ports: ["9865:9865"]
+
+  hdfs-load:
+    <<: *hadoop
+    profiles: [jobs]
+    depends_on: [datanode1, datanode2]
+    command: ["bash", "/work/infra/hdfs/load_to_hdfs.sh"]   # surtout pas entrypoint : le starter de l'image écrit la config Hadoop
+    volumes:
+      - ../../data:/work/data:ro
+      - ../../ml/registry:/work/ml/registry:ro
+      - ../../ml/reports:/work/ml/reports:ro
+      - ../../infra/hdfs:/work/infra/hdfs:ro
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.1.1
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+    ports: ["5000:5000"]
+    volumes: [mlflow:/mlflow]
+    networks: [cluster]
+    profiles: [mlflow]
+
+networks: {cluster: {}}
+volumes: {mlflow: {}}
