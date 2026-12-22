@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -e "ml[train,dev]"
+      - run: pip install -c ml/constraints.txt -e "ml[train,dev]"
       - name: Régénérer les données synthétiques (scénarios éventuellement ajoutés par l'agent)
         run: cd ml && python -m fraudml.synthetic
       - name: Entraîner, évaluer, champion / challenger

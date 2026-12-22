@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -e "ml[train,dev]" -r backend/requirements.txt -r serving/requirements.txt -r agent/requirements.txt
+      - run: pip install -c ml/constraints.txt -e "ml[train,dev]" -r backend/requirements.txt -r serving/requirements.txt -r agent/requirements.txt
       - name: Tests ML (données, features, règles, registre)
         run: cd ml && python -m pytest -q
       - name: Tests backend (pré-autorisation, moteur réel, API, agent)
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13", cache: pip}
-      - run: pip install -e ml
+      - run: pip install -c ml/constraints.txt -e ml
       - run: |
           python - <<'PY'
           import json, yaml

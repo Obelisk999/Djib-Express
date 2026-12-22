@@ -1,0 +1,14 @@
+# Versions de l'environnement d'entraînement de référence (voir "environment" dans ml/reports/manifest_*.json).
+# Utilisé par la CI et l'entraînement continu : pip install -c ml/constraints.txt ...
+# Un modèle joblib ne se recharge que dans la version de scikit-learn qui l'a écrit. Sans ces contraintes,
+# le CT du 22/12/2026 a produit un modèle v4 en scikit-learn 1.10, illisible par le site et le service (1.8.0).
+scikit-learn==1.8.0
+numpy==2.3.4
+pandas==2.3.3
+scipy==1.17.0
+joblib==1.5.3
+pyarrow==23.0.0
+xgboost==3.2.0
+skl2onnx==1.21.0
+onnx==1.24.0
+onnxruntime==1.30.0
