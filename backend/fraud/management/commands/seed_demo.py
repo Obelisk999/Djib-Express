@@ -8,6 +8,7 @@ Peuple la base avec un jeu de démonstration réaliste :
 
 Usage : python manage.py seed_demo [--reset]
 """
+import os
 import random
 from datetime import timedelta
 from decimal import Decimal
@@ -50,9 +51,10 @@ class Command(BaseCommand):
             self.stdout.write("Déjà peuplé (utilisez --reset).")
             return
         now = timezone.now()
-        User.objects.create_superuser("admin@djibexpress.dj", "Admin2024!", full_name="Administrateur Djib",
+        # Mots de passe par variables d'environnement en ligne ; valeurs connues seulement pour le poste local.
+        User.objects.create_superuser("admin@djibexpress.dj", os.environ.get("DJIB_ADMIN_PASSWORD", "Admin2024!"), full_name="Administrateur Djib",
                                       phone="77000001", address="Djibouti, Plateau du Serpent")
-        demo = User.objects.create_user("demo@djibexpress.dj", "Demo-Djib-2026", full_name="Abdoulrazack Houssein",
+        demo = User.objects.create_user("demo@djibexpress.dj", os.environ.get("DJIB_DEMO_PASSWORD", "Demo-Djib-2026"), full_name="Abdoulrazack Houssein",
                                         phone="77000002", address="Djibouti, Haramous", balance=Decimal(185000))
         User.objects.filter(pk=demo.pk).update(created_at=now - timedelta(days=420))
         demo.refresh_from_db()
@@ -111,5 +113,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"OK : {User.objects.count()} comptes, {Transaction.objects.count()} opérations, "
             f"{AnomalyAlert.objects.count()} alertes IA.\n"
-            "  Admin  : admin@djibexpress.dj / Admin2024!\n"
-            "  Client : demo@djibexpress.dj / Demo-Djib-2026"))
+            "  Admin  : admin@djibexpress.dj / "
+            + ("(DJIB_ADMIN_PASSWORD)" if os.environ.get("DJIB_ADMIN_PASSWORD") else "Admin2024!") + "\n"
+            "  Client : demo@djibexpress.dj / "
+            + ("(DJIB_DEMO_PASSWORD)" if os.environ.get("DJIB_DEMO_PASSWORD") else "Demo-Djib-2026")))

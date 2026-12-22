@@ -11,7 +11,8 @@ RUN pip install -e ./ml -r backend/requirements.txt
 COPY ml/registry ml/registry
 COPY backend backend
 WORKDIR /app/backend
-RUN DJANGO_SECRET_KEY=build python manage.py collectstatic --noinput
+# DEBUG=false : collecte avec le manifeste exigé par WhiteNoise en production
+RUN DJANGO_SECRET_KEY=build DJANGO_DEBUG=false python manage.py collectstatic --noinput
 USER djib
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/v1/rules/version/')"
