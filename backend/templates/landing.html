@@ -2,95 +2,111 @@
 {% load static %}
 {% block title %}Accueil{% endblock %}
 {% block body_class %}landing{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+{% block extra_css %}<link rel="preload" as="image" href="{% static 'images/dj/aerial.webp' %}"><link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
 
 {% block content %}
-<!-- ───────────── Navigation ───────────── -->
+<!-- ───────────── Navigation : pilule de verre, posée sur la photo ───────────── -->
 <header class="lnav" id="lnav">
   <div class="lnav-in">
-    <a href="{% url 'landing' %}" class="brand" aria-label="Djib Express, accueil">
-      <img src="{% static 'images/mark.svg' %}" width="38" height="38" alt="">
+    <a href="{% url 'landing' %}" class="lbrand" aria-label="Djib Express, accueil">
+      <img src="{% static 'images/mark.svg' %}" width="36" height="36" alt="">
       <span>Djib <b>Express</b></span>
     </a>
     <nav class="lnav-links" id="lnavLinks" aria-label="Sections">
       <a href="#services">Services</a>
       <a href="#comment">Comment ça marche</a>
       <a href="#securite">Sécurité</a>
-      <a href="#pourquoi">Pourquoi Djib</a>
+      <a href="#djibouti">Djibouti</a>
       <a href="#faq">Questions</a>
-      <div class="lnav-cta-m">
-        <a href="{% url 'login' %}" class="btn ghost block">Connexion</a>
-        <a href="{% url 'register' %}" class="btn block">Ouvrir un compte</a>
+      <div class="lnav-sheet-cta">
+        <a href="{% url 'register' %}" class="btn lg block">Ouvrir un compte</a>
+        <a href="{% url 'login' %}" class="btn lg ghost block">Se connecter</a>
       </div>
     </nav>
     <div class="lnav-actions">
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="Changer de thème">
-        <svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg>
+      <button type="button" class="lnav-ic" data-theme-toggle aria-label="Changer de thème">
+        <svg class="i theme-moon"><use href="#i-moon"/></svg><svg class="i theme-sun"><use href="#i-sun"/></svg>
       </button>
-      <a href="{% url 'login' %}" class="btn ghost sm hide-m">Connexion</a>
-      <a href="{% url 'register' %}" class="btn sm hide-m">Ouvrir un compte</a>
-      <button type="button" class="icon-btn burger" id="lburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="lnavLinks">
-        <svg class="i"><use href="#i-menu"/></svg>
+      <a href="{% url 'login' %}" class="lnav-login hide-m">Se connecter</a>
+      <a href="{% url 'register' %}" class="btn sm lnav-cta hide-m">Ouvrir un compte</a>
+      <button type="button" class="lnav-ic lnav-burger" id="lburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="lnavLinks">
+        <span></span><span></span>
       </button>
     </div>
   </div>
 </header>
 
-<!-- ───────────── Hero ───────────── -->
+<!-- ───────────── Héros : Djibouti vue du ciel ───────────── -->
 <section class="hero" id="top">
-  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-media" aria-hidden="true">
+    <img src="{% static 'images/dj/aerial.webp' %}" alt="" width="1920" height="1080" fetchpriority="high">
+  </div>
+  <div class="hero-veil" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="pill"><span class="live-dot"></span>Transferts d'argent à Djibouti</p>
-      <h1>Votre argent circule,<br><span class="foil-text">en toute sécurité.</span></h1>
-      <p class="lead">Envoyez, déposez et retirez en francs djiboutiens, depuis votre téléphone ou votre ordinateur. Le nom du destinataire s'affiche avant chaque envoi, et votre compte est protégé jour et nuit.</p>
+      <p class="hero-kicker"><span class="kdot"></span>La banque mobile de Djibouti</p>
+      <h1 class="hero-title">
+        <span class="ln"><span>Envoyez de l'argent</span></span>
+        <span class="ln"><span>à vos proches,</span></span>
+        <span class="ln"><span>en toute confiance.</span></span>
+      </h1>
+      <p class="lead">Transferts, dépôts et retraits en francs djiboutiens, depuis votre téléphone. Le nom du destinataire s'affiche avant chaque envoi, et votre compte est protégé jour et nuit.</p>
       <div class="hero-cta">
-        <a href="{% url 'register' %}" class="btn lg">Ouvrir un compte<svg class="i go"><use href="#i-arrow"/></svg></a>
-        <a href="#comment" class="btn lg ghost">Voir comment ça marche</a>
+        <a href="{% url 'register' %}" class="btn lg btn-glow">Ouvrir un compte gratuit<svg class="i go"><use href="#i-arrow"/></svg></a>
+        <a href="{% url 'login' %}" class="btn lg btn-glass">J'ai déjà un compte</a>
       </div>
-      <div class="hero-wallets" aria-label="Wallets pris en charge">
-        <span class="stack-logos">
-          <img src="{% static 'images/wallet_waafi.webp' %}" alt="Waafi" width="38" height="38">
-          <img src="{% static 'images/wallet_saba.webp' %}" alt="Saba Money" width="38" height="38">
-          <img src="{% static 'images/wallet_cac.webp' %}" alt="CAC Bank" width="38" height="38">
-          <img src="{% static 'images/wallet_dmoney.webp' %}" alt="D-Money" width="38" height="38">
-        </span>
-        <span>Dépôts et retraits via Waafi, Saba Money, CAC Bank et D-Money</span>
-      </div>
+      <ul class="hero-proof">
+        <li><svg class="i"><use href="#i-bolt"/></svg>Envoi instantané entre comptes Djib</li>
+        <li><svg class="i"><use href="#i-shield-check"/></svg>Chaque opération vérifiée</li>
+        <li><svg class="i"><use href="#i-phone"/></svg>Assistance 24/7</li>
+      </ul>
     </div>
 
-    <div class="hero-stage" data-reveal="scale">
-      <div class="phone-wrap">
-        <div class="float-chip fc-a" aria-hidden="true"><svg class="i"><use href="#i-bolt"/></svg><span><b>Instantané</b><small>entre comptes Djib</small></span></div>
-        <div class="float-chip fc-b" aria-hidden="true"><svg class="i"><use href="#i-shield-check"/></svg><span><b>Compte protégé</b><small>24 h sur 24</small></span></div>
-        <div class="phone" id="demo" data-state="idle">
-          <span class="phone-btn" aria-hidden="true"></span>
-          <div class="phone-screen">
-            <div class="ps-bar"><img src="{% static 'images/mark.svg' %}" width="22" height="22" alt=""><b>Nouveau transfert</b><span class="ps-status" id="demoStatus">Envoi</span></div>
-            <div class="ps-amount"><small>Montant</small><div><b id="demoAmount">0</b><span>Fdj</span></div></div>
-            <div class="ps-to"><span class="ps-avatar" id="demoAv">H</span><div><b id="demoTo">Hodan A.</b><small id="demoNote">Nom vérifié</small></div></div>
-            <div class="ps-gauge" role="img" aria-label="Progression de l'envoi">
-              <svg viewBox="0 0 180 104" aria-hidden="true">
-                <path class="g-track" d="M10 90 A80 80 0 0 1 170 90" pathLength="100"/>
-                <path class="g-fill" id="demoArc" d="M10 90 A80 80 0 0 1 170 90" pathLength="100"/>
-                <g class="g-ticks"><path d="M90 10v12M137 25.3l-7 9.7M166.1 65.3l-11.4 3.7"/></g>
-              </svg>
-              <div class="g-read"><b id="demoScore">0</b><small>%</small></div>
-              <span class="scanline" aria-hidden="true"></span>
-            </div>
-            <ul class="ps-hits" id="demoHits" aria-live="polite"></ul>
-            <div class="ps-verdict" id="demoVerdict"><svg class="i"><use href="#i-shield-check"/></svg><span>Envoyé</span></div>
-          </div>
+    <!-- Carte de solde + transfert animé -->
+    <div class="hero-stage">
+      <div class="glass-card bal-card" data-tilt="6">
+        <div class="bc-top">
+          <span class="bc-brand"><img src="{% static 'images/mark.svg' %}" alt="" width="26" height="26">Djib Express</span>
+          <svg class="bc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/></svg>
         </div>
+        <small>Solde disponible</small>
+        <p class="bc-amount"><b id="heroBal">248 500</b><span>Fdj</span></p>
+        <div class="bc-foot"><span class="chip-ic" aria-hidden="true"></span><span class="mono">DJB-4821-07</span></div>
+        <span class="bc-sheen" aria-hidden="true"></span>
       </div>
-      <div class="demo-tabs" role="tablist" aria-label="Exemples d'utilisation">
-        <button type="button" role="tab" data-i="0" aria-selected="true">Envoyer à un proche</button>
-        <button type="button" role="tab" data-i="1" aria-selected="false">Payer un loyer</button>
-        <button type="button" role="tab" data-i="2" aria-selected="false">Soutenir la famille</button>
-        <button type="button" role="tab" data-i="3" aria-selected="false">Retirer vers Waafi</button>
+
+      <div class="glass-card tx-card" id="demo" aria-live="polite">
+        <div class="txc-head"><b>Nouveau transfert</b><span class="txc-state" id="demoState">Saisie</span></div>
+        <div class="txc-to">
+          <span class="txc-av" id="demoAv">H</span>
+          <div><b id="demoTo">Hodan A.</b><small id="demoNote">Nom vérifié</small></div>
+          <p class="txc-amt"><b id="demoAmount">0</b> Fdj</p>
+        </div>
+        <ol class="txc-steps" id="demoSteps">
+          <li>Nom du destinataire vérifié</li>
+          <li>Solde disponible confirmé</li>
+          <li>Opération sécurisée</li>
+        </ol>
+        <div class="txc-bar"><span id="demoBar"></span></div>
       </div>
-      <p class="fine demo-note">Démonstration animée : noms et montants d'exemple.</p>
+
+      <div class="notif n1" aria-hidden="true"><span class="nf-ic"><svg class="i"><use href="#i-in"/></svg></span><div><b>Argent reçu</b><small>+ 15 000 Fdj de Amina O.</small></div></div>
+      <div class="notif n2" aria-hidden="true"><span class="nf-ic ok"><svg class="i"><use href="#i-check"/></svg></span><div><b>Retrait validé</b><small>vers Waafi</small></div></div>
     </div>
+  </div>
+  <a href="#services" class="hero-scroll" aria-label="Descendre vers les services"><span></span></a>
+</section>
+
+<!-- ───────────── Bandeau des wallets ───────────── -->
+<section class="trust" aria-label="Wallets compatibles">
+  <div class="wrap trust-in">
+    <p>Déposez et retirez avec les wallets que vous utilisez déjà</p>
+    <ul class="trust-logos">
+      <li><img src="{% static 'images/wallet_waafi.webp' %}" alt="" width="44" height="44" loading="lazy"><span>Waafi</span></li>
+      <li><img src="{% static 'images/wallet_saba.webp' %}" alt="" width="44" height="44" loading="lazy"><span>Saba Money</span></li>
+      <li><img src="{% static 'images/wallet_cac.webp' %}" alt="" width="44" height="44" loading="lazy"><span>CAC Bank</span></li>
+      <li><img src="{% static 'images/wallet_dmoney.webp' %}" alt="" width="44" height="44" loading="lazy"><span>D-Money</span></li>
+    </ul>
   </div>
 </section>
 
@@ -98,87 +114,87 @@
 <section class="sec" id="services">
   <div class="wrap">
     <header class="sec-head" data-reveal>
-      <h2>Tout ce qu'il faut pour faire circuler votre argent</h2>
-      <p>Un compte, quatre wallets, et l'esprit tranquille à chaque mouvement de fonds.</p>
+      <h2>Tout votre argent, dans une seule application</h2>
+      <p>Envoyer à un proche, alimenter votre solde, retirer vers votre wallet : chaque geste prend quelques secondes.</p>
     </header>
-    <div class="bento">
-      <article class="bt bt-send" data-reveal data-spot>
-        <div class="bt-copy">
-          <span class="bt-ic"><svg class="i"><use href="#i-send"/></svg></span>
+
+    <div class="svc">
+      <article class="svc-card svc-photo svc-wide" data-reveal>
+        <img src="{% static 'images/dj/street.webp' %}" alt="Un homme marche dans une rue de Djibouti-ville" loading="lazy" width="1024" height="681">
+        <div class="svc-body">
+          <span class="svc-ic"><svg class="i"><use href="#i-send"/></svg></span>
           <h3>Envoyer à un identifiant Djib</h3>
-          <p>Saisissez l'identifiant et le montant. Le nom du destinataire s'affiche avant que vous confirmiez : pas d'erreur possible.</p>
+          <p>Saisissez l'identifiant et le montant. Le nom du destinataire apparaît avant que vous confirmiez : l'argent part au bon endroit.</p>
         </div>
-        <div class="bt-visual mini-transfer" aria-hidden="true">
-          <div class="mt-row"><small>Montant</small><b><span data-count="25000" data-dur="1800">25 000</span> <i>Fdj</i></b></div>
-          <div class="mt-row"><small>Vers</small><b>Amina O. <span class="ok-tick"><svg class="i"><use href="#i-check"/></svg></span></b></div>
-          <div class="mt-meter"><span style="--v:14%"></span></div>
-          <div class="mt-foot"><span class="dot-ok"></span>Nom vérifié, envoi immédiat</div>
-        </div>
-      </article>
-
-      <article class="bt bt-in" data-reveal="right" data-spot>
-        <div class="bt-copy">
-          <span class="bt-ic"><svg class="i"><use href="#i-in"/></svg></span>
-          <h3>Déposer depuis votre wallet</h3>
-          <p>Envoyez l'argent depuis votre wallet mobile, joignez la capture d'écran : un conseiller la contrôle et crédite votre compte.</p>
-        </div>
-        <div class="bt-visual wallets-grid">
-          <figure><img src="{% static 'images/wallet_waafi.webp' %}" alt="" loading="lazy" width="56" height="56"><figcaption>Waafi</figcaption></figure>
-          <figure><img src="{% static 'images/wallet_saba.webp' %}" alt="" loading="lazy" width="56" height="56"><figcaption>Saba Money</figcaption></figure>
-          <figure><img src="{% static 'images/wallet_cac.webp' %}" alt="" loading="lazy" width="56" height="56"><figcaption>CAC Bank</figcaption></figure>
-          <figure><img src="{% static 'images/wallet_dmoney.webp' %}" alt="" loading="lazy" width="56" height="56"><figcaption>D-Money</figcaption></figure>
+        <div class="svc-ui" aria-hidden="true">
+          <div class="mini-row"><small>Vers</small><b>Amina O. <i class="ok-tick"><svg class="i"><use href="#i-check"/></svg></i></b></div>
+          <div class="mini-row"><small>Montant</small><b><span data-count="25000" data-dur="1600">25 000</span> Fdj</b></div>
+          <span class="mini-btn">Envoyer maintenant</span>
         </div>
       </article>
 
-      <article class="bt bt-out" data-reveal data-spot>
-        <div class="bt-copy">
-          <span class="bt-ic"><svg class="i"><use href="#i-out"/></svg></span>
-          <h3>Retirer vers votre wallet</h3>
-          <p>Le montant est mis de côté dès la demande, puis envoyé sur votre wallet. S'il ne peut pas partir, il vous est rendu.</p>
+      <article class="svc-card svc-plain" data-reveal style="--d:.08s">
+        <span class="svc-ic"><svg class="i"><use href="#i-in"/></svg></span>
+        <h3>Déposer depuis votre wallet</h3>
+        <p>Envoyez depuis Waafi, Saba Money, CAC Bank ou D-Money, joignez la capture : un conseiller crédite votre compte.</p>
+        <div class="svc-wallets" aria-hidden="true">
+          <img src="{% static 'images/wallet_waafi.webp' %}" alt="" loading="lazy" width="48" height="48">
+          <img src="{% static 'images/wallet_saba.webp' %}" alt="" loading="lazy" width="48" height="48">
+          <img src="{% static 'images/wallet_cac.webp' %}" alt="" loading="lazy" width="48" height="48">
+          <img src="{% static 'images/wallet_dmoney.webp' %}" alt="" loading="lazy" width="48" height="48">
         </div>
-        <ol class="bt-visual flow-steps" aria-hidden="true"><li class="on">Demande</li><li class="on">Validation</li><li>Envoi</li></ol>
       </article>
 
-      <article class="bt bt-receipt" data-reveal data-spot style="--d:.08s">
-        <div class="bt-copy">
-          <span class="bt-ic"><svg class="i"><use href="#i-file"/></svg></span>
-          <h3>Reçus et historique</h3>
-          <p>Chaque opération a sa référence et son reçu imprimable.</p>
-        </div>
-        <div class="bt-visual mini-ticket" aria-hidden="true"><b>Reçu</b><i></i><span>Réf. <u class="mono">DJ-2F9A41</u></span><span>Statut <u>Terminé</u></span></div>
+      <article class="svc-card svc-plain svc-violet" data-reveal>
+        <span class="svc-ic"><svg class="i"><use href="#i-out"/></svg></span>
+        <h3>Retirer vers votre wallet</h3>
+        <p>Le montant est mis de côté dès la demande, puis envoyé. S'il ne peut pas partir, il vous est rendu en entier.</p>
+        <ol class="svc-flow" aria-hidden="true"><li class="on">Demande</li><li class="on">Validation</li><li>Envoi</li></ol>
       </article>
 
-      <article class="bt bt-alert" data-reveal data-spot style="--d:.16s">
-        <div class="bt-copy">
-          <span class="bt-ic"><svg class="i"><use href="#i-bell"/></svg></span>
-          <h3>Notifications en temps réel</h3>
-          <p>Argent reçu, transfert envoyé, retrait validé : vous suivez chaque mouvement de votre compte.</p>
+      <article class="svc-card svc-plain" data-reveal style="--d:.08s">
+        <span class="svc-ic"><svg class="i"><use href="#i-file"/></svg></span>
+        <h3>Reçus et historique</h3>
+        <p>Chaque opération a sa référence et son reçu imprimable. Retrouvez tout votre historique en un instant.</p>
+        <div class="svc-ticket" aria-hidden="true"><b>Reçu</b><span>Réf. <u class="mono">DJ-2F9A41</u></span><span>Statut <u class="ok">Terminé</u></span></div>
+      </article>
+
+      <article class="svc-card svc-photo svc-tall" data-reveal style="--d:.16s">
+        <img src="{% static 'images/dj/tailor.webp' %}" alt="Des tailleurs au travail dans une rue de Djibouti" loading="lazy" width="1024" height="734">
+        <div class="svc-body">
+          <span class="svc-ic"><svg class="i"><use href="#i-bell"/></svg></span>
+          <h3>Payé, et prévenu tout de suite</h3>
+          <p>Argent reçu, envoi parti, retrait validé : une notification à chaque mouvement.</p>
         </div>
-        <div class="bt-visual mini-toast" aria-hidden="true"><span class="ic"><svg class="i"><use href="#i-in"/></svg></span><div><b>Argent reçu</b><small>+ 15 000 Fdj de Hodan A.</small></div></div>
+        <div class="mini-toast" aria-hidden="true"><span class="nf-ic"><svg class="i"><use href="#i-in"/></svg></span><div><b>Argent reçu</b><small>+ 8 500 Fdj</small></div></div>
       </article>
     </div>
   </div>
 </section>
 
-<!-- ───────────── Comment ça marche ───────────── -->
-<section class="sec sec-alt" id="comment">
+<!-- ───────────── Comment ça marche : sur le lac Assal ───────────── -->
+<section class="sec steps-sec" id="comment">
+  <div class="steps-bg" aria-hidden="true"><img src="{% static 'images/dj/assal_pano.webp' %}" alt="" loading="lazy" width="1920" height="511"></div>
   <div class="wrap">
-    <header class="sec-head" data-reveal>
+    <header class="sec-head light" data-reveal>
       <h2>Trois étapes pour commencer</h2>
       <p>De l'ouverture du compte au premier envoi, quelques minutes suffisent.</p>
     </header>
     <ol class="steps-l">
       <li data-reveal>
         <span class="n">1</span>
-        <div><h3>Créez votre compte</h3><p>Nom, e-mail et téléphone. Vous recevez un identifiant Djib : c'est lui que vos proches utilisent pour vous envoyer de l'argent.</p></div>
+        <h3>Créez votre compte</h3>
+        <p>Nom, e-mail et téléphone. Vous recevez un identifiant Djib : c'est lui que vos proches utilisent pour vous envoyer de l'argent.</p>
       </li>
-      <li data-reveal style="--d:.08s">
+      <li data-reveal style="--d:.1s">
         <span class="n">2</span>
-        <div><h3>Alimentez votre solde</h3><p>Faites un transfert depuis votre wallet mobile et joignez la capture d'écran. Un conseiller la vérifie, puis crédite votre compte.</p></div>
+        <h3>Alimentez votre solde</h3>
+        <p>Faites un transfert depuis votre wallet et joignez la capture d'écran. Un conseiller la vérifie, puis crédite votre compte.</p>
       </li>
-      <li data-reveal style="--d:.16s">
+      <li data-reveal style="--d:.2s">
         <span class="n">3</span>
-        <div><h3>Envoyez en confiance</h3><p>Le nom du destinataire s'affiche pendant que vous saisissez. Vous confirmez, l'argent arrive, et votre reçu est prêt.</p></div>
+        <h3>Envoyez en confiance</h3>
+        <p>Le nom du destinataire s'affiche pendant la saisie. Vous confirmez, l'argent arrive, votre reçu est prêt.</p>
       </li>
     </ol>
   </div>
@@ -186,87 +202,87 @@
 
 <!-- ───────────── Sécurité ───────────── -->
 <section class="sec sec-dark" id="securite">
-  <div class="wrap">
-    <header class="sec-head light" data-reveal>
-      <h2>Votre sécurité, avant chaque envoi</h2>
-      <p>Votre argent ne part que lorsque tout est en ordre. Vous n'avez rien à faire : la protection travaille en silence, à chaque opération.</p>
-    </header>
-
-    <div class="pipe" data-reveal>
-      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-lock"/></svg></span><b>Accès protégé</b><small>mot de passe jamais stocké en clair, connexions suivies</small></div>
-      <span class="pipe-plus" aria-hidden="true">+</span>
-      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-user"/></svg></span><b>Bon destinataire</b><small>son nom s'affiche avant que vous confirmiez</small></div>
-      <span class="pipe-plus" aria-hidden="true">+</span>
-      <div class="pipe-node"><span class="pn-ic"><svg class="i"><use href="#i-shield-check"/></svg></span><b>Chaque opération vérifiée</b><small>avant que le moindre franc ne quitte votre compte</small></div>
-      <span class="pipe-plus" aria-hidden="true">+</span>
-      <div class="pipe-node pn-score"><span class="pn-ic"><svg class="i"><use href="#i-phone"/></svg></span><b>Une équipe à l'écoute</b><small>joignable 24 h sur 24 au {{ support_number }}</small></div>
+  <div class="wrap sec-split">
+    <figure class="sec-photo" data-reveal>
+      <img src="{% static 'images/dj/palace.webp' %}" alt="Le Palais du Peuple, à Djibouti-ville" loading="lazy" width="1920" height="1316">
+      <figcaption class="glass-badge"><svg class="i"><use href="#i-shield-check"/></svg><span><b>Compte protégé</b><small>24 h sur 24, 7 jours sur 7</small></span></figcaption>
+    </figure>
+    <div>
+      <header class="sec-head light left" data-reveal>
+        <h2>Votre argent ne part que lorsque tout est en ordre</h2>
+        <p>La protection travaille en silence à chaque opération. Vous n'avez rien à faire de plus.</p>
+      </header>
+      <ul class="guard">
+        <li data-reveal><span class="g-ic"><svg class="i"><use href="#i-lock"/></svg></span><div><b>Accès protégé</b><p>Votre mot de passe n'est jamais stocké en clair, et chaque connexion est enregistrée.</p></div></li>
+        <li data-reveal style="--d:.08s"><span class="g-ic"><svg class="i"><use href="#i-user"/></svg></span><div><b>Le bon destinataire</b><p>Son nom s'affiche avant que vous confirmiez l'envoi.</p></div></li>
+        <li data-reveal style="--d:.16s"><span class="g-ic"><svg class="i"><use href="#i-shield-check"/></svg></span><div><b>Chaque opération vérifiée</b><p>Avant que le moindre franc ne quitte votre compte. Si un contrôle de plus est utile, vos fonds restent à l'abri.</p></div></li>
+        <li data-reveal style="--d:.24s"><span class="g-ic"><svg class="i"><use href="#i-phone"/></svg></span><div><b>Une équipe à l'écoute</b><p>Joignable jour et nuit au <span class="mono">{{ support_number }}</span>.</p></div></li>
+      </ul>
     </div>
-
-    <div class="facts">
-      <div data-reveal><b>100 %</b><span>des opérations vérifiées avant débit</span></div>
-      <div data-reveal style="--d:.08s"><b><span data-count="4">4</span></b><span>wallets pris en charge</span></div>
-      <div data-reveal style="--d:.16s"><b>Instantané</b><span>entre comptes Djib Express</span></div>
-      <div data-reveal style="--d:.24s"><b>24/7</b><span>assistance au {{ support_number }}</span></div>
-    </div>
+  </div>
+  <div class="wrap facts">
+    <div data-reveal><b><span data-count="4">4</span></b><span>wallets pris en charge</span></div>
+    <div data-reveal style="--d:.08s"><b>2 s</b><span>pour un envoi entre comptes Djib</span></div>
+    <div data-reveal style="--d:.16s"><b>24/7</b><span>assistance au {{ support_number }}</span></div>
+    <div data-reveal style="--d:.24s"><b>0 Fdj</b><span>pour ouvrir votre compte</span></div>
   </div>
 </section>
 
-<!-- ───────────── Pourquoi ───────────── -->
-<section class="sec" id="pourquoi">
-  <div class="wrap why-grid">
-    <header class="sec-head left sticky" data-reveal>
-      <h2>Pourquoi choisir Djib Express</h2>
-      <p>Une application pensée pour Djibouti : simple au quotidien, sérieuse quand il s'agit de votre argent.</p>
-      <a href="{% url 'register' %}" class="btn">Ouvrir un compte<svg class="i go"><use href="#i-arrow"/></svg></a>
+<!-- ───────────── Djibouti : mosaïque de photos ───────────── -->
+<section class="sec" id="djibouti">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <h2>Pensée à Djibouti, pour Djibouti</h2>
+      <p>De la place Ménélik au marché des Caisses, du lac Assal au lac Abbé : une application faite pour la vie d'ici.</p>
     </header>
-    <ul class="why-list">
-      <li data-reveal><span class="w-ic"><svg class="i"><use href="#i-bolt"/></svg></span><div><h3>Rapide</h3><p>Un transfert entre comptes Djib Express arrive en quelques secondes, de jour comme de nuit.</p></div></li>
-      <li data-reveal style="--d:.06s"><span class="w-ic"><svg class="i"><use href="#i-shield-check"/></svg></span><div><h3>Sécurisé</h3><p>Chaque opération est vérifiée avant le débit. Si une vérification supplémentaire est nécessaire, vos fonds restent à l'abri sur votre compte.</p></div></li>
-      <li data-reveal style="--d:.12s"><span class="w-ic"><svg class="i"><use href="#i-file"/></svg></span><div><h3>Transparent</h3><p>Chaque opération a sa référence et son reçu. Votre historique complet est toujours à portée de main.</p></div></li>
-      <li data-reveal style="--d:.18s"><span class="w-ic"><svg class="i"><use href="#i-users"/></svg></span><div><h3>Proche de vous</h3><p>Une vraie équipe répond à vos questions, 24 h sur 24, au {{ support_number }}.</p></div></li>
-    </ul>
+    <div class="mosaic">
+      <figure class="m-a" data-reveal><img src="{% static 'images/dj/menelik.webp' %}" alt="La place Ménélik, au cœur de Djibouti-ville" loading="lazy" width="1920" height="1277"><figcaption>Place Ménélik</figcaption></figure>
+      <figure class="m-b" data-reveal style="--d:.06s"><img src="{% static 'images/dj/market.webp' %}" alt="Le marché des Caisses" loading="lazy" width="1024" height="681"><figcaption>Marché des Caisses</figcaption></figure>
+      <figure class="m-c" data-reveal style="--d:.12s"><img src="{% static 'images/dj/assal.webp' %}" alt="Le lac Assal et ses rives de sel" loading="lazy" width="1920" height="1440"><figcaption>Lac Assal</figcaption></figure>
+      <figure class="m-d" data-reveal style="--d:.18s"><img src="{% static 'images/dj/abbe.webp' %}" alt="Les cheminées calcaires du lac Abbé" loading="lazy" width="1920" height="1275"><figcaption>Lac Abbé</figcaption></figure>
+    </div>
   </div>
 </section>
 
 <!-- ───────────── FAQ ───────────── -->
-<section class="sec sec-alt" id="faq">
-  <div class="wrap narrow">
-    <header class="sec-head" data-reveal>
+<section class="sec sec-soft" id="faq">
+  <div class="wrap faq-grid">
+    <header class="sec-head left" data-reveal>
       <h2>Questions fréquentes</h2>
+      <p>Une autre question ? Notre équipe répond 24 h sur 24 au <a href="tel:{{ support_number }}" class="mono">{{ support_number }}</a>.</p>
     </header>
     <div class="faq" data-reveal>
-      <details><summary>Comment alimenter mon compte ?<svg class="i"><use href="#i-plus"/></svg></summary>
+      <details open><summary>Comment alimenter mon compte ?<i aria-hidden="true"></i></summary>
         <div class="faq-a"><p>Depuis la page Dépôt : choisissez votre wallet, indiquez le montant et le numéro d'envoi, puis joignez la capture d'écran du transfert. Un conseiller la vérifie avant de créditer votre solde.</p></div></details>
-      <details><summary>Pourquoi mon transfert est-il « en cours de traitement » ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Pour votre sécurité, certaines opérations font l'objet d'une vérification supplémentaire. Le montant reste réservé sur votre compte, puis il est envoyé, généralement en moins de 30 minutes. Si l'opération ne peut pas aboutir, il vous est rendu intégralement.</p></div></details>
-      <details><summary>Combien de temps prend un transfert ?<svg class="i"><use href="#i-plus"/></svg></summary>
+      <details><summary>Pourquoi mon transfert est-il « en cours de traitement » ?<i aria-hidden="true"></i></summary>
+        <div class="faq-a"><p>Pour votre sécurité, certaines opérations font l'objet d'une vérification supplémentaire. Le montant reste réservé sur votre compte, puis il est envoyé, généralement en moins de 30 minutes. Si l'opération ne peut pas aboutir, il vous est rendu en entier.</p></div></details>
+      <details><summary>Combien de temps prend un transfert ?<i aria-hidden="true"></i></summary>
         <div class="faq-a"><p>Entre deux comptes Djib Express, l'argent arrive en quelques secondes. Un retrait vers votre wallet est traité dès sa validation.</p></div></details>
-      <details><summary>Mon mot de passe est-il protégé ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Votre mot de passe n'est jamais stocké en clair, et les tentatives de connexion répétées sont repérées. Choisissez un mot de passe long et unique, et ne le communiquez à personne, même à un conseiller.</p></div></details>
-      <details><summary>Que faire si mon compte est bloqué ?<svg class="i"><use href="#i-plus"/></svg></summary>
-        <div class="faq-a"><p>Contactez l'assistance au <b>{{ support_number }}</b>. Un conseiller examine votre dossier avec vous et rétablit l'accès à votre compte.</p></div></details>
+      <details><summary>Mon mot de passe est-il protégé ?<i aria-hidden="true"></i></summary>
+        <div class="faq-a"><p>Il n'est jamais stocké en clair, et les tentatives de connexion répétées sont repérées. Choisissez un mot de passe long et unique, et ne le communiquez à personne, même à un conseiller.</p></div></details>
+      <details><summary>Que faire si mon compte est bloqué ?<i aria-hidden="true"></i></summary>
+        <div class="faq-a"><p>Appelez l'assistance au <b>{{ support_number }}</b>. Un conseiller examine votre dossier avec vous et rétablit l'accès à votre compte.</p></div></details>
     </div>
   </div>
 </section>
 
 <!-- ───────────── Appel final ───────────── -->
 <section class="cta">
-  <div class="wrap">
-    <div class="cta-card" data-reveal data-spot>
-      <h2>Prêt à envoyer votre premier transfert ?</h2>
-      <p>Ouvrez un compte en quelques minutes. Votre argent est protégé dès le premier franc.</p>
-      <div class="hero-cta center">
-        <a href="{% url 'register' %}" class="btn lg">Ouvrir un compte<svg class="i go"><use href="#i-arrow"/></svg></a>
-        <a href="{% url 'login' %}" class="btn lg ghost">J'ai déjà un compte</a>
-      </div>
+  <div class="cta-media" aria-hidden="true"><img src="{% static 'images/dj/abbe_tukul.webp' %}" alt="" loading="lazy" width="1920" height="1285"></div>
+  <div class="wrap cta-in" data-reveal>
+    <h2>Votre premier transfert est à deux minutes</h2>
+    <p>Ouvrez un compte gratuitement. Votre argent est protégé dès le premier franc.</p>
+    <div class="hero-cta center">
+      <a href="{% url 'register' %}" class="btn lg btn-glow">Ouvrir un compte gratuit<svg class="i go"><use href="#i-arrow"/></svg></a>
+      <a href="{% url 'login' %}" class="btn lg btn-glass">Se connecter</a>
     </div>
   </div>
 </section>
 
 <footer class="lfoot">
   <div class="wrap lfoot-in">
-    <div>
-      <a href="{% url 'landing' %}" class="brand"><img src="{% static 'images/mark.svg' %}" width="34" height="34" alt=""><span>Djib <b>Express</b></span></a>
+    <div class="lfoot-brand">
+      <a href="{% url 'landing' %}" class="lbrand"><img src="{% static 'images/mark.svg' %}" width="34" height="34" alt=""><span>Djib <b>Express</b></span></a>
       <p>Transferts d'argent simples et sécurisés en francs djiboutiens.</p>
     </div>
     <nav aria-label="Pied de page">
@@ -275,7 +291,7 @@
     </nav>
     <nav aria-label="Compte">
       <b>Votre compte</b>
-      <a href="{% url 'login' %}">Connexion</a><a href="{% url 'register' %}">Ouvrir un compte</a>
+      <a href="{% url 'login' %}">Se connecter</a><a href="{% url 'register' %}">Ouvrir un compte</a>
     </nav>
     <div>
       <b>Assistance 24/7</b>
@@ -284,6 +300,14 @@
   </div>
   <div class="wrap lfoot-legal">
     <span>&copy; {% now "Y" %} Djib Express · Djibouti</span>
+    <details class="credits"><summary>Crédits photo</summary>
+      <p>Photos Wikimedia Commons et Flickr, sous licences Creative Commons :
+      vue aérienne de Djibouti-ville et Palais du Peuple (Skilla1st, CC BY-SA 4.0) ; lac Assal (Benlilkon93, CC BY-SA 4.0) ;
+      panorama du lac Assal (Rolfcosar, CC BY-SA 3.0) ; lac Abbé (Rolf Cosar, CC BY 3.0) ;
+      campement du lac Abbé (Andrinivo, CC BY-SA 4.0) ;
+      place Ménélik, marché des Caisses, tailleurs de rue et passant (Francisco Anzola, CC BY 2.0).
+      Images redimensionnées et converties en WebP.</p>
+    </details>
   </div>
 </footer>
 {% endblock %}
