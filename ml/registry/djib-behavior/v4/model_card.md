@@ -4,7 +4,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Stage | **staging** |
+| Stage | **archived** |
 | Type | Isolation Forest comportemental Djib Express (26 features) + calibration percentile |
 | Version des données | `3c405f3c067d` |
 | Commit git | `70aa6634bd` |

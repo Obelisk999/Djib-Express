@@ -1,16 +1,16 @@
 {
-  "run_id": "djib-20261222T131514Z-64aafd",
+  "run_id": "djib-20261221T091812Z-4e1584",
   "track": "djib",
-  "started_at": "2026-12-22T13:15:14+00:00",
+  "started_at": "2026-12-21T09:18:12+00:00",
   "git": {
-    "commit": "70aa6634bd31ba27fc1fa90a5267cb7afc4ab5e3",
-    "short": "70aa6634bd",
+    "commit": "5a3af7743703226fa379fca8cd305eb676ace143",
+    "short": "5a3af77437",
     "dirty": true,
-    "branch": "main"
+    "branch": "refonte-projet-original"
   },
   "data": {
     "path": "data/synthetic/djib_transactions.parquet",
-    "sha256": "3c405f3c067d262556dd2ca8146387e3bf70c58ccb46671adbed12b509bb82b6",
+    "sha256": "dbca51248219490c4518fc2a90d8602a6d8aa61c0b8e013fd2470c94111a247b",
     "rows": 77629,
     "contract_ok": true
   },
@@ -93,22 +93,22 @@
     }
   },
   "environment": {
-    "python": "3.13.18",
+    "python": "3.13.9",
     "implementation": "CPython",
-    "os": "Linux 7.0.0-1021-aws",
-    "machine": "x86_64",
+    "os": "Windows 11",
+    "machine": "AMD64",
     "packages": {
-      "numpy": "2.5.5",
-      "pandas": "3.1.2",
-      "scikit-learn": "1.10.0",
-      "scipy": "1.18.1",
-      "xgboost": "3.5.0",
+      "numpy": "2.3.4",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.0",
+      "xgboost": "3.2.0",
       "skl2onnx": "1.21.0",
-      "onnxruntime": "1.32.0",
-      "mlflow": null,
-      "dvc": null,
-      "joblib": "1.6.0",
-      "pyyaml": "6.0.5"
+      "onnxruntime": "1.30.0",
+      "mlflow": "3.19.0",
+      "dvc": "3.67.1",
+      "joblib": "1.5.3",
+      "pyyaml": "6.0.3"
     }
   },
   "quality_gate": {
@@ -154,7 +154,7 @@
   },
   "registry": {
     "name": "djib-behavior",
-    "version": "v4",
+    "version": "v3",
     "decision": "candidate/shadow — en attente d'approbation (hybrid_pr_auc 0.8242 vs champion v2=0.8242)"
   },
   "rules_version": "2026.12.20-1"

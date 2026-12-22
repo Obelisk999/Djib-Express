@@ -425,13 +425,18 @@
     ]
   },
   "registry": {
-    "version": "v4",
+    "version": "v3",
     "decision": "candidate/shadow \u2014 en attente d'approbation (hybrid_pr_auc 0.8242 vs champion v2=0.8242)"
   },
-  "run_id": "djib-20261222T131514Z-64aafd",
+  "run_id": "djib-20261221T091812Z-4e1584",
   "mlflow": {
-    "enabled": false,
-    "reason": "mlflow absent ou FRAUDML_MLFLOW=0"
+    "enabled": true,
+    "tracking_uri": "sqlite:///ml/mlflow.db",
+    "experiment": "djib-express-fraude",
+    "run_id": "aefce74504ee42ea9872f65be7b67e0c",
+    "registered_model": "DjibBehaviorModel",
+    "model_version": "1",
+    "alias": "candidate"
   },
-  "duration_s": 28.9
+  "duration_s": 80.9
 }
