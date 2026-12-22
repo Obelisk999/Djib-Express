@@ -59,6 +59,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_blocked = models.BooleanField(default=False)
     blocked_reason = models.TextField(blank=True)
     blocked_by = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # Gel (sécurité maximale) : fraude confirmée. Tout le solde est immobilisé, le compte
+    # ne peut plus ni envoyer, ni recevoir, ni retirer, ni être crédité d'un dépôt.
+    is_frozen = models.BooleanField(default=False, help_text="Compte gelé après fraude confirmée")
+    frozen_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0.00,
+                                         help_text="Solde immobilisé au moment du gel")
+    frozen_at = models.DateTimeField(null=True, blank=True)
 
     password_changed_at = models.DateTimeField(null=True, blank=True)
     sim_swap_at = models.DateTimeField(null=True, blank=True, help_text="Signal opérateur (SIM-swap)")

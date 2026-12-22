@@ -289,7 +289,8 @@ def alert_resolve(request, pk):
     if action == "confirm":
         alert.status = "confirmed"
         if tx and tx.status == "held":
-            services.reverse_held(tx)
+            services.seize_held(tx)
+        services.freeze_account(alert.user, request.user)
         if tx and tx.receiver:
             Watchlist.objects.get_or_create(user=tx.receiver, defaults={"reason": f"Alerte #{alert.pk}",
                                                                          "added_by": request.user})
@@ -322,6 +323,8 @@ def admin_deposit_process(request, pk):
     dep = get_object_or_404(DepositRequest, pk=pk)
     if dep.status != "pending":
         return Response({"detail": "Ce dépôt a déjà été traité."}, status=409)
+    if request.data.get("action") == "approve" and dep.user.is_frozen:
+        return Response({"detail": "Compte gelé : le dépôt ne peut pas être crédité."}, status=409)
     if request.data.get("action") == "approve":
         services.approve_deposit(dep, request.data.get("admin_note", ""))
     elif request.data.get("action") == "reject":
@@ -350,6 +353,8 @@ def admin_withdrawal_process(request, pk):
     action = request.data.get("action")
     if action not in ("approve", "reject"):
         return Response({"detail": "action ∈ {approve, reject}"}, status=400)
+    if wd.user.is_frozen:
+        return Response({"detail": "Compte gelé : le montant reste immobilisé."}, status=409)
     services.process_withdrawal(wd, action == "approve", request.data.get("admin_note", ""))
     wd.refresh_from_db()
     return Response(WithdrawalSerializer(wd).data)

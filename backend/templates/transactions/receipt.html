@@ -11,7 +11,7 @@
       {% else %}<path class="mark" d="M34 34l32 32M66 34L34 66"/>{% endif %}
     </svg>
   </div>
-  <h1>{% if tx.status == 'completed' %}Transfert envoyé{% elif tx.status == 'held' %}Transfert en cours de traitement{% elif tx.status == 'reversed' %}Transfert annulé{% else %}Transfert refusé{% endif %}</h1>
+  <h1>{% if tx.status == 'completed' %}Transfert envoyé{% elif tx.status == 'held' %}Transfert en cours de traitement{% elif tx.status == 'reversed' %}Transfert annulé{% elif tx.status == 'frozen' %}Transfert bloqué{% else %}Transfert refusé{% endif %}</h1>
   <div class="big"><span data-count="{{ tx.amount|floatformat:'0u' }}">{{ tx.amount|fdj }}</span> <small>Fdj</small></div>
   <p>vers <b>{{ tx.receiver.full_name }}</b> · <span class="mono text-gold">{{ tx.receiver.djib_id }}</span></p>
 

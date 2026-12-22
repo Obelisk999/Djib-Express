@@ -18,13 +18,13 @@
 {% if user.is_blocked %}
 <div class="notice danger" role="alert">
   <svg class="i"><use href="#i-shield"/></svg>
-  <div class="grow"><strong>Compte bloqué</strong>
+  <div class="grow"><strong>{% if user.is_frozen %}Compte gelé{% else %}Compte bloqué{% endif %}</strong>
     {{ user.blocked_reason|default:"Par mesure de sécurité, l'accès à vos opérations est suspendu. Notre équipe vous aide à le rétablir." }}
     <div class="fine mt-1">Support : <span class="mono">{{ support_number }}</span></div></div>
 </div>
 {% endif %}
 
-{% if alerts %}
+{% if alerts and not user.is_frozen %}
 <div class="notice warn">
   <svg class="i"><use href="#i-alert"/></svg>
   <div class="grow"><strong>{{ alerts.count }} opération{{ alerts.count|pluralize }} en cours de traitement</strong>
@@ -51,7 +51,7 @@
     <div>
       <div class="vcard-label">Solde disponible</div>
       <div class="vcard-amount"><span data-count="{{ user.balance|floatformat:'0u' }}">{{ user.balance|fdj }}</span><small>Fdj</small></div>
-      {% if user.held_balance %}<div class="vcard-held">{{ user.held_balance|fdj }} Fdj réservés le temps d'un contrôle</div>{% endif %}
+      {% if user.is_frozen %}<div class="vcard-held">{{ user.held_balance|fdj }} Fdj immobilisés : compte gelé</div>{% elif user.held_balance %}<div class="vcard-held">{{ user.held_balance|fdj }} Fdj réservés le temps d'un contrôle</div>{% endif %}
     </div>
     <div class="vcard-bot">
       <div class="vcard-holder">Titulaire<b>{{ user.full_name|truncatechars:22 }}</b>

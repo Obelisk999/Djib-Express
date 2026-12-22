@@ -54,8 +54,8 @@ USER_MESSAGES = {
 
 def transfer(sender: User, recipient_id: str, amount: Decimal, description: str = "",
              device_id: str = "", country: str = "DJ", channel: str = "web", at=None) -> Outcome:
-    if sender.is_blocked:
-        raise WalletError("Votre compte est bloqué. Contactez l'administrateur.")
+    if sender.is_blocked or sender.is_frozen:
+        raise WalletError("Votre compte est suspendu par mesure de sécurité. Contactez le service client.")
     if amount <= 0:
         raise WalletError("Le montant doit être positif.")
     try:
@@ -64,8 +64,8 @@ def transfer(sender: User, recipient_id: str, amount: Decimal, description: str 
         raise WalletError(f"Aucun compte trouvé avec l'ID {recipient_id}") from None
     if receiver.pk == sender.pk:
         raise WalletError("Vous ne pouvez pas vous envoyer de l'argent.")
-    if receiver.is_blocked:
-        raise WalletError("Le compte destinataire est bloqué.")
+    if receiver.is_blocked or receiver.is_frozen:
+        raise WalletError("Le compte destinataire ne peut pas recevoir d'argent.")
     if sender.balance < amount:
         raise WalletError(f"Solde insuffisant. Votre solde : {sender.balance:,.0f} Fdj".replace(",", " "))
 
@@ -98,8 +98,8 @@ def transfer(sender: User, recipient_id: str, amount: Decimal, description: str 
 
 def request_withdrawal(user: User, amount: Decimal, platform: str, number: str,
                        device_id: str = "", country: str = "DJ", channel: str = "web") -> Outcome:
-    if user.is_blocked:
-        raise WalletError("Votre compte est bloqué.")
+    if user.is_blocked or user.is_frozen:
+        raise WalletError("Votre compte est suspendu par mesure de sécurité. Contactez le service client.")
     if user.balance < amount:
         raise WalletError("Solde insuffisant.")
     res, ra, _ = score_operation(user, amount=amount, tx_type="withdrawal", device_id=device_id, country=country)
@@ -158,6 +158,57 @@ def reverse_held(tx: Transaction) -> None:
         tx.save(update_fields=["status"])
 
 
+FROZEN_REASON = ("Votre compte est gelé par mesure de sécurité : aucune opération n'est possible et votre solde "
+                 "est immobilisé. Contactez le service client.")
+
+
+def seize_held(tx: Transaction) -> None:
+    """Fraude confirmée : le montant réservé reste immobilisé (ni rendu à l'émetteur, ni envoyé)."""
+    with db.atomic():
+        tx = Transaction.objects.select_for_update().get(pk=tx.pk)
+        if tx.status != "held":             # idempotent
+            return
+        tx.status = "frozen"
+        tx.save(update_fields=["status"])   # le montant reste dans held_balance de l'émetteur
+
+
+def freeze_account(user: User, by: User | None = None, reason: str = FROZEN_REASON) -> Decimal:
+    """
+    Sécurité maximale : bloque le compte et immobilise tout son solde disponible.
+    Le compte ne peut plus envoyer, recevoir, retirer ni être crédité. Retourne le montant gelé.
+    """
+    with db.atomic():
+        u = User.objects.select_for_update().get(pk=user.pk)
+        amount = u.balance
+        u.held_balance += amount
+        u.frozen_balance += amount
+        u.balance = Decimal(0)
+        u.is_blocked = u.is_frozen = True
+        u.blocked_by, u.blocked_reason = by, reason
+        u.frozen_at = u.frozen_at or timezone.now()
+        u.save(update_fields=["balance", "held_balance", "frozen_balance", "is_blocked", "is_frozen",
+                              "blocked_by", "blocked_reason", "frozen_at"])
+    user.refresh_from_db()
+    return amount
+
+
+def unfreeze_account(user: User) -> Decimal:
+    """Levée du gel (décision d'un administrateur) : le solde immobilisé redevient disponible.
+    Les transferts frauduleux saisis restent bloqués."""
+    with db.atomic():
+        u = User.objects.select_for_update().get(pk=user.pk)
+        amount = u.frozen_balance
+        u.held_balance -= amount
+        u.balance += amount
+        u.frozen_balance = Decimal(0)
+        u.is_blocked = u.is_frozen = False
+        u.blocked_reason, u.frozen_at = "", None
+        u.save(update_fields=["balance", "held_balance", "frozen_balance", "is_blocked", "is_frozen",
+                              "blocked_reason", "frozen_at"])
+    user.refresh_from_db()
+    return amount
+
+
 def reject_deposit(dep, note=""):
     dep.status, dep.admin_note, dep.processed_at = "rejected", note, timezone.now()
     dep.save()
@@ -170,6 +221,8 @@ def approve_deposit(dep, note=""):
         if dep.status != "pending":
             return
         u = User.objects.select_for_update().get(pk=dep.user_id)
+        if u.is_frozen:
+            raise WalletError("Compte gelé : aucun dépôt ne peut être crédité.")
         u.balance += dep.amount
         u.save(update_fields=["balance"])
         Transaction.objects.create(reference=new_reference(), receiver=u, transaction_type="deposit", amount=dep.amount,
@@ -188,6 +241,8 @@ def process_withdrawal(wd, approve: bool, note=""):
         if wd.status != "pending":
             return
         u = User.objects.select_for_update().get(pk=wd.user_id)
+        if u.is_frozen:
+            raise WalletError("Compte gelé : aucun retrait ne peut être payé ni annulé.")
         u.held_balance -= wd.amount
         if not approve:
             u.balance += wd.amount

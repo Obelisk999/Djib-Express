@@ -282,7 +282,7 @@ class ControlCenterTests(TestCase):
         self.c.refresh_from_db()
         self.assertFalse(self.c.is_blocked)
 
-    def test_alert_decision_confirm_refunds_and_watchlists(self):
+    def test_alert_decision_confirm_freezes_funds_and_account(self):
         b = make_user("Mule2", balance=0)
         with mock.patch.object(services, "score_operation", fake_score("hold", 0.8)):
             out = services.transfer(self.c, b.djib_id, Decimal(30_000), "test")
@@ -292,8 +292,40 @@ class ControlCenterTests(TestCase):
         self.assertEqual(r.status_code, 302)
         alert.refresh_from_db(); self.c.refresh_from_db(); out.transaction.refresh_from_db()
         self.assertEqual((alert.status, alert.is_resolved, alert.analyst), ("confirmed", True, self.admin))
-        self.assertEqual((self.c.balance, self.c.held_balance, out.transaction.status), (50_000, 0, "reversed"))
+        # Sécurité maximale : le transfert reste bloqué (ni rendu, ni envoyé) et tout le solde est gelé.
+        b.refresh_from_db()
+        self.assertEqual((self.c.balance, self.c.held_balance, out.transaction.status), (0, 50_000, "frozen"))
+        self.assertEqual((self.c.is_frozen, self.c.is_blocked, self.c.frozen_balance), (True, True, 20_000))
+        self.assertEqual(b.balance, 0)
         self.assertTrue(Watchlist.objects.filter(user=b).exists())
+        # Le compte gelé ne peut plus ni envoyer, ni recevoir, ni être crédité.
+        other = make_user("Autre", balance=10_000)
+        with self.assertRaises(services.WalletError):
+            services.transfer(self.c, other.djib_id, Decimal(1_000))
+        with self.assertRaises(services.WalletError):
+            services.transfer(other, self.c.djib_id, Decimal(1_000))
+        dep = DepositRequest.objects.create(user=self.c, amount=Decimal(5_000), platform="waafi", sender_number="1")
+        self.client.post(f"/admin-panel/deposits/{dep.pk}/process/", {"action": "approve"})
+        dep.refresh_from_db(); self.c.refresh_from_db()
+        self.assertEqual((dep.status, self.c.balance), ("pending", 0))
+        # Levée du gel par l'admin : le solde gelé revient, le transfert frauduleux reste saisi.
+        self.client.post(f"/admin-panel/users/{self.c.pk}/", {"action": "unblock"})
+        self.c.refresh_from_db(); out.transaction.refresh_from_db()
+        self.assertEqual((self.c.is_frozen, self.c.balance, self.c.held_balance, out.transaction.status),
+                         (False, 20_000, 30_000, "frozen"))
+
+    def test_seed_fraudsters_creates_ten_frozen_accounts(self):
+        from fraud.management.commands.seed_fraudsters import create_frozen_fraudsters
+        made = create_frozen_fraudsters()
+        self.assertEqual(len(made), 10)
+        for email, pwd in made:
+            u = User.objects.get(email=email)
+            self.assertTrue(u.check_password(pwd))
+            self.assertTrue(u.is_frozen and u.is_blocked)
+            self.assertEqual(u.balance, 0)
+            self.assertTrue(AnomalyAlert.objects.filter(user=u, status="confirmed").exists())
+            self.assertTrue(Transaction.objects.filter(sender=u, status="frozen").exists())
+        self.assertEqual(create_frozen_fraudsters(), [])  # idempotent
 
     def test_admin_api_mirrors_control_center(self):
         from rest_framework.authtoken.models import Token

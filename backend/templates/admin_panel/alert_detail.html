@@ -38,15 +38,14 @@
       <div class="decision-bar">
         <label class="sr-only" for="notes">Note</label>
         <textarea id="notes" name="notes" placeholder="Note : appel au client, justificatif reçu…"></textarea>
-        <label class="row fine" style="gap:.5rem"><input type="checkbox" name="block_sender" value="1"> Bloquer aussi l'émetteur</label>
         <input type="hidden" name="next" value="1">
       </div>
       <div class="row mt-2">
-        <button class="btn danger sm" name="action" value="confirm"><svg class="i"><use href="#i-x"/></svg>Fraude : rembourser l'émetteur</button>
+        <button class="btn danger sm" name="action" value="confirm"><svg class="i"><use href="#i-x"/></svg>Fraude : bloquer les fonds et geler le compte</button>
         <button class="btn safe sm" name="action" value="false_positive"><svg class="i"><use href="#i-check"/></svg>Légitime : libérer les fonds</button>
         <button class="btn ghost sm" name="action" value="escalate">Escalader à la conformité</button>
       </div>
-      <p class="fine mt-1">Après la décision, l'alerte suivante s'ouvre automatiquement.</p>
+      <p class="fine mt-1">Fraude confirmée : le montant reste immobilisé (ni rendu, ni envoyé) et l'émetteur ne peut plus envoyer, recevoir ni retirer. Après la décision, l'alerte suivante s'ouvre automatiquement.</p>
     </form>
     {% else %}
     <section class="card"><h3 style="margin-bottom:.5rem">Décision</h3>

@@ -76,7 +76,7 @@
     <button class="icon-btn burger" type="button" id="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
     <div class="status-pill {% if u.is_blocked %}bad{% endif %}">
       <i class="pulse" aria-hidden="true"></i>
-      <span>{% if u.is_blocked %}Compte bloqué{% elif u.is_controller %}Surveillance IA<span class="sp-long"> active</span>{% else %}Compte<span class="sp-long"> sécurisé</span>{% endif %}</span>
+      <span>{% if u.is_frozen %}Compte gelé{% elif u.is_blocked %}Compte bloqué{% elif u.is_controller %}Surveillance IA<span class="sp-long"> active</span>{% else %}Compte<span class="sp-long"> sécurisé</span>{% endif %}</span>
     </div>
     <div class="top-actions">
       <button class="icon-btn" type="button" id="themeBtn" aria-label="Changer de thème" title="Changer de thème">

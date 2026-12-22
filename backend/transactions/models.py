@@ -39,7 +39,8 @@ TX_STATUS = [
     ("completed", "Effectué"),
     ("held", "En vérification"),          # fonds réservés, un analyste vérifie
     ("rejected", "Refusé"),               # bloqué par le moteur : rien n'a bougé
-    ("reversed", "Annulé et remboursé"),  # fraude confirmée après vérification
+    ("reversed", "Annulé et remboursé"),  # annulé, montant rendu
+    ("frozen", "Fonds bloqués"),          # fraude confirmée : montant immobilisé, ni rendu ni envoyé
     ("pending", "En attente"),            # retrait en cours de paiement
 ]
 

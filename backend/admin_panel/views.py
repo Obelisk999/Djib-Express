@@ -128,6 +128,8 @@ def process_deposit(request, pk):
         action, note = request.POST.get("action"), request.POST.get("admin_note", "")
         if deposit.status != "pending":
             messages.info(request, "Ce dépôt a déjà été traité.")
+        elif action == "approve" and deposit.user.is_frozen:
+            messages.error(request, f"Compte {deposit.user.djib_id} gelé : le dépôt ne peut pas être crédité.")
         elif action == "approve":
             services.approve_deposit(deposit, note)
             messages.success(request, f"Dépôt de {deposit.amount:,.0f} Fdj approuvé pour {deposit.user.djib_id}"
@@ -156,6 +158,8 @@ def process_withdrawal(request, pk):
         action, note = request.POST.get("action"), request.POST.get("admin_note", "")
         if withdrawal.status != "pending":
             messages.info(request, "Ce retrait a déjà été traité.")
+        elif action in ("approve", "reject") and withdrawal.user.is_frozen:
+            messages.error(request, f"Compte {withdrawal.user.djib_id} gelé : le montant reste immobilisé.")
         elif action in ("approve", "reject"):
             services.process_withdrawal(withdrawal, action == "approve", note)
             if action == "approve":
@@ -187,6 +191,15 @@ def user_detail(request, pk):
             user.is_blocked, user.blocked_by = True, request.user
             user.blocked_reason = request.POST.get("reason") or "Bloqué par administrateur"
             messages.warning(request, f"Compte {user.djib_id} bloqué.")
+        elif action == "freeze":
+            amount = services.freeze_account(user, request.user)
+            messages.warning(request, f"Compte {user.djib_id} gelé : {amount:,.0f} Fdj immobilisés.".replace(",", " "))
+            return redirect("user_detail", pk=pk)
+        elif action == "unblock" and user.is_frozen:
+            amount = services.unfreeze_account(user)
+            messages.success(request, f"Gel levé sur {user.djib_id} : {amount:,.0f} Fdj de nouveau disponibles."
+                             .replace(",", " "))
+            return redirect("user_detail", pk=pk)
         elif action == "unblock":
             user.is_blocked, user.blocked_reason = False, ""
             messages.success(request, f"Compte {user.djib_id} débloqué.")
@@ -268,18 +281,17 @@ def alert_decision(request, pk):
     action, note = request.POST.get("action"), request.POST.get("notes", "").strip()
     tx = alert.transaction
     if action == "confirm":
+        # Sécurité maximale : l'argent saisi reste bloqué et le compte fraudeur est gelé.
         alert.status = "confirmed"
         if tx and tx.status == "held":
-            services.reverse_held(tx)
+            services.seize_held(tx)
         if tx and tx.receiver:
             Watchlist.objects.get_or_create(user=tx.receiver, defaults={"reason": f"Alerte #{alert.pk} : {note[:200]}",
                                                                          "added_by": request.user})
-        if request.POST.get("block_sender"):
-            alert.user.is_blocked, alert.user.blocked_by = True, request.user
-            alert.user.blocked_reason = f"Fraude confirmée par un administrateur (alerte #{alert.pk})"
-            alert.user.save(update_fields=["is_blocked", "blocked_reason", "blocked_by"])
-        messages.success(request, "Fraude confirmée. Les fonds réservés sont rendus et le destinataire est placé "
-                                  "sous surveillance.")
+        frozen = services.freeze_account(alert.user, request.user)
+        messages.success(request, f"Fraude confirmée. Le transfert reste bloqué, le compte {alert.user.djib_id} est gelé "
+                                  f"({frozen:,.0f} Fdj immobilisés) et le destinataire est placé sous surveillance."
+                                  .replace(",", " "))
     elif action == "false_positive":
         alert.status = "false_positive"
         if tx and tx.status == "held":

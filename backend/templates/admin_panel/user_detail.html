@@ -8,7 +8,11 @@
   <div class="actions"><a href="{% url 'manage_users' %}" class="btn ghost sm">Retour</a></div>
 </div>
 
-{% if target_user.is_blocked %}
+{% if target_user.is_frozen %}
+<div class="notice danger"><svg class="i"><use href="#i-lock"/></svg>
+  <div class="grow"><strong>Compte gelé (sécurité maximale) depuis le {{ target_user.frozen_at|date:"d/m/Y H:i" }}</strong>
+  {{ target_user.frozen_balance|floatformat:0 }} Fdj immobilisés. Aucun envoi, aucune réception, aucun retrait, aucun dépôt crédité.{% if target_user.blocked_by %} Gelé par {{ target_user.blocked_by.full_name }}.{% endif %}</div></div>
+{% elif target_user.is_blocked %}
 <div class="notice danger"><svg class="i"><use href="#i-shield"/></svg>
   <div class="grow"><strong>Compte bloqué</strong>{{ target_user.blocked_reason }}{% if target_user.blocked_by %} · par {{ target_user.blocked_by.full_name }}{% endif %}</div></div>
 {% endif %}
@@ -47,11 +51,13 @@
     <section class="card">
       <h3 style="margin-bottom:1rem">Actions</h3>
       {% if target_user.is_blocked %}
-      <form method="post">{% csrf_token %}<button name="action" value="unblock" class="btn safe block">Débloquer le compte</button></form>
+      <form method="post">{% csrf_token %}<button name="action" value="unblock" class="btn safe block">{% if target_user.is_frozen %}Lever le gel et rendre le solde{% else %}Débloquer le compte{% endif %}</button></form>
+      {% if not target_user.is_frozen %}<form method="post" class="mt-1">{% csrf_token %}<button name="action" value="freeze" class="btn danger block">Geler le compte et son solde</button></form>{% endif %}
       {% else %}
       <form method="post" class="form">{% csrf_token %}
         <div class="field"><label for="reason">Raison du blocage</label><input type="text" id="reason" name="reason" required placeholder="Ex : fraude confirmée"></div>
-        <button name="action" value="block" class="btn danger block">Bloquer le compte</button></form>
+        <button name="action" value="block" class="btn danger block">Bloquer le compte</button>
+        <button name="action" value="freeze" class="btn danger block" formnovalidate>Geler le compte et son solde (fraude)</button></form>
       {% endif %}
       <form method="post" class="mt-2">{% csrf_token %}
         <button name="action" value="sim_swap" class="btn ghost block">Signaler un SIM-swap (opérateur)</button>
