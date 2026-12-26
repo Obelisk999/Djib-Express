@@ -3,8 +3,10 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
@@ -15,62 +17,57 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
-          children: [
-            Row(children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.asset('assets/images/logo_mark.png', width: 38, height: 38),
-              ),
-              const SizedBox(width: 10),
-              Text('Djib ', style: Djib.display(22)),
-              Text('Express', style: Djib.display(22, color: Djib.primary)),
-            ]),
-            const SizedBox(height: 22),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Djib.s2,
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: Djib.primary.withValues(alpha: .35)),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const CircleAvatar(radius: 4, backgroundColor: Djib.success),
-                const SizedBox(width: 8),
-                Text('Transferts d’argent à Djibouti', style: t.textTheme.labelMedium?.copyWith(color: Djib.accent)),
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: ListView(padding: EdgeInsets.zero, children: [
+          Stack(children: [
+            const Positioned.fill(child: PhotoBackdrop()),
+            Padding(
+              padding: EdgeInsets.fromLTRB(22, MediaQuery.paddingOf(context).top + 22, 22, 34),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset('assets/images/logo_mark.png', width: 38, height: 38),
+                  ),
+                  const SizedBox(width: 10),
+                  Text('Djib ', style: Djib.display(22, color: Djib.onPrimary)),
+                  Text('Express', style: Djib.display(22, color: Djib.teal)),
+                ]),
+                const SizedBox(height: 64),
+                const Row(children: [
+                  CircleAvatar(radius: 4, backgroundColor: Djib.teal),
+                  SizedBox(width: 8),
+                  Text('La banque mobile de Djibouti', style: TextStyle(color: Djib.onPhoto, fontWeight: FontWeight.w600)),
+                ]),
+                const SizedBox(height: 14),
+                Text('Envoyez de l’argent à vos proches,', style: Djib.display(38, color: Djib.onPrimary)),
+                Text('en toute confiance.', style: Djib.display(38, color: Djib.teal)),
+                const SizedBox(height: 16),
+                Text(
+                  'Transferts, dépôts et retraits en francs djiboutiens, depuis votre téléphone. '
+                  'Le nom du destinataire s’affiche avant chaque envoi, et votre compte est protégé jour et nuit.',
+                  style: t.textTheme.bodyLarge?.copyWith(color: Djib.onPhoto, height: 1.5),
+                ),
+                const SizedBox(height: 26),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: Djib.teal, foregroundColor: Djib.onTeal),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
+                  child: const Text('Ouvrir un compte gratuit'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: Djib.onPrimary, side: const BorderSide(color: Color(0x66FFFFFF))),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+                  child: const Text('J’ai déjà un compte'),
+                ),
               ]),
             ),
-            const SizedBox(height: 18),
-            Text('Votre argent circule,', style: Djib.display(34)),
-            Text('en toute sécurité.', style: Djib.display(34, color: Djib.primary)),
-            const SizedBox(height: 14),
-            Text(
-              'Envoyez, déposez et retirez en francs djiboutiens, où que vous soyez. '
-              'Le nom du destinataire s’affiche avant chaque envoi, et votre compte est protégé jour et nuit.',
-              style: t.textTheme.bodyLarge?.copyWith(color: Djib.muted, height: 1.5),
-            ),
-            const SizedBox(height: 22),
-            FilledButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
-              child: const Text('Ouvrir un compte'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
-              child: const Text('Se connecter'),
-            ),
-            const SizedBox(height: 24),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(Djib.rL),
-              child: AspectRatio(
-                aspectRatio: 16 / 10,
-                child: Image.asset('assets/images/hero_banking.jpg', fit: BoxFit.cover,
-                    semanticLabel: 'Application Djib Express sur un téléphone'),
-              ),
-            ),
-            const SizedBox(height: 30),
+          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 30, 20, 28),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Déposez et retirez via vos wallets', style: Djib.display(22)),
             const SizedBox(height: 6),
             Text('Waafi, Saba, CAC Bank et D-Money : dépôts et retraits depuis votre wallet habituel.',
@@ -88,7 +85,9 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
             ]),
-            const SizedBox(height: 34),
+            const SizedBox(height: 30),
+            const _Photo('dj_market.webp', 'Marché à Djibouti-ville'),
+            const SizedBox(height: 30),
             Text('Pourquoi Djib Express', style: Djib.display(22)),
             const SizedBox(height: 12),
             const _Point(Icons.bolt_outlined, 'Rapide',
@@ -99,11 +98,34 @@ class WelcomeScreen extends StatelessWidget {
                 'Chaque opération a sa référence et son reçu. Votre historique est toujours à portée de main.'),
             const _Point(Icons.support_agent_outlined, 'Proche de vous',
                 'Une vraie équipe répond à vos questions, 24 h sur 24.'),
-          ],
-        ),
+            const SizedBox(height: 12),
+            const _Photo('dj_menelik.webp', 'Place Ménélik, à Djibouti-ville'),
+            const SizedBox(height: 14),
+            Text(
+              'Photos Wikimedia Commons et Flickr, redimensionnées : vue aérienne (Skilla1st, CC BY-SA 4.0), '
+              'marché et place Ménélik (Francisco Anzola, CC BY 2.0).',
+              style: t.textTheme.bodySmall?.copyWith(color: Djib.muted),
+            ),
+            ]),
+          ),
+        ]),
       ),
     );
   }
+}
+
+class _Photo extends StatelessWidget {
+  const _Photo(this.file, this.label);
+  final String file, label;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(Djib.rL),
+        child: AspectRatio(
+          aspectRatio: 16 / 10,
+          child: Image.asset('assets/images/$file', fit: BoxFit.cover, semanticLabel: label),
+        ),
+      );
 }
 
 class _Point extends StatelessWidget {

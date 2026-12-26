@@ -1098,8 +1098,8 @@ s, a = frame(5, "Le produit : un site en ligne et une application mobile",
                     "Le service est sur l'offre gratuite : après une période d'inactivité, le premier chargement prend une trentaine de secondes. "
                     "Côté client, c'est une banque mobile : solde, envoi, dépôt et retrait par wallet ; le client ne voit jamais les mots fraude ou score. "
                     "Côté analyste, la console explique chaque alerte et permet de libérer ou de geler ; dix comptes gelés de démonstration existent en ligne. "
-                    "À droite, l'application Flutter, dans le dossier mobile du dépôt, qui utilise la même API REST. En toute honnêteté : ces écrans sont des maquettes reconstituées fidèlement "
-                    "à partir du code Dart, car le SDK Flutter n'est pas installé sur la machine qui a produit cette présentation ; nous ne l'avons pas recompilée ici."))
+                    "À droite, l'application Flutter, dans le dossier mobile du dépôt, qui utilise la même API REST. Ce sont de vrais écrans : l'application a été compilée en version web "
+                    "et branchée sur l'API du site. Elle n'a pas encore été installée sur un vrai téléphone."))
 br = browser(s, AS / "shots" / "sout_landing.png", 0.6, 1.75, 5.45)
 a.add(br, "fade", 700)
 for i, (ic, t__) in enumerate([("lock", "Client : vocabulaire de sécurité uniquement"), ("admin_panel_settings", "Analyste : alertes expliquées, libérer ou geler"),
@@ -1121,7 +1121,7 @@ p1 = picture(s, AS / "flutter" / "flutter_ph2.png", 9.55, 1.72, 2.05, 4.45)
 p2 = picture(s, AS / "flutter" / "flutter_ph3.png", 10.75, 2.15, 2.05, 4.45)
 a.add(p1, "fly_b", 700, gap=250)
 a.add(p2, "fly_b", 700, gap=250)
-a.add(text(s, 9.5, 6.62, 3.3, 0.3, "Flutter : maquettes d'après le code Dart", size=9.5, color=MUTED, align=PP_ALIGN.CENTER), "fade", 300)
+a.add(text(s, 9.5, 6.62, 3.3, 0.3, "Application Flutter, version web compilée", size=9.5, color=MUTED, align=PP_ALIGN.CENTER), "fade", 300)
 finish(s, a)
 
 # ---------------------------------------------------------------- 15. Limites, perspectives, merci
@@ -1134,7 +1134,7 @@ t1 = text(s, 0.8, 0.6, 8.5, 0.8, "Limites assumées, suite du projet", size=32, 
 a.add(t1, "rise", 600, gap=250)
 lim = [("dataset", "Données synthétiques", "signaux trop parfaits : scores Djib optimistes"),
        ("schedule", "Fraude qui évolue", f"contrôle temporel Kaggle : PR-AUC {fr(K['temporal_check']['pr_auc'], 3)}"),
-       ("smartphone", "Flutter non recompilé", "SDK absent de la machine du deck"),
+       ("smartphone", "Flutter testé sur le web", "pas encore sur un vrai téléphone"),
        ("cloud_upload", "Hébergement gratuit", "mise en veille, premier chargement lent")]
 nxt = [("handshake", "Pilote réel", "données anonymisées d'un opérateur"),
        ("school", "Apprentissage supervisé", f"étiquettes analystes ; XGBoost {fr(km['xgb']['pr_auc'], 2)} sur Kaggle"),
@@ -1163,7 +1163,7 @@ a.add(t3, "rise", 600)
 s.notes_slide.notes_text_frame.text = (
     "Pour finir, nos limites, dites franchement. Le moteur Djib est entraîné sur des données synthétiques, avec des signaux trop parfaits : ses scores sont optimistes. "
     f"Sur Kaggle, un contrôle temporel fait chuter la PR-AUC à {fr(K['temporal_check']['pr_auc'], 3)} : la fraude change dans le temps, ce qui justifie l'entraînement continu. "
-    "L'application Flutter n'a pas été recompilée sur cette machine, et l'hébergement gratuit met le site en veille. "
+    "L'application Flutter est compilée et testée en version web, pas encore sur un vrai téléphone, et l'hébergement gratuit met le site en veille. "
     "La suite : un pilote sur données réelles anonymisées, un modèle supervisé nourri par les étiquettes des analystes, un réentraînement déclenché par la dérive, et un code SMS pour libérer les opérations retenues. "
     "Merci ; le QR code permet d'essayer le site pendant les questions.")
 finish(s, a, "fade")

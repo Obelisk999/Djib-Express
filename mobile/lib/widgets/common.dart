@@ -34,7 +34,7 @@ class StatusPill extends StatelessWidget {
       'completed' || 'approved' || 'false_positive' || 'published' || 'allow' => (Djib.successSoft, Djib.success),
       'held' || 'pending' || 'open' || 'proposed' || 'escalated' || 'hold' => (Djib.warningSoft, Djib.warning),
       'review' => (Djib.soft(Djib.info), Djib.info),
-      'blocked' || 'block' || 'rejected' || 'reversed' || 'failed' || 'confirmed' => (Djib.dangerSoft, Djib.danger),
+      'blocked' || 'block' || 'rejected' || 'reversed' || 'failed' || 'confirmed' || 'frozen' => (Djib.dangerSoft, Djib.danger),
       _ => (Djib.s3, Djib.muted),
     };
     return Container(
@@ -168,7 +168,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 22, bottom: 8),
         child: Row(children: [
-          Expanded(child: Text(text, style: Djib.display(18, color: Theme.of(context).textTheme.bodyLarge?.color))),
+          Expanded(child: Text(text, style: Djib.heading(17))),
           if (trailing != null) trailing!,
         ]),
       );

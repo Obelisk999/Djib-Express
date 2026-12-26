@@ -22,6 +22,9 @@ class Session extends ChangeNotifier {
   bool ready = false;
   Map<String, dynamic>? user;
 
+  /// Numéro du service client, donné par le serveur.
+  String? support;
+
   String? rulesVersion;
   int rulesCount = 0;
   List<dynamic> rules = const [];
@@ -72,6 +75,16 @@ class Session extends ChangeNotifier {
     await api.saveToken(null);
     user = null;
     notifyListeners();
+  }
+
+  /// Tableau de bord ; met aussi à jour l'utilisateur, pour que tous les onglets
+  /// sachent tout de suite si le compte vient d'être bloqué ou gelé.
+  Future<Map<String, dynamic>> loadDashboard() async {
+    final d = await api.dashboard();
+    user = Map<String, dynamic>.from(d['user']);
+    support = d['support_number'] as String?;
+    notifyListeners();
+    return d;
   }
 
   Future<void> refreshUser() async {

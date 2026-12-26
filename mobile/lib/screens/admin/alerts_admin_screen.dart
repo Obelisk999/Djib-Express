@@ -15,6 +15,7 @@ import '../../api/api_client.dart';
 import '../../format.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../../widgets/risk_meter.dart';
 
@@ -123,7 +124,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen> {
       await context.read<Session>().api.resolveAlert(widget.alert['id'] as int, action, notes: _notes.text);
       if (!mounted) return;
       toast(context, switch (action) {
-        'confirm' => 'Fraude confirmée : émetteur remboursé, destinataire surveillé.',
+        'confirm' => 'Fraude confirmée : fonds bloqués, compte gelé, destinataire surveillé.',
         'escalate' => 'Alerte escaladée : les fonds restent réservés.',
         _ => 'Faux positif : transfert libéré.',
       });
@@ -149,7 +150,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen> {
     final tx = c['transaction'] == null ? null : Map<String, dynamic>.from(c['transaction']);
     final open = c['status'] == 'open' || c['status'] == 'escalated';
     return Scaffold(
-      appBar: AppBar(title: Text('Alerte #${c['id']}')),
+      appBar: PhotoAppBar('Alerte #${c['id']}'),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Card(
           child: Column(children: [
@@ -185,7 +186,7 @@ class _AlertDetailScreenState extends State<AlertDetailScreen> {
             style: FilledButton.styleFrom(backgroundColor: Djib.danger),
             onPressed: _busy ? null : () => _resolve('confirm'),
             icon: const Icon(Icons.gpp_bad_outlined),
-            label: const Text('Fraude confirmée : rembourser'),
+            label: const Text('Fraude : geler le compte'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(

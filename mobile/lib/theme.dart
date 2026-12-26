@@ -2,8 +2,9 @@
 ///
 /// Système « Violet » : fond blanc, violet profond pour la marque et les grandes
 /// surfaces (en-têtes, carte de solde, boutons), encre bleu nuit pour le texte,
-/// lilas pour les accents. Une seule police, Plus Jakarta Sans ; les identifiants
-/// Djib et les références utilisent ses chiffres à chasse fixe.
+/// lilas et turquoise pour les accents. En-têtes sur photo de Djibouti-ville (voir
+/// `widgets/brand.dart`). Titres et soldes en Fraunces, le reste en Plus Jakarta Sans ;
+/// les identifiants Djib et les références utilisent des chiffres à chasse fixe.
 library;
 
 import 'package:flutter/material.dart';
@@ -31,6 +32,11 @@ class Djib {
   static const navy = Color(0xFF3A0FA8);
   static const navyDeep = Color(0xFF15123A);
 
+  // Turquoise du site : action principale sur photo, argent reçu.
+  static const teal = Color(0xFF19C3B1);
+  static const onTeal = Color(0xFF06201D);
+  static const onPhoto = Color(0xCCECE8FF);
+
   // Texte.
   static const ink = Color(0xFF15123A);
   static const body = Color(0xFF4B4870);
@@ -49,11 +55,19 @@ class Djib {
 
   static const rS = 14.0, rM = 18.0, rL = 26.0;
 
-  /// Fond des en-têtes et de la carte de solde : violet profond, comme la référence.
+  /// Voile posé sur les photos (`--band` du site).
+  static const photoVeil = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xF00F0A2B), Color(0xDB24096E), Color(0x9E461CBE)],
+    stops: [0, .45, 1],
+  );
+
+  /// Fond de la carte de solde (`--ink-card` du site).
   static const cardGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF7B45F5), Color(0xFF3A0FA8)],
+    colors: [Color(0xFF3B21A0), Color(0xFF120A35)],
   );
 
   /// Couleur d'une décision du moteur (allow / review / hold / block).
@@ -64,8 +78,12 @@ class Djib {
         _ => success,
       };
 
-  static TextStyle display(double size, {Color? color, FontWeight weight = FontWeight.w800}) =>
-      GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: weight, color: color ?? ink, height: 1.15, letterSpacing: -.4);
+  static TextStyle display(double size, {Color? color, FontWeight weight = FontWeight.w600}) =>
+      GoogleFonts.fraunces(fontSize: size, fontWeight: weight, color: color ?? ink, height: 1.15, letterSpacing: -.4);
+
+  /// Titre de section : Plus Jakarta Sans, comme les h3 du site.
+  static TextStyle heading(double size, {Color? color}) =>
+      GoogleFonts.plusJakartaSans(fontSize: size, fontWeight: FontWeight.w800, color: color ?? ink, height: 1.2, letterSpacing: -.2);
 
   static TextStyle mono(double size, {Color? color}) =>
       GoogleFonts.plusJakartaSans(

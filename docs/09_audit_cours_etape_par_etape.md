@@ -60,7 +60,7 @@ Le détail des chiffres est dans [07_application_cours.md](07_application_cours.
 | Métriques adaptées au déséquilibre | PR-AUC (principale), rappel et précision au budget d'alertes, MCC, exactitude équilibrée, ROC-AUC ; les 17 métriques sont expliquées sur la page « Modèles et métriques » | ✅ |
 | Porte de qualité bloquante | `fraudml/gates.py` : seuil, ligne de base, non-régression (Δ ≥ −0,02), robustesse au bruit, garde-fou métier (gel < 1 %) | ✅ |
 | Vérifier que la porte échoue vraiment | Test avec un seuil impossible (1,01) | ✅ |
-| Tests pytest : unitaires, données, modèle, intégration | 64 tests (ML, service, agent) + 29 tests du site | ✅ |
+| Tests pytest : unitaires, données, modèle, intégration | 64 tests (ML, service, agent) + 30 tests du site | ✅ |
 | Incertitude et comparaison statistique | IC bootstrap 95 % (1 000 tirages) ; McNemar règles contre hybride (p ≈ 8·10⁻⁷¹) | ✅ |
 | Contrôle temporel | Kaggle en split temporel : la PR-AUC tombe de 0,279 à 0,033. C'est rapporté comme une limite | ✅ |
 
@@ -114,7 +114,7 @@ Le détail des chiffres est dans [07_application_cours.md](07_application_cours.
    `ct.yml` ouvre la PR de la candidate, puis éprouver le blocage d'une PR avec une assertion fausse (TP06).
 2. Démarrer la pile `docker compose up --build` complète et la tester de bout en bout.
 3. Remplacer le remote DVC local par un stockage partagé, et donner des volumes persistants aux DataNodes HDFS.
-4. Compiler et tester l'application Flutter (jamais compilée sur ce poste).
+4. Installer l'application Flutter sur un vrai téléphone (compilée et testée en version web le 26/12/2026).
 5. Exporter le modèle en PMML (demande Java 11, absent du poste ; ONNX est utilisé à la place).
 
 ## Note de vérification (22/12/2026)

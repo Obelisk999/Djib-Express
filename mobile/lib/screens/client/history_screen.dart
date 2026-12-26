@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/session.dart';
-import '../../theme.dart';
 import '../../widgets/common.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -23,10 +22,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final s = context.watch<Session>();
     return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-        child: Align(alignment: Alignment.centerLeft, child: Text('Historique', style: Djib.display(26))),
-      ),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../format.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/motion.dart';
 
 class ReceiptScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class ReceiptScreen extends StatelessWidget {
     };
     final color = Djib.decision(decision);
     return Scaffold(
-      appBar: AppBar(title: const Text('Reçu')),
+      appBar: const PhotoAppBar('Reçu'),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

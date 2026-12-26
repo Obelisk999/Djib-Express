@@ -16,6 +16,7 @@ import '../../api/api_client.dart';
 import '../../format.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import 'receipt_screen.dart';
 
@@ -114,7 +115,9 @@ class _TransferScreenState extends State<TransferScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<Session>().user;
+    final session = context.watch<Session>();
+    final user = session.user;
+    final suspended = accountSuspended(user);
     final t = Theme.of(context);
     final balance = asNum(user?['balance']);
     final amount = _amountValue ?? 0;
@@ -122,10 +125,9 @@ class _TransferScreenState extends State<TransferScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        Text('Envoyer de l’argent', style: Djib.display(26)),
-        const SizedBox(height: 4),
-        Text('Solde : ${fdj(user?['balance'])}'),
-        const SizedBox(height: 18),
+        if (suspended) ...[SuspendedNotice(user, support: session.support), const SizedBox(height: 14)],
+        Text('Solde disponible : ${fdj(user?['balance'])}'),
+        const SizedBox(height: 14),
         TextField(
           controller: _recipient,
           textCapitalization: TextCapitalization.words,
@@ -180,7 +182,7 @@ class _TransferScreenState extends State<TransferScreen> {
         ),
         const SizedBox(height: 16),
         FilledButton(
-          onPressed: _sending || tooMuch ? null : _send,
+          onPressed: _sending || tooMuch || suspended ? null : _send,
           child: _sending
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Djib.onPrimary))
               : const Text('Envoyer'),

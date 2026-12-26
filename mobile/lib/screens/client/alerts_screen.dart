@@ -22,8 +22,6 @@ class AlertsScreen extends StatelessWidget {
       builder: (context, cases, _) => ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          Text('Suivi des opérations', style: Djib.display(26)),
-          const SizedBox(height: 4),
           const Text('Les opérations qui ont fait l’objet d’une vérification supplémentaire.'),
           const SizedBox(height: 14),
           if (cases.isEmpty)
@@ -80,7 +78,7 @@ class _CaseCard extends StatelessWidget {
 
 String _label(String? status) => switch (status) {
       'open' || 'escalated' => 'En cours',
-      'confirmed' => 'Annulée, montant rendu',
+      'confirmed' => 'Fonds bloqués',
       'false_positive' => 'Validée',
       _ => 'Traitée',
     };

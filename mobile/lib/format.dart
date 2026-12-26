@@ -52,3 +52,13 @@ const verdicts = {
 
 const decisionLabels = {'allow': 'Autorisée', 'review': 'Revue', 'hold': 'Gelée', 'block': 'Refusée'};
 
+/// Le serveur enregistre la signature brute du navigateur : on n'en garde que « Chrome sur Windows ».
+String browserName(String ua) {
+  String pick(Map<String, String> names, String other) =>
+      names.entries.firstWhere((e) => ua.contains(e.key), orElse: () => MapEntry('', other)).value;
+  final browser = pick(const {'Edg/': 'Edge', 'Firefox/': 'Firefox', 'Chrome/': 'Chrome', 'Safari/': 'Safari'}, 'Navigateur');
+  final os = pick(const {
+    'Windows': 'Windows', 'Android': 'Android', 'iPhone': 'iPhone', 'iPad': 'iPad', 'Mac OS': 'Mac', 'Linux': 'Linux',
+  }, '');
+  return os.isEmpty ? browser : '$browser sur $os';
+}

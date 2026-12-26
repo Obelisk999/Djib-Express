@@ -14,6 +14,7 @@ import '../../api/api_client.dart';
 import '../../format.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../../widgets/wallets.dart';
 
@@ -152,7 +153,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     final pending = r['status'] == 'pending';
     final shot = r['screenshot'] as String?;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.isDeposit ? 'Dépôt #${r['id']}' : 'Retrait #${r['id']}')),
+      appBar: PhotoAppBar(widget.isDeposit ? 'Dépôt #${r['id']}' : 'Retrait #${r['id']}'),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Card(
           child: Column(children: [

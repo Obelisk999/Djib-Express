@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/motion.dart';
 import 'alerts_screen.dart';
 import 'dashboard_screen.dart';
@@ -23,6 +24,7 @@ class ClientShell extends StatefulWidget {
 
 class _ClientShellState extends State<ClientShell> {
   int _index = 0;
+  static const _titles = ['', 'Envoyer de l’argent', 'Historique', 'Suivi des opérations', 'Sécurité'];
 
   void go(int i) => setState(() => _index = i);
 
@@ -37,11 +39,9 @@ class _ClientShellState extends State<ClientShell> {
       const SecurityScreen(),
     ];
     return Scaffold(
-      body: SafeArea(
-        child: Column(children: [
-          Expanded(child: FadeIndexedStack(index: _index, children: pages)),
-        ]),
-      ),
+      // L'accueil dessine lui-même son en-tête, que la carte de solde chevauche.
+      appBar: _index == 0 ? null : PhotoAppBar(_titles[_index]),
+      body: FadeIndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: go,

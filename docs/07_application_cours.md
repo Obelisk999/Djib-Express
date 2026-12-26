@@ -149,9 +149,9 @@ journalisé comme artefact MLflow `quality_gate.json`. Comme le demande le TP03,
 | Unitaires | règles une à une (`test_rules.py`), PSI, features |
 | Données | contrat Kaggle et Djib, données cassées détectées |
 | Modèle | porte de qualité, non-régression, bat la ligne de base, rechargement de l'artefact (forme et bornes 0-1, déterminisme), robustesse, tranches |
-| Intégration | parité hors ligne / en ligne des features (train–serving), **parité ONNX ↔ scikit-learn < 10⁻³**, API FastAPI, 29 tests du site Django |
+| Intégration | parité hors ligne / en ligne des features (train–serving), **parité ONNX ↔ scikit-learn < 10⁻³**, API FastAPI, 30 tests du site Django |
 
-Au total : **64 tests** pour ML, service et agent, plus **29 tests** pour le site.
+Au total : **64 tests** pour ML, service et agent, plus **30 tests** pour le site.
 
 ---
 

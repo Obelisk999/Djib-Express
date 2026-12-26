@@ -1,7 +1,7 @@
 # Djib Express : application Flutter
 
 C'est l'application jumelle du site Django Djib Express. Elle reprend la même identité (palette
-blanc, violet et encre bleu nuit ; police Plus Jakarta Sans ; logo D traversé d'une flèche lilas), les mêmes images, les mêmes écrans et la
+blanc, violet, turquoise et encre bleu nuit ; photos de Djibouti ; polices Fraunces et Plus Jakarta Sans ; logo D traversé d'une flèche lilas), les mêmes images, les mêmes écrans et la
 même API REST v1 (`backend/api/`). Le moteur anti-fraude tourne côté serveur : l'espace client ne
 parle que de sécurité, le Centre de Contrôle (administrateurs) voit les alertes. Les nouvelles règles
 publiées par l'agent IA s'appliquent sans mise à jour du store.
@@ -30,7 +30,7 @@ Lancer et tester sur un PC équipé de Flutter : `scripts/flutter_setup` puis `s
 | Admin | Tableau de bord du Centre de Contrôle | `admin_panel/dashboard.html` | `risk/overview/` |
 | Admin | Alertes IA : confirmer, faux positif, escalader | `admin_panel/alerts.html`, `alert_detail.html` | `risk/alerts/`, `risk/alerts/<id>/resolve/` |
 | Admin | Dépôts et retraits à valider (capture, score) | `admin_panel/deposits.html`, `withdrawals.html` | `admin/deposits/…`, `admin/withdrawals/…` |
-| Admin | Utilisateurs : recherche, fiche, blocage | `admin_panel/users.html`, `user_detail.html` | `admin/users/`, `admin/users/<id>/` |
+| Admin | Utilisateurs : recherche, fiche, blocage, gel et levée du gel | `admin_panel/users.html`, `user_detail.html` | `admin/users/`, `admin/users/<id>/` |
 | Admin | Veille IA + publication de règle | `admin_panel/intel.html` | `risk/intel/`, `risk/intel/<id>/decision/` |
 
 Les pages MLOps denses restent volontairement sur le site, faites pour un grand écran : registre de
@@ -47,6 +47,12 @@ client `demo@djibexpress.dj` / `Demo-Djib-2026`, administrateur `admin@djibexpre
   l'opération `channel = app`.
 - Aucune règle ni aucun seuil n'est embarqué dans l'app : impossible de les contourner en modifiant le client.
 
+## Compte gelé
+
+Après une fraude confirmée, le client voit « Compte gelé », le motif, le montant immobilisé et le numéro du support ;
+envoyer, déposer et retirer sont désactivés. L'administrateur gèle ou lève le gel depuis la fiche client
+(`POST admin/users/<id>/`, action `freeze` ou `unblock`).
+
 ## Mise à jour à chaud des règles
 
 `Session` interroge `GET /rules/version/` toutes les 30 s. Quand un administrateur approuve une règle proposée
@@ -55,8 +61,8 @@ alertes) se rechargent d'eux-mêmes.
 
 ## Lancer
 
-Flutter n'était pas installé sur la machine de développement. Le code n'a donc **pas encore été
-compilé** : lancez `flutter analyze` en premier.
+Compilée et vérifiée avec Flutter 3.50.4 en version web : `flutter analyze` sans erreur, 8 tests réussis, principaux
+écrans client et administrateur ouverts avec l'API du site, gel et levée du gel essayés. Elle n'a pas encore été installée sur un vrai téléphone.
 
 ```bash
 cd mobile
@@ -88,3 +94,8 @@ lib/
 ├── widgets/                jauge de risque, lignes de transaction, états vides / erreurs
 └── screens/{auth,client,risk}/
 ```
+
+## Crédits photo
+
+Photos sous licences Creative Commons, redimensionnées et converties en WebP : vue aérienne de Djibouti-ville
+(Skilla1st, CC BY-SA 4.0), marché et place Ménélik (Francisco Anzola, CC BY 2.0).

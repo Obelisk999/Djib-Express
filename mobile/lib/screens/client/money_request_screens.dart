@@ -17,6 +17,7 @@ import '../../api/api_client.dart';
 import '../../format.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../../widgets/wallets.dart';
 
@@ -128,10 +129,12 @@ class _DepositScreenState extends State<DepositScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final api = context.read<Session>().api;
+    final s = context.watch<Session>();
+    final suspended = accountSuspended(s.user);
     return Scaffold(
-      appBar: AppBar(title: const Text('Déposer')),
+      appBar: const PhotoAppBar('Déposer'),
       body: ListView(padding: const EdgeInsets.all(20), children: [
+        SuspendedNotice(s.user, support: s.support),
         const _Step(1, 'Choisissez votre wallet'),
         WalletPicker(value: _platform, onChanged: (v) => setState(() => _platform = v)),
         const _Step(2, 'Envoyez l’argent à ce numéro Djib Express'),
@@ -170,8 +173,8 @@ class _DepositScreenState extends State<DepositScreen> {
           label: Text(_proof == null ? 'Joindre la capture du paiement' : _proof!.name, overflow: TextOverflow.ellipsis),
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _busy ? null : _submit, child: const Text('Envoyer la demande')),
-        _RequestList(api.deposits, 'sender_number', key: ValueKey(_refresh)),
+        FilledButton(onPressed: _busy || suspended ? null : _submit, child: const Text('Envoyer la demande')),
+        _RequestList(s.api.deposits, 'sender_number', key: ValueKey(_refresh)),
       ]),
     );
   }
@@ -222,9 +225,11 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<Session>();
+    final suspended = accountSuspended(s.user);
     return Scaffold(
-      appBar: AppBar(title: const Text('Retirer')),
+      appBar: const PhotoAppBar('Retirer'),
       body: ListView(padding: const EdgeInsets.all(20), children: [
+        if (suspended) ...[SuspendedNotice(s.user, support: s.support), const SizedBox(height: 14)],
         Text('Solde disponible : ${fdj(s.user?['balance'])}'),
         const SizedBox(height: 16),
         const _Step(1, 'Wallet qui recevra l’argent'),
@@ -243,7 +248,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
           decoration: const InputDecoration(labelText: 'Numéro qui recevra l’argent'),
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _busy ? null : _submit, child: const Text('Demander le retrait')),
+        FilledButton(onPressed: _busy || suspended ? null : _submit, child: const Text('Demander le retrait')),
         const SizedBox(height: 8),
         Text('Le montant est réservé dès la demande, puis versé par l’équipe sous 30 min en journée.',
             style: Theme.of(context).textTheme.bodySmall),

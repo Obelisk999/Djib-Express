@@ -338,3 +338,20 @@ class ControlCenterTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/risk/overview/", **h).status_code, 200)
         client_h = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.c).key}"}
         self.assertEqual(self.client.get("/api/v1/admin/users/", **client_h).status_code, 403)
+
+    def test_admin_api_freeze_and_unfreeze(self):
+        """L'app mobile gèle et dégèle un compte comme le site : solde immobilisé, puis rendu."""
+        from rest_framework.authtoken.models import Token
+        h = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.admin).key}"}
+        client_h = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.c).key}"}
+        url = f"/api/v1/admin/users/{self.c.pk}/"
+        u = self.client.post(url, {"action": "freeze"}, content_type="application/json", **h).json()["user"]
+        self.assertEqual((u["is_frozen"], u["is_blocked"], Decimal(u["balance"]), Decimal(u["frozen_balance"])),
+                         (True, True, 0, 50_000))
+        me = self.client.get("/api/v1/dashboard/", **client_h).json()      # ce que voit le client
+        self.assertTrue(me["user"]["is_frozen"])
+        self.assertIn("gelé", me["user"]["blocked_reason"])
+        self.assertTrue(me["support_number"])
+        u = self.client.post(url, {"action": "unblock"}, content_type="application/json", **h).json()["user"]
+        self.assertEqual((u["is_frozen"], u["is_blocked"], Decimal(u["balance"]), Decimal(u["held_balance"])),
+                         (False, False, 50_000, 0))

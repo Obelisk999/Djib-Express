@@ -26,8 +26,6 @@ class SecurityScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            Text('Sécurité du compte', style: Djib.display(26)),
-            const SizedBox(height: 14),
             Card(
               child: ListTile(
                 leading: Avatar(u['full_name'] as String?),
@@ -99,6 +97,7 @@ class SecurityScreen extends StatelessWidget {
 String _deviceName(Map<String, dynamic> d) {
   if (d['current'] == true) return 'Cet appareil';
   final label = (d['label'] ?? '').toString();
+  if (label.startsWith('Mozilla/')) return browserName(label);
   if (label.isNotEmpty) return label;
   final id = d['device_id'].toString();
   return 'Appareil ${id.length > 10 ? '${id.substring(0, 10)}…' : id}';

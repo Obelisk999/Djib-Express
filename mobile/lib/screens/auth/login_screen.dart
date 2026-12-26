@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -54,15 +55,11 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const PhotoAppBar('Bon retour', subtitle: 'Connectez-vous pour envoyer et recevoir.'),
       body: AutofillGroup(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text('Bon retour', style: Djib.display(30)),
-            const SizedBox(height: 6),
-            const Text('Connectez-vous pour envoyer et recevoir.'),
-            const SizedBox(height: 22),
             if (_error != null) ...[
               Container(
                 padding: const EdgeInsets.all(12),

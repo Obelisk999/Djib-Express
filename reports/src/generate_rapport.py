@@ -496,7 +496,7 @@ for obj in [
     'Industrialiser le modèle selon le cours : registre, quality gates, intégration continue, ré-entraînement continu, monitoring de dérive, service de scoring et conteneurs.',
     'Mettre en place un agent IA de veille qui lit les nouvelles techniques de fraude, propose des règles, mesure leur coût et déclenche le ré-entraînement.',
     'Rendre la même protection disponible sur mobile, avec une application Flutter identique au site.',
-    'Documenter et tester l\'ensemble : notebooks commentés, 93 tests automatisés, rapport et présentation.',
+    'Documenter et tester l\'ensemble : notebooks commentés, 94 tests automatisés, rapport et présentation.',
 ]:
     bullet(doc, obj)
 
@@ -600,7 +600,7 @@ data_table(doc, ['Notion du cours', 'Application dans le projet'], [
     ('Deployment gap', 'Le modèle est réellement branché sur chaque transaction du site, de l\'API et du mobile'),
     ('CACE (Changing Anything Changes Everything)', 'Chaque décision enregistre la version des règles et la version du modèle'),
     ('Version everything', 'Code (git), données (SHA-256), modèles (registre), règles (versions en base)'),
-    ('Continuous Integration', 'GitHub Actions : ruff et 93 tests à chaque push'),
+    ('Continuous Integration', 'GitHub Actions : ruff et 94 tests à chaque push'),
     ('Continuous Training', 'Ré-entraînement hebdomadaire planifié, ou lancé à la demande'),
     ('Continuous Monitoring', 'PSI par variable, taux d\'alertes, latence, précision des alertes'),
     ('Quality gates', 'Un modèle n\'est promu que s\'il bat le champion et franchit des seuils'),
@@ -861,7 +861,7 @@ data_table(doc, ['djib-behavior', 'État au 26/12/2026', 'Explication'], [
 
 heading(doc, '4.4 Intégration, Entraînement et Livraison Continus', 2)
 data_table(doc, ['Pipeline', 'Contenu'], [
-    ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 29 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
+    ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 30 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
     ('CT (ct.yml)', 'Chaque lundi, à la demande, ou quand les données, variables ou règles changent : données → validation → entraînement → quality gates → registre → pull request'),
     ('CD', 'Images Docker reproductibles (site Gunicorn, service FastAPI, agent), image de scoring publiée sur GHCR, site déployé sur Render'),
     ('Agent (agent.yml)', 'Exécution planifiée de la veille, conçue pour déclencher le CT ; secrets GitHub à configurer (voir 9.4)'),
@@ -1288,22 +1288,26 @@ section_title_page(doc, 'PARTIE X', 'Application Mobile Flutter',
                    'Les mêmes fonctions et la même protection que le site')
 
 heading(doc, '10.1 Conception', 2)
-body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et une palette violette '
-     'proche de celle du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
+body(doc, 'L\'application Flutter reprend les écrans, les textes, les images, les couleurs et '
+     'les photos du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
      'un jeton et un identifiant d\'appareil. Le moteur reste unique, côté serveur.')
 data_table(doc, ['Espace', 'Écrans'], [
     ('Accueil', 'Présentation, wallets, connexion, création de compte'),
     ('Client', 'Tableau de bord, transfert avec récapitulatif, dépôt en 3 étapes avec capture, retrait, historique, sécurité, reçu'),
-    ('Administrateur', 'Vue d\'ensemble, alertes (confirmer, faux positif, escalader), dépôts et retraits, utilisateurs, veille IA'),
+    ('Administrateur', 'Vue d\'ensemble, alertes (confirmer, faux positif, escalader), dépôts et retraits, utilisateurs (blocage, gel et levée du gel), veille IA'),
 ], left_cols=(1,))
+
+add_img(doc, a('mobile_app.png'), width=5.8,
+        caption='Application Flutter (version web) : accueil, transfert, compte gelé côté client et côté administrateur')
 
 heading(doc, '10.2 État et Vérification', 2)
 note(doc, 'Ce qui a été vérifié',
     'Les 20 points d\'entrée de l\'API utilisés par l\'application ont été appelés comme le fait '
     'l\'application (jeton et identifiant d\'appareil) : tous répondent correctement, un client reçoit '
     'un refus sur les points d\'entrée administrateur, et l\'aperçu de risque renvoie bien la décision '
-    'du moteur. Le SDK Flutter n\'étant pas installé sur le poste de développement, l\'application n\'a '
-    'pas encore été compilée : la commande flutter run reste à lancer.')
+    'du moteur. L\'application a été compilée avec Flutter 3.50.4 en version web, sans erreur, et ses 8 tests passent. '
+    'Les principaux écrans du client, du client gelé et de l\'administrateur ont été ouverts avec l\'API du site, et le gel puis '
+    'la levée du gel d\'un compte y ont été essayés. Elle n\'a pas encore été installée sur un vrai téléphone Android ou iOS.')
 
 # ============================================================================
 # PARTIE XI — AUDIT DU COURS, ÉTAPE PAR ÉTAPE
@@ -1410,7 +1414,7 @@ for item in [
     'Un moteur hybride de 21 règles robustes et d\'un modèle comportemental, appliqué avant le débit : 86 % des fraudes simulées interceptées, 0,4 % de clients légitimes gênés.',
     'Notre site Djib Express et notre application Streamlit conservés, modernisés et corrigés ; le site est déployé en ligne sur Render.',
     'Un gel complet des fonds et du compte quand un analyste confirme une fraude, avec levée possible.',
-    'Une chaîne MLOps complète : versionnement, registre, quality gates, CI, CT, monitoring, service FastAPI, ONNX, Docker, DVC, MLflow, 93 tests.',
+    'Une chaîne MLOps complète : versionnement, registre, quality gates, CI, CT, monitoring, service FastAPI, ONNX, Docker, DVC, MLflow, 94 tests.',
     'Un agent IA de veille qui transforme les nouvelles méthodes de fraude en règles testées, soumises à validation humaine.',
     'Une application mobile Flutter branchée sur le même moteur.',
 ]:
@@ -1418,7 +1422,7 @@ for item in [
 heading(doc, 'Limites', 3)
 for lim in [
     'Les données Djib Express sont synthétiques : les chiffres du moteur hybride devront être mesurés à nouveau sur des données réelles.',
-    'L\'application Flutter n\'a pas encore été compilée.',
+    'L\'application Flutter n\'a été testée qu\'en version web, pas encore sur un vrai téléphone.',
     'La planification de l\'agent de veille sur GitHub est suspendue tant que ses secrets ne sont pas configurés.',
     'Le site en ligne utilise une offre gratuite et une base temporaire : c\'est une démonstration, pas une exploitation réelle.',
     'La restitution à une victime d\'un transfert saisi n\'est pas encore prévue dans l\'application.',

@@ -141,6 +141,7 @@ def dashboard(request):
                                       context={"request": request}).data,
         "recent": TransactionSerializer(txs, many=True, context={"request": request}).data,
         "rules_version": active_rules().version,
+        "support_number": settings.SUPPORT_NUMBER,
     })
 
 
@@ -204,7 +205,8 @@ def transfer(request):
 def deposits(request):
     if request.method == "POST":
         if request.user.is_blocked:
-            return Response({"detail": "Votre compte est bloqué. Contactez l'administrateur."}, status=403)
+            return Response({"detail": request.user.blocked_reason or
+                             "Votre compte est bloqué. Contactez l'administrateur."}, status=403)
         s = DepositSerializer(data=request.data, context={"request": request})
         s.is_valid(raise_exception=True)
         s.save(user=request.user)
@@ -380,11 +382,16 @@ def admin_user(request, pk):
         if action == "block":
             u.is_blocked, u.blocked_by = True, request.user
             u.blocked_reason = request.data.get("reason") or "Bloqué par administrateur"
+            u.save()
+        elif action == "freeze":
+            services.freeze_account(u, request.user)
+        elif action == "unblock" and u.is_frozen:     # levée du gel : le solde immobilisé est rendu
+            services.unfreeze_account(u)
         elif action == "unblock":
             u.is_blocked, u.blocked_reason = False, ""
+            u.save()
         else:
-            return Response({"detail": "action ∈ {block, unblock}"}, status=400)
-        u.save()
+            return Response({"detail": "action ∈ {block, freeze, unblock}"}, status=400)
     txs = Transaction.objects.filter(Q(sender=u) | Q(receiver=u)).select_related("sender", "receiver")[:20]
     return Response({"user": UserSerializer(u).data,
                      "transactions": TransactionSerializer(txs, many=True, context={"request": request}).data,

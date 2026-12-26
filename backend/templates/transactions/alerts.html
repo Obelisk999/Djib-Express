@@ -18,7 +18,7 @@
         <span class="fine">Pour votre sécurité, cette opération a été vérifiée avant d'être exécutée.</span>
         <div class="mt-1">
           {% if a.status == 'open' %}<span class="badge warn">En cours de traitement : fonds à l'abri</span>
-          {% elif a.status == 'confirmed' %}<span class="badge danger">Opération annulée : montant rendu</span>
+          {% elif a.status == 'confirmed' %}<span class="badge danger">Fonds bloqués par sécurité</span>
           {% elif a.status == 'false_positive' %}<span class="badge ok">Vérifiée et validée</span>
           {% else %}<span class="badge warn">En cours de traitement</span>{% endif %}
         </div>

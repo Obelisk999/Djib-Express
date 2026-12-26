@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../state/session.dart';
 import '../../theme.dart';
+import '../../widgets/brand.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -62,12 +63,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: const PhotoAppBar('Ouvrir un compte', subtitle: 'Gratuit, en quelques secondes.'),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Ouvrir un compte', style: Djib.display(30)),
-          const SizedBox(height: 6),
           const Text('Votre identifiant Djib est créé tout de suite. Partagez-le pour recevoir de l’argent.'),
           const SizedBox(height: 22),
           if (_error != null) ...[

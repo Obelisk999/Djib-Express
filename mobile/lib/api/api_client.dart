@@ -229,10 +229,9 @@ class ApiClient {
 
   Future<Map<String, dynamic>> adminUser(int id) async => Map<String, dynamic>.from(await get('admin/users/$id/'));
 
-  /// action ∈ {block, unblock}
-  Future<Map<String, dynamic>> setUserBlocked(int id, bool block, {String reason = ''}) async =>
-      Map<String, dynamic>.from(
-          await post('admin/users/$id/', {'action': block ? 'block' : 'unblock', 'reason': reason}));
+  /// action ∈ {block, freeze, unblock}. `unblock` lève aussi le gel et rend le solde immobilisé.
+  Future<Map<String, dynamic>> setUserStatus(int id, String action, {String reason = ''}) async =>
+      Map<String, dynamic>.from(await post('admin/users/$id/', {'action': action, 'reason': reason}));
 
   Future<List<dynamic>> adminTransactions({bool anomaliesOnly = false}) async =>
       List<dynamic>.from(await get('admin/transactions/', query: anomaliesOnly ? {'anomaly': '1'} : null));

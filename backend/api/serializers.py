@@ -12,7 +12,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "djib_id", "full_name", "email", "phone", "address", "balance", "held_balance", "is_blocked",
-                  "blocked_reason", "role", "created_at"]
+                  "blocked_reason", "is_frozen", "frozen_balance", "frozen_at", "role", "created_at"]
 
     def get_role(self, u):
         return "admin" if u.is_controller else "client"

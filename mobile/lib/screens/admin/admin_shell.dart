@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/session.dart';
+import '../../widgets/brand.dart';
 import '../../widgets/motion.dart';
 import '../client/client_shell.dart' show RulesBanner;
 import 'alerts_admin_screen.dart';
@@ -33,8 +34,8 @@ class _AdminShellState extends State<AdminShell> {
     final s = context.watch<Session>();
     void go(int i) => setState(() => _index = i);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_titles[_index]),
+      appBar: PhotoAppBar(
+        _titles[_index],
         actions: [IconButton(tooltip: 'Se déconnecter', onPressed: s.logout, icon: const Icon(Icons.logout))],
       ),
       body: Column(children: [
@@ -55,7 +56,7 @@ class _AdminShellState extends State<AdminShell> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Tableau'),
           NavigationDestination(icon: Icon(Icons.gpp_maybe_outlined), label: 'Alertes'),
-          NavigationDestination(icon: Icon(Icons.swap_vert), label: 'Opérations'),
+          NavigationDestination(icon: Icon(Icons.swap_vert), label: 'Caisse'),
           NavigationDestination(icon: Icon(Icons.people_outline), label: 'Clients'),
           NavigationDestination(icon: Icon(Icons.radar_outlined), label: 'Veille'),
         ],

@@ -79,17 +79,18 @@ Dépôts et retraits avec les wallets de Djibouti :
   </tr>
 </table>
 
-### Sur téléphone
+### Application mobile (Flutter)
 
 <table>
   <tr>
-    <td align="center"><img src="reports/assets/soutenance/shots/sout_landing_mobile.png" alt="Site sur téléphone" width="230"><br><sub>Le site, sur téléphone</sub></td>
-    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph2.png" alt="Accueil de l'application Flutter" width="230"><br><sub>Application Flutter : accueil (maquette)</sub></td>
-    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph3.png" alt="Transfert dans l'application Flutter" width="230"><br><sub>Application Flutter : transfert (maquette)</sub></td>
+    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph2.png" alt="Accueil du client" width="200"><br><sub>Accueil du client</sub></td>
+    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph3.png" alt="Transfert" width="200"><br><sub>Transfert</sub></td>
+    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph4.png" alt="Compte gelé, vu par le client" width="200"><br><sub>Compte gelé, vu par le client</sub></td>
+    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph5.png" alt="Compte gelé, vu par l'administrateur" width="200"><br><sub>Compte gelé, vu par l'administrateur</sub></td>
   </tr>
 </table>
 
-Les écrans Flutter sont des maquettes faites d'après le code Dart. Toutes les données affichées sont fictives.
+Écrans de l'application Flutter compilée pour le web et affichée au format téléphone. Toutes les données affichées sont fictives.
 
 ## Le projet
 
@@ -214,15 +215,15 @@ reports/     rapport (PDF + Word) et présentation de soutenance ; reports/src/ 
 
 ## Tests
 
-93 tests automatisés : 55 ML (dont porte de qualité, non-régression, promotion approuvée, manifeste, parité ONNX), 29 backend (site, API, Centre de Contrôle, gel des comptes), 4 service de scoring, 5 agent (`make test`).
-Ruff ne signale aucune erreur (`make lint`).
+94 tests automatisés : 55 ML (dont porte de qualité, non-régression, promotion approuvée, manifeste, parité ONNX), 30 backend (site, API, Centre de Contrôle, gel des comptes), 4 service de scoring, 5 agent (`make test`).
+L'application Flutter a ses 8 tests à part (`flutter test`). Ruff ne signale aucune erreur (`make lint`).
 
 ## Limites connues
 
 * Les données mobile money sont **synthétiques**. Les performances Djib mesurent la cohérence du système, pas une
   performance réelle. Il faudra réentraîner sur des transactions réelles étiquetées par les administrateurs.
-* L'app Flutter n'a pas été compilée sur la machine de développement (SDK absent) : `scripts/flutter_setup` la vérifie
-  sur un PC équipé (voir [mobile/README.md](mobile/README.md)).
+* L'app Flutter est compilée et testée en version web, avec l'API du site ; elle n'a pas encore été installée sur un vrai téléphone
+  Android ou iOS (voir [mobile/README.md](mobile/README.md)).
 * L'export **PMML** du cours n'a pas été fait : `sklearn2pmml` exige Java, absent du poste. ONNX le remplace, avec un test de parité.
 * Le remote DVC et le serveur MLflow sont locaux (pas de stockage partagé).
 * La planification de l'agent sur GitHub est suspendue tant que les secrets `DJIB_BACKEND_URL` et `FRAUD_AGENT_TOKEN` ne sont pas
