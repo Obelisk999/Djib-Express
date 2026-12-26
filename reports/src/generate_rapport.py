@@ -260,6 +260,8 @@ def data_table(doc, headers, rows, left_cols=(1,), size=10, total_cm=16.0, weigh
     tbl.autofit = False
     weights = weights or [2.6 if i in left_cols else (1.6 if i == 0 else 1.0) for i in range(len(headers))]
     widths = [Cm(total_cm * w / sum(weights)) for w in weights]
+    for i, col in enumerate(tbl.columns):      # grille du tableau : LibreOffice ignore la largeur des cellules
+        col.width = widths[i]
     for row in tbl.rows:
         for i, c in enumerate(row.cells):
             c.width = widths[i]
@@ -466,7 +468,8 @@ colored_box(doc, 'Résumé',
     'combine désormais 21 règles métier versionnées et un modèle comportemental : 86 % des fraudes '
     'simulées sont interceptées avant le débit, pour 0,4 % de clients légitimes gênés. Registre de '
     'modèles, quality gates, CI/CT, monitoring de dérive, service FastAPI, application Flutter et '
-    'un agent IA qui lit les nouvelles méthodes de fraude complètent la chaîne.',
+    'un agent IA qui lit les nouvelles méthodes de fraude complètent la chaîne. Une fraude confirmée par '
+    'un analyste gèle désormais les fonds et le compte, et le site est déployé en ligne sur Render.',
     bg='EBF3FB', border='1A2E4A')
 colored_box(doc, 'Abstract',
     'This project detects banking fraud with unsupervised learning (Isolation Forest, One-Class '
@@ -477,12 +480,13 @@ colored_box(doc, 'Abstract',
     'and modernised, now combines 21 versioned business rules with a behavioural model: 86% of '
     'simulated frauds are stopped before the debit, while 0.4% of legitimate customers are affected. '
     'A model registry, quality gates, CI/CT, drift monitoring, a FastAPI service, a Flutter app and an '
-    'AI agent that reads new fraud techniques complete the pipeline.',
+    'AI agent that reads new fraud techniques complete the pipeline. A fraud confirmed by an analyst now '
+    'freezes both the funds and the account, and the website is deployed online on Render.',
     bg='FDF6E8', border='C8A020')
 colored_box(doc, 'Mots-clés',
     'Détection d\'anomalies • Apprentissage non supervisé • Isolation Forest • One-Class SVM • '
     'Local Outlier Factor • Fraude bancaire • Règles métier • MLOps • CI/CD • Monitoring • '
-    'Agent IA • Djib Express • Django • FastAPI • Flutter • Streamlit • Djibouti',
+    'Agent IA • Gel de compte • Djib Express • Django • Render • FastAPI • Flutter • Streamlit • Djibouti',
     bg='F0F8F0', border='1E6B3A')
 page_break(doc)
 
@@ -537,7 +541,7 @@ for obj in [
     'Industrialiser le modèle selon le cours : registre, quality gates, intégration continue, ré-entraînement continu, monitoring de dérive, service de scoring et conteneurs.',
     'Mettre en place un agent IA de veille qui lit les nouvelles techniques de fraude, propose des règles, mesure leur coût et déclenche le ré-entraînement.',
     'Rendre la même protection disponible sur mobile, avec une application Flutter identique au site.',
-    'Documenter et tester l\'ensemble : notebooks commentés, 88 tests automatisés, rapport et présentation.',
+    'Documenter et tester l\'ensemble : notebooks commentés, 93 tests automatisés, rapport et présentation.',
 ]:
     bullet(doc, obj)
 
@@ -633,7 +637,7 @@ colored_box(doc, 'Credit Card Fraud Detection — Kaggle Dataset',
 body(doc, 'La version Master 1 travaillait sur un sous-échantillon de 100 000 lignes. Nous utilisons '
      'désormais le jeu complet, dont l\'empreinte SHA-256 est enregistrée avec chaque modèle. Pour '
      'l\'application Djib Express, un second jeu est généré : 82 557 opérations de mobile money sur '
-     '60 jours pour 1 500 clients, avec 220 campagnes de fraude réparties en 12 scénarios (SIM-swap, '
+     'environ deux mois (1er septembre – 3 novembre 2026) pour 1 500 clients, avec 220 campagnes de fraude réparties en 12 scénarios (SIM-swap, '
      'comptes mules, smurfing, arnaques au virement…).')
 
 heading(doc, '1.5 Du Projet d\'IA au MLOps : Lien avec le Cours', 2, NAVY)
@@ -644,14 +648,14 @@ data_table(doc, ['Notion du cours', 'Application dans le projet'], [
     ('Deployment gap', 'Le modèle est réellement branché sur chaque transaction du site, de l\'API et du mobile'),
     ('CACE (Changing Anything Changes Everything)', 'Chaque décision enregistre la version des règles et la version du modèle'),
     ('Version everything', 'Code (git), données (SHA-256), modèles (registre), règles (versions en base)'),
-    ('Continuous Integration', 'GitHub Actions : ruff et 88 tests à chaque push'),
-    ('Continuous Training', 'Ré-entraînement hebdomadaire ou déclenché par l\'agent de veille'),
+    ('Continuous Integration', 'GitHub Actions : ruff et 93 tests à chaque push'),
+    ('Continuous Training', 'Ré-entraînement hebdomadaire planifié, ou lancé à la demande'),
     ('Continuous Monitoring', 'PSI par variable, taux d\'alertes, latence, précision des alertes'),
     ('Quality gates', 'Un modèle n\'est promu que s\'il bat le champion et franchit des seuils'),
     ('Model-in-service / model-as-a-service', 'Moteur intégré à Django et service FastAPI séparé'),
     ('Shadow deployment', 'Le challenger score chaque opération sans décider'),
     ('Rollback', 'Retour à la version précédente du modèle ou des règles en un clic'),
-    ('IA à haut risque', 'Aucun blocage de compte automatique ; décision humaine, explications, tests d\'équité'),
+    ('IA à haut risque', 'Aucun gel de compte automatique ; décision humaine, explications, tests d\'équité'),
 ], left_cols=(1,))
 body(doc, 'Le comparatif des logiciels de data mining étudié en cours conclut qu\'une chaîne réelle '
      'combine collecte, préparation, modélisation et déploiement. Notre projet suit cette chaîne : '
@@ -818,7 +822,7 @@ colored_box(doc, 'Pourquoi ces chiffres diffèrent de la version Master 1',
 # PARTIE IV — ÉTAPE 4 · MOTEUR HYBRIDE, PORTE DE QUALITÉ, REGISTRE ET CI/CD
 # ============================================================================
 section_title_page(doc, 'PARTIE IV', 'Étape 4 · Moteur Hybride, Porte de Qualité, Registre et CI/CD',
-                   '21 règles, score hybride, quality gates, MLflow, registre v1 à v3, CI/CT')
+                   '21 règles, score hybride, quality gates, MLflow, registre v1 à v4, CI/CT')
 colored_box(doc, 'Ce que demande le cours — Séances 3, 4 et 6 · Porte de qualité, registre, CI/CD', "Une porte de qualité bloquante avec non-régression ; le suivi des expériences (MLflow) ; un registre avec versions et alias champion / candidate ; une promotion approuvée et un rollback ; l'intégration, la livraison et l'entraînement continus.")
 
 heading(doc, '4.1 Des 7 Règles d\'Origine aux 21 Règles Robustes', 2, NAVY)
@@ -902,36 +906,61 @@ body(doc, 'Chaque entraînement enregistre une version du modèle avec ses métr
 add_img(doc, a('admin_models.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : registre des modèles, étapes, métriques, promotion et retour arrière')
 
+data_table(doc, ['djib-behavior', 'État au 26/12/2026', 'Explication'], [
+    ('v1', 'archivée', 'Première version'),
+    ('v2', 'production', 'Champion : PR-AUC hybride 0,824'),
+    ('v3', 'candidate (shadow)', 'Même PR-AUC que la v2 ; attend une approbation humaine'),
+    ('v4', 'archivée, rejetée', 'Produite par le CT avec scikit-learn 1.10 : illisible par le site (1.8.0), retirée avant tout usage'),
+], left_cols=(2,), weights=[1.1, 1.5, 3.4])
+
 heading(doc, '4.4 Intégration, Entraînement et Livraison Continus', 2, NAVY)
 data_table(doc, ['Pipeline', 'Contenu'], [
-    ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 24 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
-    ('CT (ct.yml)', 'Chaque semaine ou à la demande de l\'agent : données → validation → entraînement → quality gates → registre'),
-    ('CD', 'Images Docker reproductibles (site Gunicorn, service FastAPI, agent) et docker-compose avec PostgreSQL'),
-    ('Agent (agent.yml)', 'Exécution planifiée de la veille, qui peut déclencher le CT'),
+    ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 29 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
+    ('CT (ct.yml)', 'Chaque lundi, à la demande, ou quand les données, variables ou règles changent : données → validation → entraînement → quality gates → registre → pull request'),
+    ('CD', 'Images Docker reproductibles (site Gunicorn, service FastAPI, agent), image de scoring publiée sur GHCR, site déployé sur Render'),
+    ('Agent (agent.yml)', 'Exécution planifiée de la veille, conçue pour déclencher le CT ; secrets GitHub à configurer (voir 9.4)'),
 ], left_cols=(1,))
 body(doc, 'Le service FastAPI expose le même moteur (model-as-a-service). Il recharge les règles '
      'actives toutes les 30 secondes et sert aussi le modèle Kaggle exporté en ONNX (écart maximal '
      'avec scikit-learn : 3·10⁻⁷). Latence mesurée en production simulée : 30 ms en médiane, 48 ms au '
      '95ᵉ centile.')
 
-heading(doc, '4.5 Monitoring de la Dérive', 2, NAVY)
+heading(doc, '4.5 Retour d\'Expérience : la Version 4 Retirée', 2, NAVY)
+body(doc, 'Le 22 décembre 2026, l\'entraînement continu lancé sur GitHub a produit une version 4 du moteur et '
+     'ouvert sa pull request (PR n° 1), comme prévu. Ses métriques étaient identiques à celles du champion et '
+     'la porte de qualité était franchie. Pourtant, le modèle était inutilisable.')
+data_table(doc, ['Étape', 'Ce qui s\'est passé'], [
+    ('Cause', 'Le CT installait les dernières versions des bibliothèques : scikit-learn 1.10.0 au lieu de 1.8.0. Un modèle joblib ne se recharge pas de façon fiable dans une autre version'),
+    ('Détection', 'Aucun test ne s\'était exécuté sur la pull request. Après la fusion, 7 tests du site ont échoué (TypeError) et la CI a bloqué la publication de l\'image'),
+    ('Risque évité', 'Le site et le service auraient planté au chargement du modèle en shadow'),
+    ('Réaction', 'v4 archivée avec le statut rejected et sa raison dans l\'historique du registre ; v3 redevient candidate ; la production (v2) n\'a pas changé'),
+    ('Prévention', 'ml/constraints.txt fige les versions de l\'entraînement ; la CI, le CT et l\'agent l\'utilisent. La CI est de nouveau verte depuis'),
+], left_cols=(1,), weights=[1, 4])
+body(doc, 'La leçon est utile : de bonnes métriques ne suffisent pas, il faut aussi vérifier que le modèle se '
+     'charge dans l\'environnement qui le servira. Elle montre aussi une limite de notre processus, car la pull '
+     'request a été fusionnée sans tests réussis. Une règle de protection de la branche principale '
+     'empêcherait cette fusion.')
+
+heading(doc, '4.6 Monitoring de la Dérive', 2, NAVY)
 add_img(doc, a('risk_monitoring.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : PSI par variable, taux d\'alertes, latence et précision des alertes')
 body(doc, 'Le PSI (Population Stability Index) compare la distribution récente de chaque variable '
      'à celle de l\'entraînement : au-delà de 0,10, avertissement ; au-delà de 0,25, alerte et '
      'recommandation de ré-entraînement. La data drift (par exemple les montants pendant la Tabaski) '
      'précède souvent la model drift, mesurée par la précision des alertes confirmées par les '
-     'administrateurs.')
+     'administrateurs. Les captures viennent d\'une base de démonstration : leurs PSI élevés reflètent un petit '
+     'jeu d\'opérations simulées, pas une dérive réelle. Entre l\'entraînement et la période de test, une seule '
+     'variable est en alerte : history_len_log (PSI 0,75), car l\'historique des comptes s\'allonge avec le temps.')
 
-heading(doc, '4.6 IA à Haut Risque, Tests et Qualité', 2, NAVY)
+heading(doc, '4.7 IA à Haut Risque, Tests et Qualité', 2, NAVY)
 body(doc, 'Bloquer un portefeuille revient à priver quelqu\'un de son argent : le cours range ce type '
-     'de système parmi les IA à haut risque. Nous en tirons quatre règles : aucun blocage de compte '
-     'automatique (seul un humain bloque un compte), une explication pour chaque alerte, des tests '
+     'de système parmi les IA à haut risque. Nous en tirons quatre règles : aucun gel de compte '
+     'automatique (le moteur retient ou refuse une opération, seul un humain gèle un compte), une explication pour chaque alerte, des tests '
      'par tranche pour vérifier qu\'aucun segment n\'est sur-alerté, et la traçabilité des versions '
      'dans chaque décision.')
 data_table(doc, ['Suite de tests', 'Nombre', 'Ce qui est vérifié'], [
     ('ml/tests', '55', 'Données, features sans fuite, chaque règle, score hybride, PSI, registre, porte de qualité, non-régression, promotion approuvée, manifeste, parité ONNX'),
-    ('backend/webtests', '24', 'Pré-autorisation, idempotence, droits admin, Centre de Contrôle, API mobile, agent'),
+    ('backend (webtests, admin_panel)', '29', 'Pré-autorisation, idempotence, droits admin, Centre de Contrôle, pages de pilotage MLOps, API mobile, agent, gel complet et levée du gel, 10 comptes de démonstration gelés'),
     ('serving/tests', '4', 'Santé, scoring, SIM-swap en attente, ONNX, validation des entrées'),
     ('agent/tests', '5', 'Sortie de Claude filtrée, refus, pertinence, garde-fou de faux positifs, boucle complète'),
 ], left_cols=(2,))
@@ -1000,6 +1029,20 @@ data_table(doc, ['Indicateur', 'Valeur'], [
 heading(doc, '5.4 Un Serveur MLflow Partagé', 2, NAVY)
 body(doc, MLFLOW_STATUS)
 
+heading(doc, '5.5 Mise en Ligne du Site sur Render', 2, NAVY)
+body(doc, 'Le site est déployé à l\'adresse https://djib-express.onrender.com, à partir du même Dockerfile que '
+     'celui testé par la CI (infra/docker/Dockerfile.backend). Le script backend/render_start.sh prépare la '
+     'base, crée les données de démonstration, puis démarre Gunicorn.')
+data_table(doc, ['Choix', 'Raison'], [
+    ('Un processus, 4 threads', 'L\'instance gratuite a 512 Mo de mémoire : le modèle n\'est chargé qu\'une fois'),
+    ('Nom d\'hôte lu dans l\'environnement', 'RENDER_EXTERNAL_HOSTNAME : aucune adresse codée en dur, HTTPS reconnu derrière le proxy'),
+    ('Mots de passe en variables', 'DJIB_ADMIN_PASSWORD et DJIB_DEMO_PASSWORD remplacent les valeurs de développement écrites dans le dépôt'),
+    ('Fichiers statiques avec manifeste', 'WhiteNoise les sert en production, sans serveur supplémentaire'),
+    ('Base SQLite temporaire', 'Recréée à chaque redéploiement : adapté à une démonstration, pas à de vrais clients'),
+], left_cols=(1,), weights=[1.4, 2.6])
+body(doc, 'L\'offre gratuite met le site en veille quand il n\'est pas utilisé : la première page peut alors '
+     'prendre une trentaine de secondes. Une vraie exploitation demanderait PostgreSQL et une instance permanente.')
+
 # ============================================================================
 # PARTIE VI — ÉTAPE 6 · MONITORING, GOUVERNANCE ET REPRODUCTIBILITÉ
 # ============================================================================
@@ -1023,7 +1066,7 @@ body(doc, 'Elle complète la page Monitoring, qui suit la dérive : PSI de chaqu
 
 heading(doc, '6.2 Modèles, Versions et Métriques Expliqués', 2, NAVY)
 body(doc, 'La page Modèles et métriques réunit le benchmark Kaggle (cinq modèles, avec le principe de chacun), le '
-     'moteur Djib (règles seules, modèle seul, hybride), le test de McNemar, les versions v1 à v3 du registre '
+     'moteur Djib (règles seules, modèle seul, hybride), le test de McNemar, les versions du registre '
      'avec leur état, et la définition de 17 métriques : ce que chacune mesure et pourquoi nous l\'utilisons.')
 add_img(doc, a('admin_metrics.png'), 6.2, 'Page Modèles et métriques : benchmark, moteur livré et registre')
 
@@ -1060,14 +1103,14 @@ colored_box(doc, 'Ce qui a été conservé, ce qui a été ajouté',
     'migration de données met à niveau une base existante sans perte.\n\n'
     'Ajouté : la vérification de chaque opération avant le débit, le récapitulatif avant envoi, des alertes '
     'à trois issues, un menu MLOps dans le Centre de Contrôle, une API REST pour le mobile et un '
-    'design entièrement refait, en violet et blanc.',
+    'design entièrement refait (violet nuit, turquoise et photos de Djibouti) et le gel complet des comptes frauduleux.',
     bg='1A2E4A', border='C8A020', title_color=GOLD)
 
 heading(doc, '7.2 Architecture Technique', 2, NAVY)
 colored_box(doc, 'Stack Technologique',
     'Framework : Django 6 (Python 3.13) et Django REST Framework (API v1 par jeton)\n'
-    'Base de données : SQLite (développement) / PostgreSQL (production, docker-compose)\n'
-    'Frontend : gabarits Django, CSS sur mesure (Plus Jakarta Sans), Chart.js\n'
+    'Base de données : SQLite (développement et démonstration Render) / PostgreSQL (docker-compose)\n'
+    'Frontend : gabarits Django, CSS sur mesure (titres Fraunces, texte Plus Jakarta Sans), Chart.js\n'
     'IA : paquet fraudml partagé (règles, features, modèle Isolation Forest comportemental)\n'
     'Scoring externe : service FastAPI optionnel, export ONNX\n'
     'Serveur : Gunicorn dans une image Docker',
@@ -1083,17 +1126,23 @@ for app in [
 
 heading(doc, '7.3 Page d\'Accueil et Présentation de la Plateforme', 2, NAVY)
 add_img(doc, a('site_landing.png'), width=5.8,
-        caption='Djib Express : page d\'accueil « Votre argent circule, en toute sécurité »')
-body(doc, 'La page d\'accueil d\'origine est conservée, texte compris, sous un design entièrement refait '
-     'dans l\'esprit des applications bancaires : fond blanc lavande, violet roi (#5B2BE0) et lilas, '
-     'un grand bandeau violet qui porte le titre, des cartes blanches qui le chevauchent et la police '
-     'Plus Jakarta Sans. Un thème nuit est proposé, et chaque page s\'adapte au téléphone.')
+        caption='Djib Express : page d\'accueil « Envoyez de l\'argent à vos proches, en toute confiance »')
+body(doc, 'La page d\'accueil a été réécrite le 22 décembre. Elle s\'ouvre sur une vue aérienne de Djibouti en plein '
+     'cadre et un transfert animé, puis présente les services, les trois étapes pour commencer, la sécurité, des '
+     'lieux du pays (place Ménélik, marché des Caisses, lac Assal, lac Abbé) et une FAQ. Le design associe violet '
+     'nuit et turquoise, des titres en Fraunces et un menu latéral sombre dans les espaces connectés. Les photos '
+     'sont sous licence Creative Commons, avec leurs crédits en pied de page. Un thème nuit est proposé, et '
+     'chaque page s\'adapte au téléphone.')
+add_img(doc, a('soutenance/shots/sout_landing_mobile.png'), width=2.1,
+        caption='Page d\'accueil sur téléphone')
 add_img(doc, a('site_landing_wallets.png'), width=5.8,
         caption='Section compatibilité : dépôts et retraits via Waafi, Saba Money, CAC Bank et D-Money')
 add_img(doc, a('site_landing_services.png'), width=5.8,
         caption='Section services : envoi par identifiant Djib, dépôts et retraits via les wallets, reçus, notifications')
+add_img(doc, a('site_landing_security.png'), width=5.5,
+        caption='Section sécurité : « Votre argent ne part que lorsque tout est en ordre »')
 add_img(doc, a('site_landing_about.png'), width=5.5,
-        caption='Section « Pourquoi choisir DJIB ? »')
+        caption='Section « Pensée à Djibouti, pour Djibouti »')
 add_img(doc, a('site_landing_faq.png'), width=5.5,
         caption='Section FAQ')
 
@@ -1129,7 +1178,7 @@ heading(doc, 'Historique et sécurité', 3, ACCENT)
 add_img(doc, a('site_history.png'), width=5.8,
         caption='Historique des transactions : envoyés, reçus, dépôts, retraits et leur statut')
 add_img(doc, a('site_alerts.png'), width=5.5,
-        caption='Page Sécurité : alertes du client et conseils')
+        caption='Page Sécurité : opérations vérifiées et conseils au client')
 
 heading(doc, '7.6 Espace Administrateur : Centre de Contrôle', 2, NAVY)
 add_img(doc, a('risk_overview.png'), width=5.8,
@@ -1149,12 +1198,35 @@ add_img(doc, a('admin_alerts.png'), width=5.8,
         caption='Alertes IA : priorité, client, opération, règles déclenchées, score et décision du moteur')
 add_img(doc, a('risk_case.png'), width=5.8,
         caption='Détail d\'une alerte : explication du score et trois décisions possibles')
-body(doc, 'Une alerte se tranche en trois issues : fraude confirmée (l\'émetteur est remboursé, le '
-     'destinataire passe sur liste de surveillance), faux positif (le transfert est libéré) ou '
+body(doc, 'Une alerte se tranche en trois issues : fraude confirmée (les fonds restent bloqués, le compte de '
+     'l\'émetteur est gelé et le destinataire passe sur liste de surveillance), faux positif (le transfert est libéré) ou '
      'escalade (les fonds restent réservés). Chaque décision devient une étiquette pour le prochain '
      'entraînement : c\'est la boucle de retour du cours.')
 add_img(doc, a('admin_transactions.png'), width=5.8,
         caption='Toutes les transactions avec leur statut et leur score de risque')
+
+heading(doc, '7.7 Gel des Comptes après Fraude Confirmée', 2, NAVY)
+body(doc, 'Auparavant, confirmer une fraude rendait l\'argent retenu au compte émetteur. Or, dans une prise de '
+     'contrôle ou un compte mule, ce compte est justement aux mains du fraudeur : l\'argent pouvait repartir. '
+     'Depuis le 22 décembre, la confirmation applique une sécurité maximale.')
+data_table(doc, ['Élément', 'Effet d\'une fraude confirmée'], [
+    ('Transfert retenu', 'Reste bloqué (statut « frozen ») : ni rendu à l\'émetteur, ni envoyé au destinataire'),
+    ('Solde du compte', 'Immobilisé en entier'),
+    ('Opérations', 'Aucun envoi, aucune réception, aucun retrait, aucun dépôt crédité, sur le site comme par l\'API'),
+    ('Destinataire', 'Placé sur la liste de surveillance : la règle R13 bloque les prochains envois vers lui'),
+    ('Levée du gel', 'Par un administrateur, depuis la fiche du client : le solde redevient disponible, mais le transfert frauduleux reste saisi'),
+], left_cols=(1,), weights=[1.1, 3.4])
+add_img(doc, a('admin_user_frozen.png'), width=5.8,
+        caption='Fiche d\'un compte gelé : montant immobilisé, transfert bloqué et levée du gel')
+add_img(doc, a('site_frozen.png'), width=5.8,
+        caption='Le même compte vu par le client : solde immobilisé et numéro du service client')
+body(doc, 'Le gel est toujours une décision humaine : le moteur peut retenir ou refuser une opération, jamais geler '
+     'un compte. Côté client, le message parle de « mesure de sécurité » et renvoie vers le service client. Dix '
+     'comptes fictifs, un par type d\'attaque (prise de contrôle, SIM-swap, smurfing, compte mule, hameçonnage…), '
+     'sont créés par la commande seed_fraudsters pour la démonstration. Deux tests automatisés vérifient le gel, '
+     'sa levée et ces dix comptes.')
+body(doc, 'Il reste une limite : si le titulaire est lui-même victime, son argent est immobilisé jusqu\'à la levée '
+     'du gel, et le montant du transfert saisi n\'a pas encore de procédure de restitution dans l\'application.')
 
 # ============================================================================
 # PARTIE VIII — APPLICATION INTERACTIVE STREAMLIT
@@ -1257,6 +1329,15 @@ body(doc, 'Le flux de démonstration contient des articles fictifs, clairement �
      'FastAPI, et bandeau « Protection mise à jour » dans l\'application mobile. Aucune publication '
      'sur les stores n\'est nécessaire, car le moteur tourne côté serveur.')
 
+heading(doc, '9.4 État de l\'Exécution Planifiée', 2, NAVY)
+colored_box(doc, 'Ce qui fonctionne, ce qui reste à configurer',
+    'L\'agent fonctionne en local : ses 5 tests passent et une exécution hors ligne envoie bien ses propositions '
+    'au Centre de Contrôle. En revanche, son exécution planifiée sur GitHub (agent.yml) n\'a pas encore réussi : '
+    'au 26 décembre 2026, ses 15 passages planifiés ont échoué, car les secrets DJIB_BACKEND_URL et FRAUD_AGENT_TOKEN ne '
+    'sont pas définis dans le dépôt. L\'agent ne sait donc pas à quel site envoyer ses propositions. La veille '
+    'automatique et le déclenchement du CT par l\'agent sont écrits, mais pas encore actifs en ligne.',
+    bg='FFF3E0', border='C8A020', title_color=BROWN_T)
+
 # ============================================================================
 # PARTIE X — APPLICATION MOBILE FLUTTER
 # ============================================================================
@@ -1264,8 +1345,8 @@ section_title_page(doc, 'PARTIE X', 'Application Mobile Flutter',
                    'Les mêmes fonctions et la même protection que le site')
 
 heading(doc, '10.1 Conception', 2, NAVY)
-body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et la palette violet et blanc '
-     'du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
+body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et une palette violette '
+     'proche de celle du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
      'un jeton et un identifiant d\'appareil. Le moteur reste unique, côté serveur.')
 data_table(doc, ['Espace', 'Écrans'], [
     ('Accueil', 'Présentation, wallets, connexion, création de compte'),
@@ -1330,7 +1411,7 @@ body(doc, 'Chaque entraînement crée un run MLflow (serveur local SQLite) : par
      'reçoit l\'alias candidate et le tag validation_status = pending. Comme le dit le cours, changer un '
      'alias ne déploie pas : la mise en production exige une approbation justifiée (bouton Promouvoir avec '
      'justification, ou commande registry promote avec approbateur et note). L\'alias champion suit alors. '
-     'Les deux versions issues du dernier entraînement (djib v3, kaggle v2) attendent cette approbation.')
+     'Les deux versions issues du dernier entraînement (djib v3, kaggle v2) attendent cette approbation ; la v4 a été rejetée (section 4.5).')
 body(doc, 'La page Registre calcule aussi les quatre indicateurs de livraison à partir de l\'historique : '
      'fréquence de mise en production, délai création → production, taux d\'échec des changements et temps '
      'de restauration.')
@@ -1365,9 +1446,9 @@ data_table(doc, ['Étape du cycle', 'Fait et vérifié', 'Partiel ou non fait'],
     ['2 · Préparation', 'partitions sans fuite, SHA-256, DVC, 5 graines, HDFS', 'remote DVC partagé'],
     ['3 · Modèles', '5 modèles, lignes de base, sélection sur validation', 'recherche d\'hyperparamètres'],
     ['4 · Évaluation', 'métriques, porte bloquante, tests automatisés, bootstrap, McNemar', '—'],
-    ['5 · Registre', 'MLflow (local et serveur Docker), registre v1 à v3, promotion approuvée, gouvernance', 'runs de référence pas encore poussés sur le serveur'],
-    ['6 · Serving', 'FastAPI, contrat strict, image testée (smoke test), cluster HDFS', 'pile docker compose complète'],
-    ['7 · CI/CD', 'CI verte sur GitHub, smoke test, image publiée sur GHCR', 'PR de la candidate (réglage du dépôt), PR bloquée'],
+    ['5 · Registre', 'MLflow (local et serveur Docker), registre v1 à v4, promotion approuvée, rejet tracé de la v4, gouvernance', 'runs de référence pas encore poussés sur le serveur'],
+    ['6 · Serving', 'FastAPI, contrat strict, image testée (smoke test), cluster HDFS, configuration de déploiement Render', 'pile docker compose complète'],
+    ['7 · CI/CD', 'CI verte sur GitHub, smoke test, image publiée sur GHCR, PR ouverte par le CT', 'blocage d\'une PR rouge, agent planifié (secrets)'],
     ['8 · Monitoring', 'PSI, runbook, temps réel, reproductibilité', '—'],
 ], left_cols=(0, 1, 2), weights=[0.9, 1.6, 1.1])
 
@@ -1387,16 +1468,20 @@ heading(doc, 'Bilan des Réalisations', 3, NAVY)
 for item in [
     'Un protocole d\'évaluation corrigé : Isolation Forest à 0,960 de ROC-AUC, 38 % des fraudes trouvées avec 0,2 % de transactions revues, comparé au One-Class SVM, au LOF et à un plafond supervisé.',
     'Un moteur hybride de 21 règles robustes et d\'un modèle comportemental, appliqué avant le débit : 86 % des fraudes simulées interceptées, 0,4 % de clients légitimes gênés.',
-    'Notre site Djib Express et notre application Streamlit conservés, modernisés et corrigés.',
-    'Une chaîne MLOps complète : versionnement, registre, quality gates, CI, CT, monitoring, service FastAPI, ONNX, Docker, DVC, MLflow, 88 tests.',
-    'Un agent IA de veille qui transforme les nouvelles méthodes de fraude en règles testées et déclenche le ré-entraînement.',
+    'Notre site Djib Express et notre application Streamlit conservés, modernisés et corrigés ; le site est déployé en ligne sur Render.',
+    'Un gel complet des fonds et du compte quand un analyste confirme une fraude, avec levée possible.',
+    'Une chaîne MLOps complète : versionnement, registre, quality gates, CI, CT, monitoring, service FastAPI, ONNX, Docker, DVC, MLflow, 93 tests.',
+    'Un agent IA de veille qui transforme les nouvelles méthodes de fraude en règles testées, soumises à validation humaine.',
     'Une application mobile Flutter branchée sur le même moteur.',
 ]:
     bullet(doc, item)
 heading(doc, 'Limites', 3, NAVY)
 for lim in [
     'Les données Djib Express sont synthétiques : les chiffres du moteur hybride devront être mesurés à nouveau sur des données réelles.',
-    'L\'application Flutter n\'a pas encore été compilée, et les images Docker n\'ont pas été construites sur le poste de développement.',
+    'L\'application Flutter n\'a pas encore été compilée.',
+    'L\'agent de veille planifié sur GitHub échoue tant que ses secrets ne sont pas configurés.',
+    'Le site en ligne utilise une offre gratuite et une base temporaire : c\'est une démonstration, pas une exploitation réelle.',
+    'La restitution à une victime d\'un transfert saisi n\'est pas encore prévue dans l\'application.',
     'Le modèle Kaggle se dégrade fortement d\'un jour à l\'autre : le ré-entraînement continu est indispensable.',
     'L\'export PMML du cours n\'a pas été réalisé (sklearn2pmml exige Java, absent du poste) : ONNX le remplace, avec un test de parité. Le remote DVC et le serveur MLflow sont locaux.',
 ]:
@@ -1406,6 +1491,7 @@ for persp in [
     'Intégration réelle avec les API de Waafi et D-Money, et signaux opérateur (SIM-swap) en temps réel.',
     'Modèles de graphes pour les réseaux de comptes mules.',
     'Apprentissage supervisé progressif à partir des décisions des administrateurs.',
+    'Protection de la branche principale et test de chargement du modèle avant toute fusion.',
     'Publication de l\'application mobile et notifications push des alertes.',
 ]:
     bullet(doc, persp)

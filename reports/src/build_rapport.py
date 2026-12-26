@@ -1,21 +1,26 @@
 """Construit le rapport Word et son PDF, avec les vrais numéros de page.
 
 1. generate_rapport.py écrit le .docx (sommaire et liste des figures sans numéros) ;
-2. Word exporte le PDF ;
+2. Word (Windows) ou LibreOffice (Linux, macOS) exporte le PDF ;
 3. on cherche dans le PDF la page de chaque titre et de chaque figure (pages.json) ;
 4. on régénère le .docx avec ces numéros, puis on réexporte le PDF.
 
-Nécessite Microsoft Word (Windows) et PyMuPDF. Lancer depuis la racine du dépôt :
+Nécessite PyMuPDF, et Microsoft Word (avec pywin32) ou LibreOffice. Lancer depuis la racine du dépôt :
     python reports/src/build_rapport.py
 """
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import fitz  # PyMuPDF
-import win32com.client
+
+try:
+    import win32com.client
+except ImportError:          # hors Windows : LibreOffice prend le relais
+    win32com = None
 
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parents[1]
@@ -29,6 +34,13 @@ def generate():
 
 
 def export_pdf():
+    if win32com is None:
+        office = shutil.which("soffice") or shutil.which("libreoffice")
+        if office is None:
+            sys.exit("Il faut Microsoft Word (Windows) ou LibreOffice pour exporter le PDF.")
+        subprocess.run([office, "--headless", "--convert-to", "pdf", "--outdir", str(PDF.parent), str(DOCX)],
+                       check=True, stdout=subprocess.DEVNULL)
+        return
     word = win32com.client.DispatchEx("Word.Application")
     word.Visible = False
     try:
