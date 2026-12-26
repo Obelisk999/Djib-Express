@@ -27,7 +27,7 @@ $res = @{}
 Write-Host "`nTests ML + scoring + agent" -ForegroundColor Cyan
 & $py -m pytest ml serving agent -q; $res["pytest ml/serving/agent"] = $LASTEXITCODE
 Write-Host "`nTests du site Django" -ForegroundColor Cyan
-Push-Location backend; & $py manage.py test webtests; $res["django webtests"] = $LASTEXITCODE; Pop-Location
+Push-Location backend; & $py manage.py test; $res["django webtests"] = $LASTEXITCODE; Pop-Location
 Write-Host "`nAnalyse statique (ruff)" -ForegroundColor Cyan
 & $py -m ruff check ml agent serving backend --exclude "*/migrations/*"; $res["ruff"] = $LASTEXITCODE
 

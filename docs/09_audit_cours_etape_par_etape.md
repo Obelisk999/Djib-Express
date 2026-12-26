@@ -60,7 +60,7 @@ Le détail des chiffres est dans [07_application_cours.md](07_application_cours.
 | Métriques adaptées au déséquilibre | PR-AUC (principale), rappel et précision au budget d'alertes, MCC, exactitude équilibrée, ROC-AUC ; les 17 métriques sont expliquées sur la page « Modèles et métriques » | ✅ |
 | Porte de qualité bloquante | `fraudml/gates.py` : seuil, ligne de base, non-régression (Δ ≥ −0,02), robustesse au bruit, garde-fou métier (gel < 1 %) | ✅ |
 | Vérifier que la porte échoue vraiment | Test avec un seuil impossible (1,01) | ✅ |
-| Tests pytest : unitaires, données, modèle, intégration | 64 tests (ML, service, agent) + 28 tests du site, dont 4 nouveaux pour les pages de pilotage | ✅ |
+| Tests pytest : unitaires, données, modèle, intégration | 64 tests (ML, service, agent) + 29 tests du site | ✅ |
 | Incertitude et comparaison statistique | IC bootstrap 95 % (1 000 tirages) ; McNemar règles contre hybride (p ≈ 8·10⁻⁷¹) | ✅ |
 | Contrôle temporel | Kaggle en split temporel : la PR-AUC tombe de 0,279 à 0,033. C'est rapporté comme une limite | ✅ |
 
@@ -121,7 +121,7 @@ Le détail des chiffres est dans [07_application_cours.md](07_application_cours.
 
 - ✅ Cluster HDFS : démarré, 26 fichiers chargés et identiques, `fsck HEALTHY`, tâche de scoring sur HDFS qui
   retrouve la PR-AUC de l'entraînement (0,8242).
-- ✅ Tests : 28 tests du site (24 existants et 4 nouveaux) et 4 tests du service de scoring passent.
+- ✅ Tests : 29 tests du site et 4 tests du service de scoring passent.
 - ✅ Image de scoring : construite, `scripts/smoke.sh` réussi (prête en 9 s, modèles v2 + v3 shadow + ONNX,
   requête nominale, 422 sur montant négatif). Le premier essai a échoué : l'image installait scikit-learn 1.10 et le
   modèle a été écrit avec 1.8.0. Les versions de l'entraînement sont maintenant figées dans les trois images.

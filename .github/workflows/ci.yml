@@ -25,7 +25,7 @@ jobs:
       - name: Tests ML (données, features, règles, registre)
         run: cd ml && python -m pytest -q
       - name: Tests backend (pré-autorisation, moteur réel, API, agent)
-        run: cd backend && python manage.py test webtests
+        run: cd backend && python manage.py test
       - name: Tests service de scoring et agent
         run: python -m pytest -q serving/tests agent/tests
 

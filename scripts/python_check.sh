@@ -25,7 +25,7 @@ fail=0
 run() { echo; echo "$1"; shift; if "$@"; then ok+=("$label"); else fail=$((fail + 1)); bad+=("$label"); fi; }
 ok=(); bad=()
 label="pytest ml/serving/agent"; run "Tests ML + scoring + agent" "$PY" -m pytest ml serving agent -q
-label="django webtests";         run "Tests du site Django" bash -c "cd backend && '$PY' manage.py test webtests"
+label="django webtests";         run "Tests du site Django" bash -c "cd backend && '$PY' manage.py test"
 label="ruff";                    run "Analyse statique (ruff)" "$PY" -m ruff check ml agent serving backend --exclude "*/migrations/*"
 
 if [ "${1:-}" = --train ]; then

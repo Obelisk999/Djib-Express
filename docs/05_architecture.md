@@ -93,9 +93,8 @@ taux d'alerte, latence p50 / p95, précision des alertes tranchées par les admi
 Les images partent de `python:3.13-slim` et tournent avec un utilisateur non root.
 Les secrets sont lus uniquement depuis les variables d'environnement (`.env.example`).
 
-> **État de vérification.** Les Dockerfiles et le `docker-compose.yml` sont écrits, mais ils **n'ont pas pu être
-> construits sur la machine de développement**, car le démon Docker Desktop n'était pas lancé. Le job `docker` du CI les
-> construit à chaque push.
+> **État de vérification.** L'image de scoring a été construite et testée (`scripts/smoke.sh`), et le CI construit les trois
+> images à chaque push. La pile `docker-compose.yml` complète n'a pas encore été démarrée de bout en bout.
 
 ## Versionnement des artefacts
 

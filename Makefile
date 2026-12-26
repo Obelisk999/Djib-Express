@@ -16,7 +16,7 @@ train:           ## Entraîne, évalue, porte de qualité, manifeste + MLflow, v
 
 test:            ## Tous les tests (ML, backend, scoring, agent)
 	cd ml && $(PY) -m pytest -q
-	cd backend && $(PY) manage.py test webtests
+	cd backend && $(PY) manage.py test
 	$(PY) -m pytest -q serving/tests agent/tests
 
 lint:            ## Analyse statique

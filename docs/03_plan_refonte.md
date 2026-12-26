@@ -47,7 +47,7 @@ flowchart LR
 
 | Sprint | Rôle principal | Livrables |
 |---|---|---|
-| **S0 — Audit** | Tous | Audit, lien avec le cours, ce plan, `TODO.md` |
+| **S0 — Audit** | Tous | Audit, lien avec le cours, ce plan |
 | **S1 — Data** | Data Engineer | Ingestion, validation, Parquet, manifeste, générateur synthétique, features |
 | **S2 — Modèles** | ML Engineer | IF, OCSVM, LOF (novelty), calibration des seuils, benchmark XGBoost, figures, tests de modèle |
 | **S3 — Règles** | ML + métier | 20 règles YAML, moteur, score hybride, tests |

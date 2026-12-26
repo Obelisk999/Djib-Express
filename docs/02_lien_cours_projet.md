@@ -12,7 +12,7 @@ Les séances 1 à 4, le cours « Principes, méthodes et architectures », Lones
 | Mauvaises pratiques (slide 5) | Corrigées une par une (voir l'audit) | `docs/01_audit_existant.md` |
 | CRISP-DM et son « Deployment ????? » (slides 6-7) | Le notebook suit CRISP-DM et le dépôt ajoute ce qui vient après : registre, service, monitoring | `ml/notebooks/` puis `ml/fraudml/registry.py` |
 | DevOps : CI/CD (slide 8) | GitHub Actions : lint, tests et build Docker à chaque push | `.github/workflows/ci.yml` |
-| Définition du MLOps (slide 9) | Collaboration entre data engineer, data scientist et ops, matérialisée par les rôles du `TODO.md` | `TODO.md` |
+| Définition du MLOps (slide 9) | Collaboration entre data engineer, data scientist et ops, matérialisée par les rôles du plan de refonte | `docs/03_plan_refonte.md` |
 | **CACE**, *Changing Anything Changes Everything* (slide 11) | Changer une règle ou un seuil change les décisions. Chaque décision enregistre donc `rules_version` et `model_version`. | `backend/fraud/models.py` (`RiskAssessment`) |
 | Trois pipelines : données, ML, code (slide 12) | `fraudml/data.py` → `fraudml/train.py` → `backend/` | `ml/dvc.yaml` |
 
