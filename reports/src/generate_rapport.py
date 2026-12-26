@@ -2,10 +2,10 @@
 Génération du rapport complet — Détection d'Anomalies dans des Transactions Bancaires
 Master Intelligence Artificielle et Modélisation des Données — Université de Djibouti
 
-Ce script reprend le générateur du projet d'origine (PROJET TP/generate_rapport.py) :
-même page de garde, mêmes dédicaces et remerciements, même mise en forme (encadrés
-colorés, pages de partie sombres, en-tête et pied de page). Le contenu est mis à jour
-pour le projet refait avec le cours « Déploiement des modèles d'IA » (MLOps).
+Le texte part du rapport d'origine (PROJET TP/generate_rapport.py), mis à jour avec le cours
+« Déploiement des modèles d'IA » (MLOps). La mise en forme reprend l'identité du site Djib Express :
+violet nuit et turquoise, photos de Djibouti, vrais styles Word (Titre 1 à 3, Légende, Corps de texte).
+Les fonds de la couverture et des pages de partie viennent de rapport_fonds.py.
 
 Utilisation (depuis la racine du dépôt) :
     python reports/src/build_rapport.py      # docx + PDF, sommaire avec vrais numéros de page
@@ -16,8 +16,10 @@ import os
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_SECTION
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt, RGBColor
@@ -36,24 +38,32 @@ def fg(name): return str(FIGS / name)
 def og(name): return str(ORIGINE / name)
 
 
-# ─── Page de garde (identique au projet d'origine) ──────────────────────────
+# ─── Page de garde ──────────────────────────────────────────────────────────
 MEMBRES = [
     'Kenedid Yacin Boulaleh',
     'Abdoulrazak Houssein Mahamoud',
 ]
 ENCADRANT = 'Pr. Mephu'
-ANNEE = 'Année Académique 2025 – 2026'
+ANNEE = '2025 – 2026'
 
-# ─── Couleurs ───────────────────────────────────────────────────────────────
-NAVY    = RGBColor(0x1A, 0x2E, 0x4A)
-GOLD    = RGBColor(0xC8, 0x96, 0x20)
-DARK    = RGBColor(0x2C, 0x1F, 0x14)
-ACCENT  = RGBColor(0x8B, 0x63, 0x47)
-WHITE   = RGBColor(0xFF, 0xFF, 0xFF)
-LIGHTBG = RGBColor(0xF5, 0xF0, 0xE8)
-GREEN   = RGBColor(0x1E, 0x6B, 0x3A)
-RED     = RGBColor(0x8B, 0x1A, 0x1A)
-BROWN_T = RGBColor(0x7A, 0x4E, 0x10)
+# ─── Palette (celle du site Djib Express) et polices ────────────────────────
+NUIT, VIOLET, TURQUOISE = '15113A', '5B2BE0', '14A38F'
+ENCRE, GRIS, FILET = '2A2740', '6F6B85', 'DDD8EE'
+LAVANDE, ZEBRE = 'F3F0FD', 'FAF9FE'
+TURQ_CLAIR, LILAS = '5FE0CE', 'CFC6F5'      # textes sur fond nuit
+TITRES, TEXTE = 'Cambria', 'Calibri'
+
+# Encadrés : (fond, filet de gauche, couleur du titre, couleur du texte)
+ENCADRES = {
+    'info':      (LAVANDE,  VIOLET,    VIOLET,     ENCRE),
+    'cours':     (NUIT,     TURQUOISE, TURQ_CLAIR, 'FFFFFF'),
+    'resultat':  ('E9F7F4', TURQUOISE, '0B6F61',   ENCRE),
+    'attention': ('FFF5E3', 'E09A1A',  '8A5A00',   ENCRE),
+    'danger':    ('FDECEE', 'D9364F',  'A81F37',   ENCRE),
+}
+
+# Photo de chaque page de partie (fonds créés par rapport_fonds.py)
+FONDS = ['palace', 'assal', 'abbe', 'aerial', 'abbe_tukul', 'assal', 'menelik', 'palace', 'abbe', 'aerial', 'abbe_tukul']
 
 # Numéros de page calculés par build_rapport.py (sinon « – »)
 PAGE_OF = json.loads(PAGES.read_text(encoding='utf-8')) if PAGES.exists() else {}
@@ -61,261 +71,291 @@ TOC = []        # (numéro, titre, est_une_partie)
 FIGURES = []    # légendes
 
 
-# ─── Helpers (repris du projet d'origine) ───────────────────────────────────
-def set_cell_bg(cell, hex_color):
-    tcPr = cell._tc.get_or_add_tcPr()
-    shd = OxmlElement('w:shd')
-    shd.set(qn('w:val'), 'clear')
-    shd.set(qn('w:color'), 'auto')
-    shd.set(qn('w:fill'), hex_color)
-    tcPr.append(shd)
+# ─── Outils Word ────────────────────────────────────────────────────────────
+def rgb(h):
+    return RGBColor.from_string(h)
 
 
-def set_cell_borders(cell, color='CCCCCC', size=4):
-    tcPr = cell._tc.get_or_add_tcPr()
-    tcBorders = OxmlElement('w:tcBorders')
-    for side in ('top', 'left', 'bottom', 'right'):
-        el = OxmlElement(f'w:{side}')
-        el.set(qn('w:val'), 'single')
-        el.set(qn('w:sz'), str(size))
-        el.set(qn('w:space'), '0')
-        el.set(qn('w:color'), color)
-        tcBorders.append(el)
-    tcPr.append(tcBorders)
+def xml(tag, **attrs):
+    el = OxmlElement(f'w:{tag}')
+    for k, v in attrs.items():
+        el.set(qn(f'w:{k}'), str(v))
+    return el
 
 
-def no_border_table(tbl):
-    tblPr = tbl._tbl.tblPr
-    tblBorders = OxmlElement('w:tblBorders')
-    for side in ('top', 'left', 'bottom', 'right', 'insideH', 'insideV'):
-        el = OxmlElement(f'w:{side}')
-        el.set(qn('w:val'), 'none')
-        tblBorders.append(el)
-    tblPr.append(tblBorders)
-
-
-def heading(doc, text, level=1, color=NAVY, size=None, font='Calibri Light', toc=None):
-    """Titre. Les niveaux 2 entrent dans la table des matières."""
-    sizes = {1: 20, 2: 16, 3: 14, 4: 13}
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(18 if level == 1 else 12)
-    p.paragraph_format.space_after = Pt(8)
-    p.paragraph_format.keep_with_next = True
+def write(p, text, size=None, color=None, bold=None, italic=None, font=None):
+    """Ajoute du texte ; ce qui n'est pas précisé vient du style du paragraphe."""
     r = p.add_run(text)
-    r.bold = True
-    r.font.name = font
-    r.font.size = Pt(size or sizes.get(level, 12))
-    r.font.color.rgb = color
-    if toc is not None:
-        TOC.append(toc)
-    elif level == 2:
-        num, _, titre = text.partition(' ')
-        TOC.append((num, titre, False) if num[:1].isdigit() else ('', text, False))
+    if size:
+        r.font.size = Pt(size)
+    if color:
+        r.font.color.rgb = rgb(color)
+    if font:
+        set_font(r.font, r._r.get_or_add_rPr(), font)
+    r.bold, r.italic = bold, italic
+    return r
+
+
+def set_font(font, rPr, name):
+    font.name = name
+    rFonts = rPr.find(qn('w:rFonts'))
+    for att in list(rFonts.attrib):
+        if att.endswith('Theme'):
+            del rFonts.attrib[att]
+    for att in ('ascii', 'hAnsi', 'cs', 'eastAsia'):
+        rFonts.set(qn(f'w:{att}'), name)
+
+
+def spacing(p, before=0, after=0, line=None):
+    f = p.paragraph_format
+    f.space_before, f.space_after = Pt(before), Pt(after)
+    if line:
+        f.line_spacing = line
     return p
 
 
-def body(doc, text, size=11.5, justify=True, space_after=8, color=None):
-    p = doc.add_paragraph(text)
-    p.paragraph_format.space_after = Pt(space_after)
-    p.paragraph_format.space_before = Pt(2)
-    if justify:
-        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    for run in p.runs:
-        run.font.size = Pt(size)
-        run.font.name = 'Calibri'
-        if color:
-            run.font.color.rgb = color
-    return p
+def tiny(p):
+    """Réduit un paragraphe technique (saut, séparateur) à presque rien."""
+    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+    return spacing(p, 0, 0, Pt(1))
 
 
-def bullet(doc, text, size=11):
-    p = doc.add_paragraph(style='List Bullet')
-    p.paragraph_format.space_after = Pt(4)
-    p.paragraph_format.left_indent = Cm(1)
-    r = p.add_run(text)
-    r.font.size = Pt(size)
-    r.font.name = 'Calibri'
-    return p
+def cell_style(cell, fill=None, borders=None, margins=None, valign=None):
+    """Fond, filets {côté: (couleur, épaisseur)} et marges (cm) d'une cellule, dans l'ordre du schéma Word."""
+    tcPr = cell._tc.get_or_add_tcPr()
+    if borders:
+        b = xml('tcBorders')
+        for side in ('top', 'left', 'bottom', 'right'):
+            if side in borders:
+                color, size = borders[side]
+                b.append(xml(side, val='single', sz=size, space=0, color=color))
+        tcPr.append(b)
+    if fill:
+        tcPr.append(xml('shd', val='clear', color='auto', fill=fill))
+    if margins:
+        m = xml('tcMar')
+        for side, cm in zip(('top', 'left', 'bottom', 'right'), margins):
+            m.append(xml(side, w=int(cm * 567), type='dxa'))
+        tcPr.append(m)
+    if valign:
+        tcPr.append(xml('vAlign', val=valign))
 
 
-def add_img(doc, path, width=5.8, caption=None):
-    """Image centrée et légende numérotée automatiquement (Figure N — …)."""
-    if not os.path.exists(path):
-        body(doc, f'[Image non disponible: {os.path.basename(path)}]', color=RGBColor(0x88, 0x88, 0x88))
-        return
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before = Pt(6)
-    p.paragraph_format.space_after = Pt(4)
-    p.paragraph_format.keep_with_next = True
-    p.add_run().add_picture(path, width=Inches(width))
-    if caption:
-        FIGURES.append(caption)
-        cp = doc.add_paragraph(f'Figure {len(FIGURES)} — {caption}')
-        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        cp.paragraph_format.space_after = Pt(10)
-        for r in cp.runs:
-            r.italic = True
-            r.font.size = Pt(9.5)
-            r.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
-            r.font.name = 'Calibri'
-
-
-def page_break(doc):
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
-
-
-def colored_box(doc, title, text, bg='EBF3FB', border='2E75B6', title_color=None):
-    tbl = doc.add_table(rows=1, cols=1)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    no_border_table(tbl)
-    cell = tbl.rows[0].cells[0]
-    cell.width = Cm(16)
-    keep_rows_together(tbl)
-    set_cell_bg(cell, bg)
-    set_cell_borders(cell, color=border, size=6)
-    if title:
-        tp = cell.add_paragraph()
-        tp.paragraph_format.space_before = Pt(4)
-        tp.paragraph_format.space_after = Pt(2)
-        r = tp.add_run(title)
-        r.bold = True
-        r.font.size = Pt(11)
-        r.font.name = 'Calibri'
-        r.font.color.rgb = title_color or NAVY
-    bp = cell.add_paragraph(text)
-    bp.paragraph_format.space_after = Pt(4)
-    for r in bp.runs:
-        r.font.size = Pt(10.5)
-        r.font.name = 'Calibri'
-        if bg == '1A2E4A':
-            r.font.color.rgb = WHITE
-    doc.add_paragraph().paragraph_format.space_after = Pt(6)
-
-
-def sep_line(doc, color='C8A020'):
-    p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(4)
-    p.paragraph_format.space_after = Pt(4)
-    pPr = p._p.get_or_add_pPr()
-    pBdr = OxmlElement('w:pBdr')
-    bottom = OxmlElement('w:bottom')
-    bottom.set(qn('w:val'), 'single')
-    bottom.set(qn('w:sz'), '6')
-    bottom.set(qn('w:space'), '1')
-    bottom.set(qn('w:color'), color)
-    pBdr.append(bottom)
-    pPr.append(pBdr)
-
-
-def section_title_page(doc, numero, titre, sous_titre=''):
-    """Page de séparation de section avec fond sombre simulé via tableau."""
-    page_break(doc)
-    TOC.append((numero, titre, True))
-    for _ in range(6):
-        doc.add_paragraph()
-    tbl = doc.add_table(rows=1, cols=1)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    no_border_table(tbl)
-    cell = tbl.rows[0].cells[0]
-    set_cell_bg(cell, '1A2E4A')
-    cell.width = Cm(16)
-
-    np_ = cell.add_paragraph()
-    np_.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    np_.paragraph_format.space_before = Pt(30)
-    np_.paragraph_format.space_after = Pt(6)
-    r = np_.add_run(numero)
-    r.font.size = Pt(13); r.font.color.rgb = GOLD; r.bold = True; r.font.name = 'Calibri'
-
-    tp = cell.add_paragraph()
-    tp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    tp.paragraph_format.space_after = Pt(10)
-    r2 = tp.add_run(titre)
-    r2.font.size = Pt(22); r2.bold = True; r2.font.color.rgb = WHITE; r2.font.name = 'Calibri Light'
-
-    if sous_titre:
-        sp = cell.add_paragraph()
-        sp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        sp.paragraph_format.space_after = Pt(30)
-        r3 = sp.add_run(sous_titre)
-        r3.font.size = Pt(12); r3.italic = True; r3.font.color.rgb = RGBColor(0xCC, 0xBB, 0xAA); r3.font.name = 'Calibri'
-    page_break(doc)
-
-
-def keep_rows_together(tbl):
-    """Empêche une ligne de tableau d'être coupée entre deux pages."""
-    for row in tbl.rows:
-        trPr = row._tr.get_or_add_trPr()
-        el = OxmlElement('w:cantSplit')
-        trPr.append(el)
-
-
-def data_table(doc, headers, rows, left_cols=(1,), size=10, total_cm=16.0, weights=None):
-    """Tableau au style du rapport d'origine : en-tête marine, 1re colonne bleutée, lignes alternées.
-    Les colonnes de texte (left_cols) reçoivent deux fois plus de largeur."""
-    tbl = doc.add_table(rows=len(rows) + 1, cols=len(headers))
-    tbl.style = 'Table Grid'
+def table(doc, rows, widths):
+    """Tableau sans bordure, à largeurs fixes, dont les lignes ne sont pas coupées entre deux pages."""
+    tbl = doc.add_table(rows=rows, cols=len(widths))
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
-    weights = weights or [2.6 if i in left_cols else (1.6 if i == 0 else 1.0) for i in range(len(headers))]
-    widths = [Cm(total_cm * w / sum(weights)) for w in weights]
-    for i, col in enumerate(tbl.columns):      # grille du tableau : LibreOffice ignore la largeur des cellules
-        col.width = widths[i]
+    for col, w in zip(tbl.columns, widths):    # LibreOffice lit la grille, Word lit les cellules
+        col.width = Cm(w)
     for row in tbl.rows:
-        for i, c in enumerate(row.cells):
-            c.width = widths[i]
-    keep_rows_together(tbl)
-    for i, h in enumerate(headers):
-        c = tbl.rows[0].cells[i]
-        set_cell_bg(c, '1A2E4A')
-        p = c.paragraphs[0]
-        r = p.add_run(h)
-        r.bold = True; r.font.color.rgb = WHITE; r.font.size = Pt(size + 0.5); r.font.name = 'Calibri'
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    for ri, values in enumerate(rows):
-        row = tbl.rows[ri + 1]
-        bg = 'F5F5F5' if ri % 2 == 0 else 'FFFFFF'
-        for ci, val in enumerate(values):
-            set_cell_bg(row.cells[ci], 'EBF3FB' if ci == 0 else bg)
-            p = row.cells[ci].paragraphs[0]
-            r = p.add_run(str(val))
-            r.font.size = Pt(size); r.font.name = 'Calibri'
-            r.bold = (ci == 0)
-            if ci == 0:
-                r.font.color.rgb = NAVY
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT if ci in left_cols else WD_ALIGN_PARAGRAPH.CENTER
-    doc.add_paragraph()
+        row._tr.get_or_add_trPr().append(xml('cantSplit'))
+        for c, w in zip(row.cells, widths):
+            c.width = Cm(w)
     return tbl
 
 
-def add_header_footer(doc):
-    for section in doc.sections:
-        section.different_first_page_header_footer = True
-        hp = section.header.paragraphs[0]
-        hp.clear()
-        hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        r = hp.add_run("Détection d'Anomalies Bancaires & MLOps — Université de Djibouti  |  Master IA & Modélisation des Données")
-        r.font.size = Pt(8.5); r.font.color.rgb = RGBColor(0x88, 0x88, 0x88); r.font.name = 'Calibri'; r.italic = True
+# ─── Styles Word : modifiables d'un coup dans Word, et volet de navigation ──
+def setup_styles(doc):
+    st = doc.styles
 
-        fp = section.footer.paragraphs[0]
-        fp.clear()
-        fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r2 = fp.add_run("Djib Express — Intelligence Artificielle Appliquée à la Finance Digitale à Djibouti   ·   ")
-        r2.font.size = Pt(8.5); r2.font.color.rgb = RGBColor(0x88, 0x88, 0x88); r2.font.name = 'Calibri'
-        pn_run = fp.add_run()
-        pn_run.font.size = Pt(8.5); pn_run.font.name = 'Calibri'; pn_run.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
-        for kind, text in (('begin', None), (None, ' PAGE '), ('end', None)):
-            if kind:
-                el = OxmlElement('w:fldChar'); el.set(qn('w:fldCharType'), kind)
-            else:
-                el = OxmlElement('w:instrText'); el.set(qn('xml:space'), 'preserve'); el.text = text
-            pn_run._r.append(el)
+    def style(name, font, size, color, bold=False, italic=False, before=0, after=0, line=None, keep=False):
+        s = st[name] if name in [x.name for x in st] else st.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
+        set_font(s.font, s.element.get_or_add_rPr(), font)
+        s.font.size, s.font.bold, s.font.italic = Pt(size), bold, italic
+        s.font.color.rgb = rgb(color)
+        f = s.paragraph_format
+        f.space_before, f.space_after, f.keep_with_next = Pt(before), Pt(after), keep
+        if line:
+            f.line_spacing = line
+        return s
+
+    style('Normal', TEXTE, 11, ENCRE)
+    s = style('Body Text', TEXTE, 11, ENCRE, before=0, after=7, line=1.12)
+    s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    s.paragraph_format.widow_control = True
+    h1 = style('Heading 1', TITRES, 26, NUIT, True, before=0, after=18, keep=True)
+    bdr = xml('pBdr')
+    bdr.append(xml('bottom', val='single', sz=18, space=8, color=TURQUOISE))
+    h1.element.get_or_add_pPr().insert_element_before(
+        bdr, 'w:shd', 'w:tabs', 'w:suppressAutoHyphens', 'w:spacing', 'w:ind', 'w:jc', 'w:outlineLvl')
+    style('Heading 2', TITRES, 16, NUIT, True, before=16, after=7, keep=True)
+    style('Heading 3', TITRES, 12.5, VIOLET, True, before=10, after=5, keep=True)
+    s = style('Caption', TEXTE, 9.5, GRIS, italic=True, before=0, after=12)
+    s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    s = style('List Bullet', TEXTE, 11, ENCRE, after=3, line=1.08)
+    s.paragraph_format.left_indent, s.paragraph_format.first_line_indent = Cm(0.635), Cm(-0.635)
+    s = style('Référence', TEXTE, 10, ENCRE, after=3)
+    s.paragraph_format.left_indent, s.paragraph_format.first_line_indent = Cm(0.35), Cm(-0.35)
 
 
-def placeholder(doc):
-    """Paragraphe vide qui sera remplacé par le sommaire ou la liste des figures."""
-    return doc.add_paragraph()
+# ─── Éléments du rapport ────────────────────────────────────────────────────
+def heading(doc, text, level=1, toc=None):
+    """Titre. Les niveaux 2 entrent dans la table des matières."""
+    p = doc.add_paragraph(style=f'Heading {level}')
+    num, _, titre = text.partition(' ')
+    if level == 2 and num[:1].isdigit():
+        write(p, num, color=VIOLET)
+        write(p, ' ' + titre)
+    else:
+        num, titre = '', text
+        write(p, text)
+    if toc is not None:
+        TOC.append(toc)
+    elif level == 2:
+        TOC.append((num, titre, False))
+    return p
+
+
+def body(doc, text):
+    return doc.add_paragraph(text, style='Body Text')
+
+
+def bullet(doc, text):
+    return doc.add_paragraph(text, style='List Bullet')
+
+
+def add_img(doc, path, width=5.8, caption=None):
+    """Image centrée à filet fin, et légende numérotée automatiquement (Figure N — …)."""
+    if not os.path.exists(path):
+        body(doc, f'[Image non disponible: {os.path.basename(path)}]')
+        return
+    p = spacing(doc.add_paragraph(), 6, 5)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_with_next = True
+    pic = p.add_run().add_picture(path, width=Inches(width * 0.95))
+    spPr = pic._inline.graphic.graphicData.pic.spPr
+    ln = OxmlElement('a:ln'); ln.set('w', '9525')
+    fill = OxmlElement('a:solidFill'); clr = OxmlElement('a:srgbClr'); clr.set('val', FILET)
+    fill.append(clr); ln.append(fill); spPr.append(ln)
+    if caption:
+        FIGURES.append(caption)
+        cp = doc.add_paragraph(style='Caption')
+        write(cp, f'Figure {len(FIGURES)}', color=VIOLET, bold=True, italic=False)
+        write(cp, f' — {caption}')
+
+
+def page_break(doc):
+    tiny(doc.add_paragraph()).paragraph_format.page_break_before = True
+
+
+def colored_box(doc, title, text, kind=None):
+    """Encadré : fond teinté et filet de couleur à gauche (voir ENCADRES)."""
+    kind = kind or ('cours' if title.startswith('Ce que demande le cours') else 'info')
+    fond, filet, c_titre, c_texte = ENCADRES[kind]
+    cell = table(doc, 1, [16]).rows[0].cells[0]
+    cell_style(cell, fond, {'left': (filet, 36)}, (0.3, 0.5, 0.3, 0.5))
+    tp = spacing(cell.paragraphs[0], 0, 3)
+    tp.paragraph_format.keep_with_next = True
+    write(tp, title, 11.5, c_titre, bold=True)
+    write(spacing(cell.add_paragraph(), 0, 0, 1.12), text, 10.5, c_texte)
+    spacing(doc.add_paragraph(), 0, 0, Pt(11))
+
+
+def data_table(doc, headers, rows, left_cols=(1,), size=10, total_cm=16.0, weights=None):
+    """Tableau : en-tête nuit répété à chaque page, filets horizontaux, lignes alternées.
+    Les colonnes de texte (left_cols) sont alignées à gauche et plus larges."""
+    weights = weights or [2.6 if i in left_cols else (1.6 if i == 0 else 1.0) for i in range(len(headers))]
+    tbl = table(doc, len(rows) + 1, [total_cm * w / sum(weights) for w in weights])
+    tbl.rows[0]._tr.get_or_add_trPr().append(xml('tblHeader'))
+    align = [WD_ALIGN_PARAGRAPH.LEFT if i == 0 or i in left_cols else WD_ALIGN_PARAGRAPH.CENTER
+             for i in range(len(headers))]
+    pad = (0.05, 0.2, 0.05, 0.2) if size >= 10 else (0.02, 0.2, 0.02, 0.2)
+    for i, h in enumerate(headers):
+        c = tbl.rows[0].cells[i]
+        cell_style(c, NUIT, {'bottom': (TURQUOISE, 12)}, (0.09, 0.2, 0.09, 0.2), 'center')
+        p = spacing(c.paragraphs[0])
+        p.alignment, p.paragraph_format.keep_with_next = align[i], True
+        write(p, h, size, 'FFFFFF', bold=True)
+    for ri, values in enumerate(rows):
+        for ci, val in enumerate(values):
+            c = tbl.rows[ri + 1].cells[ci]
+            cell_style(c, ZEBRE if ri % 2 else 'FFFFFF', {'bottom': (FILET, 4)}, pad, 'center')
+            p = spacing(c.paragraphs[0])
+            p.alignment = align[ci]
+            p.paragraph_format.keep_with_next = ri < min(2, len(rows) - 1)
+            write(p, str(val), size, NUIT if ci == 0 else None, bold=(ci == 0))
+    spacing(doc.add_paragraph(), 0, 0, Pt(11))
+    return tbl
+
+
+# ─── Pages pleine image et sections ─────────────────────────────────────────
+def page_image(p, path, x=-0.1, y=-0.1, w=21.2, h=29.9, ordre=0):
+    """Place une image derrière le texte, à une position fixe de la page (cm) ; par défaut, toute la page A4."""
+    inline = p.add_run().add_picture(path, width=Cm(w), height=Cm(h))._inline
+    anchor = OxmlElement('wp:anchor')
+    for k, v in dict(distT=0, distB=0, distL=0, distR=0, simplePos=0, relativeHeight=ordre, behindDoc=1,
+                     locked=0, layoutInCell=1, allowOverlap=1).items():
+        anchor.set(k, str(v))
+    pos = OxmlElement('wp:simplePos'); pos.set('x', '0'); pos.set('y', '0')
+    anchor.append(pos)
+    for axis, cm in (('H', x), ('V', y)):
+        el = OxmlElement(f'wp:position{axis}'); el.set('relativeFrom', 'page')
+        off = OxmlElement('wp:posOffset'); off.text = str(Cm(cm))
+        el.append(off); anchor.append(el)
+    children = list(inline)
+    anchor.append(children[0])                       # wp:extent
+    anchor.append(OxmlElement('wp:wrapNone'))
+    for el in children[1:]:
+        anchor.append(el)
+    inline.getparent().replace(inline, anchor)
+
+
+def spacer(p, height):
+    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+    return spacing(p, 0, 0, Pt(height))
+
+
+def new_section(doc, titre=None):
+    """Nouvelle section. Sans titre : pleine page, sans en-tête ni pied. Avec titre : il s'affiche en en-tête."""
+    s = doc.add_section(WD_SECTION.NEW_PAGE)
+    tiny(doc.paragraphs[-1])
+    s.different_first_page_header_footer = False
+    s.header.is_linked_to_previous = s.footer.is_linked_to_previous = False
+    if titre:
+        header(s, titre)
+        footer(s)
+    return s
+
+
+def header(section, titre):
+    p = section.header.paragraphs[0]
+    p.style = 'Normal'
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
+    write(p, titre, 8.5, VIOLET, bold=True)
+    write(p, "\tDétection d'anomalies bancaires & MLOps", 8.5, GRIS)
+    bdr = xml('pBdr'); bdr.append(xml('bottom', val='single', sz=4, space=6, color=FILET))
+    p._p.get_or_add_pPr().insert_element_before(bdr, 'w:shd', 'w:tabs', 'w:spacing', 'w:ind', 'w:jc')
+
+
+def footer(section):
+    p = section.footer.paragraphs[0]
+    p.style = 'Normal'
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
+    write(p, 'Djib Express · Université de Djibouti\t', 8.5, GRIS)
+    r = write(p, '', 10, VIOLET, bold=True)
+    for kind, text in (('begin', None), (None, ' PAGE '), ('end', None)):
+        if kind:
+            el = xml('fldChar', fldCharType=kind)
+        else:
+            el = xml('instrText'); el.set(qn('xml:space'), 'preserve'); el.text = text
+        r._r.append(el)
+
+
+def section_title_page(doc, numero, titre, sous_titre=''):
+    """Page de partie : photo de Djibouti pleine page, grand numéro et titre."""
+    TOC.append((numero, titre, True))
+    n = sum(1 for t in TOC if t[2])
+    new_section(doc)
+    p = doc.add_paragraph()
+    page_image(p, a(f'rapport/partie_{FONDS[n - 1]}.jpg'))
+    spacer(p, 350)
+    write(spacing(doc.add_paragraph()), f'{n:02d}', 80, TURQ_CLAIR, bold=True, font=TITRES)
+    write(spacing(doc.add_paragraph(), 0, 8), numero, 13, LILAS, bold=True)
+    write(spacing(doc.add_paragraph(), 0, 12), titre, 30, 'FFFFFF', bold=True, font=TITRES)
+    if sous_titre:
+        write(spacing(doc.add_paragraph(), 0, 0, 1.15), sous_titre, 13, LILAS)
+    new_section(doc, f'{numero.capitalize().replace(numero.split()[1].lower(), numero.split()[1])} · {titre.split(" · ")[-1]}')
 
 
 def page_no(key):
@@ -326,109 +366,70 @@ def page_no(key):
 # DOCUMENT
 # ============================================================================
 doc = Document()
-for sec in doc.sections:
-    sec.page_width = Cm(21); sec.page_height = Cm(29.7)
-    sec.left_margin = Cm(2.5); sec.right_margin = Cm(2.5)
-    sec.top_margin = Cm(2.5); sec.bottom_margin = Cm(2.5)
-style = doc.styles['Normal']
-style.font.name = 'Calibri'
-style.font.size = Pt(11)
+setup_styles(doc)
+sec = doc.sections[0]
+sec.page_width = Cm(21); sec.page_height = Cm(29.7)
+sec.left_margin = sec.right_margin = Cm(2.5)
+sec.top_margin = Cm(2.6); sec.bottom_margin = Cm(2.2)
+sec.header_distance = Cm(1.2); sec.footer_distance = Cm(1.0)
 
 # ============================================================================
 # PAGE DE GARDE
 # ============================================================================
-pg = doc.add_paragraph()
-pg.alignment = WD_ALIGN_PARAGRAPH.CENTER
-pg.paragraph_format.space_before = Pt(20)
-r = pg.add_run('UNIVERSITÉ DE DJIBOUTI')
-r.bold = True; r.font.size = Pt(16); r.font.color.rgb = NAVY; r.font.name = 'Calibri Light'
+p = doc.add_paragraph()
+page_image(p, a('rapport/couverture.jpg'))
+page_image(p, a('logo_mark.png'), 2.5, 2.65, 1.8, 1.8, ordre=1)
+spacer(p, 5)
+for texte, taille, police in (('Université de Djibouti', 17, TITRES), ('Faculté des Sciences et Techniques', 11.5, None)):
+    p = spacing(doc.add_paragraph())
+    p.paragraph_format.left_indent = Cm(2.25)
+    write(p, texte, taille, 'FFFFFF', bold=police is not None, font=police)
 
-p2 = doc.add_paragraph(); p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r2 = p2.add_run('Faculté des Sciences et Techniques')
-r2.font.size = Pt(13); r2.font.color.rgb = NAVY; r2.font.name = 'Calibri'
+spacer(doc.add_paragraph(), 300)
+write(spacing(doc.add_paragraph(), 0, 8), "Module : Déploiement des Modèles d'IA (MLOps)", 12, TURQ_CLAIR, bold=True)
+write(spacing(doc.add_paragraph(), 0, 12, 0.98), "Détection d'Anomalies dans des Transactions Bancaires", 37, 'FFFFFF',
+      bold=True, font=TITRES)
+write(spacing(doc.add_paragraph(), 0, 4), 'Apprentissage Non Supervisé, Règles Robustes et MLOps', 14, 'FFFFFF')
+write(spacing(doc.add_paragraph(), 0, 26, 1.1), "De l'analyse de données au déploiement de Djib Express : site, API, "
+      'mobile et agent IA de veille', 11.5, LILAS)
 
-p3 = doc.add_paragraph(); p3.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r3 = p3.add_run('Master en Intelligence Artificielle et Modélisation des Données')
-r3.italic = True; r3.font.size = Pt(12); r3.font.color.rgb = ACCENT; r3.font.name = 'Calibri'
+tbl = table(doc, 1, [6.8, 3.6, 5.6])
+for cell, titre, lignes in zip(tbl.rows[0].cells, ('Binôme', 'Encadrant', 'Année académique'),
+                               (MEMBRES, [ENCADRANT], [ANNEE])):
+    cell_style(cell, borders={'top': (TURQUOISE, 12)}, margins=(0.3, 0, 0, 0.3))
+    write(spacing(cell.paragraphs[0], 0, 3), titre, 9.5, TURQ_CLAIR, bold=True)
+    for ligne in lignes:
+        write(spacing(cell.add_paragraph(), 0, 2), ligne, 12, 'FFFFFF')
+write(spacing(doc.add_paragraph(), 14, 0), 'Master en Intelligence Artificielle et Modélisation des Données', 10.5, LILAS)
 
-p4 = doc.add_paragraph(); p4.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r4 = p4.add_run('Module : Déploiement des Modèles d\'IA (MLOps)')
-r4.font.size = Pt(11); r4.font.color.rgb = ACCENT; r4.font.name = 'Calibri'
-
-doc.add_paragraph()
-sep_line(doc, 'C8A020')
-sep_line(doc, '1A2E4A')
-
-doc.add_paragraph()
-title_p = doc.add_paragraph(); title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-title_p.paragraph_format.space_before = Pt(10)
-tr = title_p.add_run('Détection d\'Anomalies dans des\nTransactions Bancaires')
-tr.bold = True; tr.font.size = Pt(28); tr.font.color.rgb = NAVY; tr.font.name = 'Calibri Light'
-
-sub_p = doc.add_paragraph(); sub_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-sub_p.paragraph_format.space_before = Pt(8)
-sub_r = sub_p.add_run('Apprentissage Non Supervisé, Règles Robustes et MLOps\n'
-                      'De l\'analyse de données au déploiement de Djib Express : site, API, mobile et agent IA de veille')
-sub_r.italic = True; sub_r.font.size = Pt(13); sub_r.font.color.rgb = ACCENT; sub_r.font.name = 'Calibri'
-
-doc.add_paragraph()
-sep_line(doc, '1A2E4A')
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
-
-tbl = doc.add_table(rows=1, cols=2)
-tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-no_border_table(tbl)
-left_cell, right_cell = tbl.rows[0].cells
-set_cell_bg(left_cell, 'EBF3FB'); set_cell_borders(left_cell, '2E75B6', 4)
-gp = left_cell.add_paragraph(); gp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-gr = gp.add_run('BINÔME')
-gr.bold = True; gr.font.size = Pt(10); gr.font.color.rgb = NAVY; gr.font.name = 'Calibri'
-for m in MEMBRES:
-    mp = left_cell.add_paragraph(); mp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    mr = mp.add_run(m); mr.font.size = Pt(11); mr.font.name = 'Calibri'; mr.font.color.rgb = DARK
-
-set_cell_bg(right_cell, 'FDF6E8'); set_cell_borders(right_cell, 'C8A020', 4)
-ep = right_cell.add_paragraph(); ep.alignment = WD_ALIGN_PARAGRAPH.CENTER
-er = ep.add_run('ENCADRANT')
-er.bold = True; er.font.size = Pt(10); er.font.color.rgb = BROWN_T; er.font.name = 'Calibri'
-prof_p = right_cell.add_paragraph(); prof_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-pr = prof_p.add_run(ENCADRANT); pr.font.size = Pt(11); pr.bold = True; pr.font.name = 'Calibri'; pr.font.color.rgb = DARK
-yr_p = right_cell.add_paragraph(); yr_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-yr_r = yr_p.add_run(ANNEE); yr_r.font.size = Pt(10); yr_r.font.name = 'Calibri'; yr_r.italic = True
-
-page_break(doc)
+new_section(doc, "Avant-propos")
 
 # ============================================================================
 # DÉDICACES & REMERCIEMENTS (texte d'origine)
 # ============================================================================
-heading(doc, 'Dédicaces', 1, NAVY, 22)
+heading(doc, 'Dédicaces', 1)
 TOC.append(('', 'Dédicaces & Remerciements', False))
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
 
 colored_box(doc, '🤲 Au nom d\'Allah, le Tout Miséricordieux, le Très Miséricordieux',
     'Nous dédions ce modeste travail à Allah, notre Créateur et notre Guide. Tout savoir '
     'vient de Lui, et c\'est par Sa grâce que nous avons pu accomplir ce projet. '
     'Qu\'Il nous accorde la droiture dans la science et le bienfait dans l\'action.',
-    bg='FDF6E8', border='C8A020', title_color=BROWN_T)
+    kind='resultat')
 colored_box(doc, 'À nos parents bien-aimés',
     'À nos pères et mères, dont les sacrifices, les prières et l\'amour inconditionnel '
     'ont été notre force tout au long de ce parcours académique. Votre soutien nous a '
     'permis de gravir chaque étape avec confiance et détermination. Ce travail est le '
     'fruit de votre dévouement. Puisse Allah vous accorder longue vie, bonne santé et '
     'vous récompenser du paradis pour tout ce que vous avez fait pour nous.',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 colored_box(doc, 'À nos familles et proches',
     'À tous nos frères, sœurs, amis et camarades qui nous ont encouragés et soutenus '
     'durant cette formation. Votre présence, vos encouragements et votre foi en nous '
     'ont été une source de motivation constante.',
-    bg='F0F8F0', border='1E6B3A')
+    kind='resultat')
 page_break(doc)
 
-heading(doc, 'Remerciements', 1, NAVY, 22)
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
+heading(doc, 'Remerciements', 1)
 body(doc, 'Avant tout propos, nous tenons à exprimer notre profonde gratitude à toutes les '
      'personnes qui ont contribué, de près ou de loin, à la réalisation de ce projet. Ce '
      'travail est le résultat d\'un effort collectif, nourri par des échanges enrichissants '
@@ -439,7 +440,7 @@ colored_box(doc, f'{ENCADRANT} — Encadrant',
     'qui ont guidé chacune de nos étapes. Sa passion pour l\'intelligence artificielle et sa '
     'pédagogie bienveillante ont été une source d\'inspiration tout au long de ce parcours. '
     'Qu\'il trouve ici l\'expression de notre respect et de notre reconnaissance.',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 body(doc, 'Nous remercions également l\'ensemble du corps enseignant de la Faculté des Sciences '
      'et Techniques de l\'Université de Djibouti pour la qualité de leur enseignement tout '
      'au long de notre formation en Master d\'Intelligence Artificielle et Modélisation des Données, '
@@ -455,9 +456,8 @@ page_break(doc)
 # ============================================================================
 # RÉSUMÉ
 # ============================================================================
-heading(doc, 'Résumé', 1, NAVY, 18)
+heading(doc, 'Résumé', 1)
 TOC.append(('', 'Résumé / Abstract', False))
-sep_line(doc, 'C8A020')
 colored_box(doc, 'Résumé',
     'Ce projet détecte les fraudes dans des transactions bancaires par apprentissage non '
     'supervisé (Isolation Forest, One-Class SVM, Local Outlier Factor), puis le déploie selon '
@@ -470,7 +470,7 @@ colored_box(doc, 'Résumé',
     'modèles, quality gates, CI/CT, monitoring de dérive, service FastAPI, application Flutter et '
     'un agent IA qui lit les nouvelles méthodes de fraude complètent la chaîne. Une fraude confirmée par '
     'un analyste gèle désormais les fonds et le compte, et le site est déployé en ligne sur Render.',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 colored_box(doc, 'Abstract',
     'This project detects banking fraud with unsupervised learning (Isolation Forest, One-Class '
     'SVM, Local Outlier Factor) and deploys it following the MLOps principles of the "AI model '
@@ -482,37 +482,31 @@ colored_box(doc, 'Abstract',
     'A model registry, quality gates, CI/CT, drift monitoring, a FastAPI service, a Flutter app and an '
     'AI agent that reads new fraud techniques complete the pipeline. A fraud confirmed by an analyst now '
     'freezes both the funds and the account, and the website is deployed online on Render.',
-    bg='FDF6E8', border='C8A020')
+    kind='resultat')
 colored_box(doc, 'Mots-clés',
     'Détection d\'anomalies • Apprentissage non supervisé • Isolation Forest • One-Class SVM • '
     'Local Outlier Factor • Fraude bancaire • Règles métier • MLOps • CI/CD • Monitoring • '
     'Agent IA • Gel de compte • Djib Express • Django • Render • FastAPI • Flutter • Streamlit • Djibouti',
-    bg='F0F8F0', border='1E6B3A')
+    kind='resultat')
 page_break(doc)
 
 # ============================================================================
 # TABLE DES MATIÈRES et LISTE DES FIGURES (remplies à la fin)
 # ============================================================================
-heading(doc, 'Table des Matières', 1, NAVY, 20)
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
-TOC_SLOT = placeholder(doc)
+heading(doc, 'Table des Matières', 1)
+TOC_SLOT = doc.add_paragraph()
 page_break(doc)
 
-heading(doc, 'Liste des Figures', 1, NAVY, 18)
+heading(doc, 'Liste des Figures', 1)
 TOC.append(('', 'Liste des Figures', False))
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
-FIG_SLOT = placeholder(doc)
+FIG_SLOT = doc.add_paragraph()
 page_break(doc)
 
 # ============================================================================
 # INTRODUCTION GÉNÉRALE
 # ============================================================================
-heading(doc, 'Introduction Générale', 1, NAVY, 20)
+heading(doc, 'Introduction Générale', 1)
 TOC.append(('', 'Introduction Générale', False))
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
 
 body(doc, 'À l\'ère du numérique, les transactions financières se multiplient à une vitesse '
      'sans précédent. Chaque seconde, des millions de paiements électroniques sont effectués '
@@ -534,7 +528,7 @@ body(doc, 'Ce rapport présente la refonte du projet avec les outils du cours. N
      'dérive, et un agent IA qui suit en temps réel les nouvelles méthodes de fraude pour mettre à '
      'jour les règles et les modèles.')
 
-heading(doc, 'Objectifs du Projet', 2, NAVY, toc=('', 'Objectifs du Projet', False))
+heading(doc, 'Objectifs du Projet', 2, toc=('', 'Objectifs du Projet', False))
 for obj in [
     'Corriger et compléter l\'étude des modèles non supervisés (Isolation Forest, One-Class SVM, LOF) avec un protocole sans fuite de données et des métriques adaptées à la fraude.',
     'Ajouter à Djib Express un moteur de 21 règles robustes, versionnées et testées, combiné au modèle comportemental dans un score hybride appliqué avant le débit.',
@@ -545,21 +539,21 @@ for obj in [
 ]:
     bullet(doc, obj)
 
-heading(doc, 'Structure du Rapport', 3, NAVY)
-for part in [
-    'Partie I — Étape 1 : contexte, besoin métier et cadre théorique.',
-    'Partie II — Étape 2 : données et analyse exploratoire.',
-    'Partie III — Étape 3 : modélisation et évaluation.',
-    'Partie IV — Étape 4 : moteur hybride, porte de qualité, registre et CI/CD.',
-    'Partie V — Étape 5 : serving, conteneurs et cluster HDFS.',
-    'Partie VI — Étape 6 : monitoring, gouvernance et reproductibilité.',
-    'Partie VII — Application web Djib Express.',
-    'Partie VIII — Application interactive Streamlit.',
-    'Partie IX — Agent IA de veille sur les fraudes.',
-    'Partie X — Application mobile Flutter.',
-    'Partie XI — Audit du cours, étape par étape.',
-]:
-    bullet(doc, part)
+page_break(doc)
+heading(doc, 'Structure du Rapport', 3)
+data_table(doc, ['Partie', 'Contenu'], [
+    ('Partie I', 'Étape 1 : contexte, besoin métier et cadre théorique'),
+    ('Partie II', 'Étape 2 : données et analyse exploratoire'),
+    ('Partie III', 'Étape 3 : modélisation et évaluation'),
+    ('Partie IV', 'Étape 4 : moteur hybride, porte de qualité, registre et CI/CD'),
+    ('Partie V', 'Étape 5 : serving, conteneurs et cluster HDFS'),
+    ('Partie VI', 'Étape 6 : monitoring, gouvernance et reproductibilité'),
+    ('Partie VII', 'Application web Djib Express'),
+    ('Partie VIII', 'Application interactive Streamlit'),
+    ('Partie IX', 'Agent IA de veille sur les fraudes'),
+    ('Partie X', 'Application mobile Flutter'),
+    ('Partie XI', 'Audit du cours, étape par étape'),
+], weights=[1, 5])
 
 # ============================================================================
 # PARTIE I — ÉTAPE 1 · CONTEXTE, BESOIN MÉTIER ET CADRE THÉORIQUE
@@ -568,7 +562,7 @@ section_title_page(doc, 'PARTIE I', 'Étape 1 · Contexte, Besoin Métier et Cad
                    "Le problème, les critères fixés avant l'entraînement, les modèles non supervisés et le jeu de données")
 colored_box(doc, 'Ce que demande le cours — Séance 1 · Fondements et cycle de vie', 'Cadrer avant de coder : un objectif métier, un critère ML et un critère métier mesurables, les contraintes (système à haut risque) et un niveau de maturité visé. Le cycle suit les étapes cadrage, données, entraînement, validation, déploiement, exploitation.')
 
-heading(doc, '1.1 La Fraude Bancaire : État des Lieux Mondial', 2, NAVY)
+heading(doc, '1.1 La Fraude Bancaire : État des Lieux Mondial', 2)
 body(doc, 'La fraude bancaire est l\'une des formes de criminalité financière les plus '
      'répandues et les plus coûteuses au monde. Selon le rapport de Nilson 2024, les pertes '
      'mondiales liées à la fraude par carte de crédit ont dépassé 35 milliards de dollars '
@@ -579,7 +573,7 @@ colored_box(doc, 'Chiffres Clés',
     '• 1 transaction sur 600 est frauduleuse dans notre jeu de données (0,167 %)\n'
     '• Les fraudeurs changent de méthode plus vite qu\'on ne réentraîne un modèle\n'
     '• En mobile money, les attaques visent surtout la personne : SIM-swap, arnaques, comptes mules',
-    bg='FFF3E0', border='C8A020', title_color=BROWN_T)
+    kind='attention')
 body(doc, 'Les techniques de fraude sont variées et évoluent continuellement : clonage de '
      'cartes, hameçonnage (phishing), prise de contrôle de compte, fraude au virement '
      'bancaire, blanchiment d\'argent par fractionnement (smurfing), etc. Dans le contexte '
@@ -587,7 +581,7 @@ body(doc, 'Les techniques de fraude sont variées et évoluent continuellement :
      'D-Money, Saba, CAC Bank) crée de nouveaux vecteurs de risque qu\'il est essentiel '
      'd\'adresser avec des outils adaptés.')
 
-heading(doc, '1.2 Les Enjeux de la Détection Automatique de Fraudes', 2, NAVY)
+heading(doc, '1.2 Les Enjeux de la Détection Automatique de Fraudes', 2)
 for enjeu in [
     'Rapidité : la décision doit être prise avant le débit, en quelques dizaines de millisecondes.',
     'Scalabilité : le même service doit traiter chaque transaction du site et de l\'application mobile.',
@@ -602,29 +596,29 @@ body(doc, 'Le principal défi technique est le déséquilibre extrême des donn�
      'précision-rappel) et surtout le rappel obtenu pour un budget d\'alertes donné : la part des '
      'fraudes trouvées quand l\'équipe peut revoir, par exemple, 0,2 % des transactions.')
 
-heading(doc, '1.3 L\'Apprentissage Non Supervisé : Principes et Justification', 2, NAVY)
+heading(doc, '1.3 L\'Apprentissage Non Supervisé : Principes et Justification', 2)
 colored_box(doc, 'Pourquoi l\'apprentissage non supervisé ?',
     'Dans un contexte de détection de fraude en temps réel, les transactions frauduleuses '
     'ne sont pas toujours étiquetées immédiatement. L\'apprentissage non supervisé apprend la '
     'structure des transactions « normales » et signale toute déviation significative, même '
     'pour des types de fraudes inédits. Un modèle supervisé (XGBoost) sert seulement de plafond '
     'de comparaison.',
-    bg='EBF3FB', border='1A2E4A')
-heading(doc, 'Isolation Forest', 3, ACCENT)
+    kind='info')
+heading(doc, 'Isolation Forest', 3)
 body(doc, 'L\'Isolation Forest (Liu et al., 2008) construit des arbres de partition aléatoires. '
      'Un point anormal est isolé en peu de coupures : la profondeur moyenne à laquelle il est isolé '
      'donne son score d\'anomalie. Complexité linéaire, robuste au bruit, pas de distance à calculer.')
-heading(doc, 'One-Class SVM', 3, ACCENT)
+heading(doc, 'One-Class SVM', 3)
 body(doc, 'Le One-Class SVM (Schölkopf et al., 2001) cherche une frontière qui entoure les '
      'transactions normales dans un espace à noyau. Comme le SVM exact est trop lent sur 200 000 '
      'lignes, nous utilisons une approximation du noyau RBF (Nystroem, 300 composantes) suivie d\'un '
      'SVM linéaire à une classe entraîné par descente de gradient.')
-heading(doc, 'Local Outlier Factor (LOF)', 3, ACCENT)
+heading(doc, 'Local Outlier Factor (LOF)', 3)
 body(doc, 'Le LOF (Breunig et al., 2000) compare la densité locale d\'un point à celle de ses k '
      'voisins. Nous l\'utilisons en mode novelty : il apprend sur le train et score des données '
      'nouvelles, ce qui permet de l\'évaluer sur le même jeu de test que les autres modèles.')
 
-heading(doc, '1.4 Présentation du Jeu de Données', 2, NAVY)
+heading(doc, '1.4 Présentation du Jeu de Données', 2)
 colored_box(doc, 'Credit Card Fraud Detection — Kaggle Dataset',
     'Transactions de porteurs de cartes européens sur deux jours de septembre 2013. Les variables '
     'd\'origine ont été remplacées par 28 composantes ACP (V1 à V28) ; Time, Amount et Class sont '
@@ -633,14 +627,14 @@ colored_box(doc, 'Credit Card Fraud Detection — Kaggle Dataset',
     '• 473 fraudes, soit 0,167 % (une fraude pour 600 transactions)\n'
     '• 30 variables explicatives : V1-V28, Time, Amount\n'
     '• Variable cible : Class (0 = normal, 1 = fraude), jamais utilisée pour entraîner les modèles non supervisés',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 body(doc, 'La version Master 1 travaillait sur un sous-échantillon de 100 000 lignes. Nous utilisons '
      'désormais le jeu complet, dont l\'empreinte SHA-256 est enregistrée avec chaque modèle. Pour '
      'l\'application Djib Express, un second jeu est généré : 82 557 opérations de mobile money sur '
      'environ deux mois (1er septembre – 3 novembre 2026) pour 1 500 clients, avec 220 campagnes de fraude réparties en 12 scénarios (SIM-swap, '
      'comptes mules, smurfing, arnaques au virement…).')
 
-heading(doc, '1.5 Du Projet d\'IA au MLOps : Lien avec le Cours', 2, NAVY)
+heading(doc, '1.5 Du Projet d\'IA au MLOps : Lien avec le Cours', 2)
 body(doc, 'Chaque notion du cours « Déploiement des modèles d\'IA » a été appliquée à un élément '
      'concret du projet. Le tableau ci-dessous résume les correspondances principales ; le détail '
      'est dans docs/02_lien_cours_projet.md.')
@@ -670,7 +664,7 @@ section_title_page(doc, 'PARTIE II', 'Étape 2 · Données et Analyse Exploratoi
                    'Exploration, contrat de données, préparation, partitions et versionnement')
 colored_box(doc, 'Ce que demande le cours — Séance 2 · Données et reproductibilité', "Décrire et explorer les données, appliquer un contrat de données qui bloque le pipeline, contrôler la qualité (complétude, validité, cohérence), choisir des partitions adaptées sans fuite, prendre l'empreinte SHA-256 des données et les versionner avec Git et DVC.")
 
-heading(doc, '2.1 Chargement et Validation du Dataset', 2, NAVY)
+heading(doc, '2.1 Chargement et Validation du Dataset', 2)
 body(doc, 'Le chargement accepte les deux séparateurs rencontrés (virgule du fichier Kaggle, '
      'point-virgule de la version Master 1). Il est suivi de 12 tests de données, l\'équivalent des '
      'expectations de Great Expectations présentées en cours : colonnes présentes, types numériques, '
@@ -682,9 +676,9 @@ colored_box(doc, 'Résultats de l\'inspection',
     '• Time : 0 à 172 792 secondes (deux jours) ; Amount : 0 à 25 691,16\n'
     '• 12 tests de données sur 12 réussis\n'
     '• Manifeste enregistré : empreintes SHA-256 du CSV et du Parquet, date, résultats des tests',
-    bg='F0F8F0', border='1E6B3A')
+    kind='resultat')
 
-heading(doc, '2.2 Distribution des Classes, des Montants et des Heures', 2, NAVY)
+heading(doc, '2.2 Distribution des Classes, des Montants et des Heures', 2)
 add_img(doc, fg('kaggle_eda.png'), width=6.2,
         caption='Distribution des classes (échelle log), des montants et des heures de la journée (notebook 01)')
 body(doc, 'Les fraudes ne représentent que 0,167 % des transactions. Les montants frauduleux sont '
@@ -693,7 +687,7 @@ body(doc, 'Les fraudes ne représentent que 0,167 % des transactions. Les montan
      'quand l\'activité normale est faible. Ces observations justifient les tranches « nuit » et '
      '« montant » des tests d\'équité de la partie III.')
 
-heading(doc, '2.3 Matrice de Corrélation', 2, NAVY)
+heading(doc, '2.3 Matrice de Corrélation', 2)
 add_img(doc, a('fig_correlation.png'), width=5.2,
         caption='Matrice de corrélation entre V1-V10, V12, V14, V17, Amount et Class')
 body(doc, 'Les composantes ACP sont, par construction, presque décorrélées entre elles. Les '
@@ -701,7 +695,7 @@ body(doc, 'Les composantes ACP sont, par construction, presque décorrélées en
      'nettement négatives pour V17, V14, V12, V10 et V3, positives pour V4 et V11. Amount est surtout '
      'lié à V2, V5 et V7.')
 
-heading(doc, '2.4 Visualisation par ACP', 2, NAVY)
+heading(doc, '2.4 Visualisation par ACP', 2)
 add_img(doc, fg('kaggle_pca.png'), width=6.2,
         caption='Projection ACP 2D : vérité terrain (gauche) et alertes de l\'Isolation Forest (droite)')
 body(doc, 'Les fraudes se situent surtout aux bords du nuage des transactions normales, là où '
@@ -709,7 +703,7 @@ body(doc, 'Les fraudes se situent surtout aux bords du nuage des transactions no
      'aucun modèle non supervisé ne peut les repérer à partir de ces seules variables, ce qui explique '
      'le rappel limité et justifie l\'ajout de règles métier dans Djib Express.')
 
-heading(doc, '2.5 Préparation et Normalisation des Données', 2, NAVY)
+heading(doc, '2.5 Préparation et Normalisation des Données', 2)
 for step in [
     'Séparation features / labels : Class est mise de côté et ne sert qu\'à l\'évaluation.',
     'Découpage d\'abord, normalisation ensuite : le StandardScaler est ajusté sur le train seulement, puis appliqué à la validation et au test. Dans la version d\'origine, il était ajusté sur tout le jeu, ce qui laissait fuiter de l\'information du test.',
@@ -717,13 +711,13 @@ for step in [
 ]:
     bullet(doc, step)
 
-heading(doc, '2.6 Stratégie de Découpage Train / Validation / Test', 2, NAVY)
+heading(doc, '2.6 Stratégie de Découpage Train / Validation / Test', 2)
 colored_box(doc, 'Division stratifiée 70 % / 20 % / 10 % (graine 42)',
     '• Train (70 %) : 198 608 transactions — 331 fraudes → apprendre la structure normale\n'
     '• Validation (20 %) : 56 745 transactions — 95 fraudes → choisir les hyperparamètres et le seuil\n'
     '• Test (10 %) : 28 373 transactions — 47 fraudes → évaluation finale, jamais vue avant\n\n'
     'Un second découpage, chronologique (passé → futur), sert à mesurer l\'effet de la dérive temporelle.',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 body(doc, 'Toutes les valeurs (proportions, graine, hyperparamètres) sont lues dans ml/params.yaml, '
      'source unique de configuration. Les trois notebooks (exploration, modèles, pipeline MLOps) sont '
      'générés par un script et exécutés de bout en bout, ce qui garantit qu\'ils restent à jour.')
@@ -735,14 +729,14 @@ section_title_page(doc, 'PARTIE III', 'Étape 3 · Modélisation et Évaluation'
                    'Isolation Forest, One-Class SVM, LOF : résultats, lignes de base et comparaison')
 colored_box(doc, 'Ce que demande le cours — Séance 3 · Pipelines, tests et évaluation', "Encapsuler le prétraitement et le modèle dans un pipeline, comparer à une ligne de base, choisir des métriques adaptées au déséquilibre (PR-AUC, MCC, rappel au budget), sélectionner sur la validation, mesurer l'incertitude et la robustesse.")
 
-heading(doc, '3.1 Isolation Forest : Mise en Œuvre et Résultats', 2, NAVY)
+heading(doc, '3.1 Isolation Forest : Mise en Œuvre et Résultats', 2)
 colored_box(doc, 'Configuration Isolation Forest',
     '• n_estimators = 300 arbres\n'
     '• max_samples = 4 096 transactions par arbre\n'
     '• max_features = 1.0, random_state = 42\n'
     '• Seuil : fixé pour que 0,2 % des transactions soient mises en alerte (budget de revue), '
     'et non à partir du taux réel de fraude, qui est inconnu en production',
-    bg='FDF6E8', border='C8A020')
+    kind='resultat')
 add_img(doc, fg('kaggle_confusion.png'), width=6.2,
         caption='Matrices de confusion sur le jeu de test au budget de 0,2 % d\'alertes')
 colored_box(doc, 'Métriques Isolation Forest — Jeu de test (28 373 transactions, 47 fraudes)',
@@ -751,14 +745,14 @@ colored_box(doc, 'Métriques Isolation Forest — Jeu de test (28 373 transactio
     '• Au budget de 0,2 % : 71 alertes, dont 18 fraudes → précision 0,25, rappel 0,38\n'
     '• Au budget de 1 % : rappel 0,64\n'
     '• Robustesse : avec 1 % de bruit sur les variables, corrélation des scores 0,999',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 add_img(doc, fg('kaggle_score_dist.png'), width=5.0,
         caption='Distribution des scores d\'anomalie par classe et seuil du budget de 0,2 %')
 body(doc, 'Les transactions normales sont concentrées sur les scores bas, les fraudes s\'étalent '
      'vers les scores élevés. Le seuil du budget de 0,2 % coupe la distribution des fraudes en deux : '
      'monter le budget augmente le rappel mais aussi le nombre d\'alertes à traiter.')
 
-heading(doc, '3.2 One-Class SVM et LOF : Mise en Œuvre et Résultats', 2, NAVY)
+heading(doc, '3.2 One-Class SVM et LOF : Mise en Œuvre et Résultats', 2)
 data_table(doc, ['Modèle', 'Configuration', 'ROC-AUC', 'PR-AUC', 'Rappel à 0,2 %'], [
     ('One-Class SVM', 'Nystroem 300 composantes, γ = 0,02, ν = 0,01, ajusté sur 60 000 lignes', '0,929', '0,100', '0,26'),
     ('LOF novelty', 'k = 35 voisins, ajusté sur 30 000 lignes du train', '0,879', '0,036', '0,13'),
@@ -768,7 +762,7 @@ body(doc, 'Les deux modèles détectent moins bien que l\'Isolation Forest, pour
      'devient moins informative. Leur moyenne avec l\'Isolation Forest (ensemble) n\'améliore pas '
      'le résultat : l\'Isolation Forest seul est retenu.')
 
-heading(doc, '3.3 Courbes Précision-Rappel et Budget d\'Alertes', 2, NAVY)
+heading(doc, '3.3 Courbes Précision-Rappel et Budget d\'Alertes', 2)
 add_img(doc, fg('kaggle_pr_roc.png'), width=6.2,
         caption='Courbes précision-rappel et ROC des modèles non supervisés et du plafond supervisé XGBoost')
 add_img(doc, fg('kaggle_budget_recall.png'), width=5.0,
@@ -778,7 +772,7 @@ body(doc, 'La courbe du budget est la plus utile pour une banque : elle dit comb
      'montre le plafond atteignable quand on dispose d\'étiquettes : l\'écart justifie de réinjecter '
      'les décisions des administrateurs comme étiquettes, ce que fait le Centre de Contrôle.')
 
-heading(doc, '3.4 Analyse du Profil des Anomalies', 2, NAVY)
+heading(doc, '3.4 Analyse du Profil des Anomalies', 2)
 add_img(doc, fg('kaggle_anomaly_profile.png'), width=5.0,
         caption='Écart moyen standardisé entre transactions en alerte et transactions normales')
 for obs in [
@@ -788,7 +782,7 @@ for obs in [
 ]:
     bullet(doc, obs)
 
-heading(doc, '3.5 Robustesse, Tranches et Dérive Temporelle', 2, NAVY)
+heading(doc, '3.5 Robustesse, Tranches et Dérive Temporelle', 2)
 add_img(doc, fg('kaggle_slices.png'), width=4.8,
         caption='ROC-AUC de l\'Isolation Forest par tranche de montant et par moment de la journée (slices & edges)')
 body(doc, 'Le cours recommande de tester un modèle par tranche et pas seulement en moyenne. Le '
@@ -800,9 +794,9 @@ colored_box(doc, 'Dérive temporelle',
     'contre 0,279 avec un découpage stratifié. Les fraudes du second jour ne ressemblent pas à celles '
     'du premier : c\'est la dérive de concept décrite en cours. D\'où le monitoring et le '
     'ré-entraînement continu de la partie IV, et l\'agent de veille de la partie IX.',
-    bg='FFF0F0', border='8B1A1A', title_color=RED)
+    kind='danger')
 
-heading(doc, '3.6 Comparaison des Méthodes et Corrections', 2, NAVY)
+heading(doc, '3.6 Comparaison des Méthodes et Corrections', 2)
 data_table(doc, ['Métrique (test)', 'Isolation Forest', 'One-Class SVM', 'LOF', 'XGBoost (plafond)'], [
     ('ROC-AUC', '0,960', '0,929', '0,879', '0,957'),
     ('PR-AUC', '0,279', '0,100', '0,036', '0,762'),
@@ -816,7 +810,7 @@ colored_box(doc, 'Pourquoi ces chiffres diffèrent de la version Master 1',
     'grâce aux étiquettes et un scaler ajusté avant le découpage. Le protocole corrigé est plus '
     'strict et donne un ROC-AUC de 0,960, mais une précision honnête de 25 % au budget de 0,2 % : '
     'un modèle non supervisé seul ne suffit pas, il faut des règles métier à côté.',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 
 # ============================================================================
 # PARTIE IV — ÉTAPE 4 · MOTEUR HYBRIDE, PORTE DE QUALITÉ, REGISTRE ET CI/CD
@@ -825,7 +819,7 @@ section_title_page(doc, 'PARTIE IV', 'Étape 4 · Moteur Hybride, Porte de Quali
                    '21 règles, score hybride, quality gates, MLflow, registre v1 à v4, CI/CT')
 colored_box(doc, 'Ce que demande le cours — Séances 3, 4 et 6 · Porte de qualité, registre, CI/CD', "Une porte de qualité bloquante avec non-régression ; le suivi des expériences (MLflow) ; un registre avec versions et alias champion / candidate ; une promotion approuvée et un rollback ; l'intégration, la livraison et l'entraînement continus.")
 
-heading(doc, '4.1 Des 7 Règles d\'Origine aux 21 Règles Robustes', 2, NAVY)
+heading(doc, '4.1 Des 7 Règles d\'Origine aux 21 Règles Robustes', 2)
 body(doc, 'Le moteur d\'origine combinait 7 règles par une moyenne pondérée, avec un seuil de '
      'signalement à 0,45 et un blocage automatique du compte à 0,70. Ce moteur avait trois limites : '
      'une règle forte était diluée par la moyenne, le compte entier était bloqué sans décision '
@@ -863,15 +857,15 @@ data_table(doc, ['ID', 'Règle', 'Catégorie', 'Poids', 'Action'], [
     ('R19', 'Nuit inhabituelle + compte récent', 'comportement', '0,35', 'review'),
     ('R20', 'Retrait éclair après dépôt', 'blanchiment', '0,55', 'hold'),
     ('R21', 'IP étrangère + nouvel appareil', 'compte', '0,50', 'hold'),
-], left_cols=(1,), size=9, weights=[0.7, 4.2, 1.7, 0.8, 0.9])
+], left_cols=(1,), size=8.5, weights=[0.7, 4.2, 1.7, 0.8, 0.9])
 add_img(doc, a('admin_rules.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : règles actives, conditions, déclenchements sur 7 jours, activation')
 
-heading(doc, '4.2 Score Hybride et Pré-autorisation', 2, NAVY)
+heading(doc, '4.2 Score Hybride et Pré-autorisation', 2)
 formula_p = doc.add_paragraph()
 formula_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-fr = formula_p.add_run('risque = 1 − (1 − score_règles) × (1 − 0,5 × score_ML)')
-fr.bold = True; fr.font.size = Pt(12); fr.font.color.rgb = NAVY; fr.font.name = 'Calibri'
+spacing(formula_p, 4, 12)
+write(formula_p, 'risque = 1 − (1 − score_règles) × (1 − 0,5 × score_ML)', 14, VIOLET, bold=True, font=TITRES)
 data_table(doc, ['Risque', 'Décision', 'Effet'], [
     ('< 0,50', 'allow', 'L\'opération passe'),
     ('0,50 – 0,70', 'review', 'L\'opération passe, une alerte est ouverte pour revue'),
@@ -895,7 +889,7 @@ body(doc, 'Les règles couvrent parfaitement le SIM-swap, les arnaques et les re
 add_img(doc, fg('djib_decisions.png'), width=6.0,
         caption='Précision et rappel des alertes par approche, et répartition des décisions du moteur hybride')
 
-heading(doc, '4.3 Registre de Modèles et Quality Gates', 2, NAVY)
+heading(doc, '4.3 Registre de Modèles et Quality Gates', 2)
 body(doc, 'Chaque entraînement enregistre une version du modèle avec ses métriques, ses '
      'hyperparamètres, l\'empreinte des données, le commit git et une model card. Une version doit '
      'franchir la porte de qualité : contrat de données respecté, PR-AUC ≥ 0,25 et ROC-AUC ≥ 0,90 '
@@ -913,7 +907,7 @@ data_table(doc, ['djib-behavior', 'État au 26/12/2026', 'Explication'], [
     ('v4', 'archivée, rejetée', 'Produite par le CT avec scikit-learn 1.10 : illisible par le site (1.8.0), retirée avant tout usage'),
 ], left_cols=(2,), weights=[1.1, 1.5, 3.4])
 
-heading(doc, '4.4 Intégration, Entraînement et Livraison Continus', 2, NAVY)
+heading(doc, '4.4 Intégration, Entraînement et Livraison Continus', 2)
 data_table(doc, ['Pipeline', 'Contenu'], [
     ('CI (ci.yml)', 'À chaque push : ruff, 55 tests ML, 29 tests du site, 4 tests du service, 5 tests de l\'agent, build des images Docker'),
     ('CT (ct.yml)', 'Chaque lundi, à la demande, ou quand les données, variables ou règles changent : données → validation → entraînement → quality gates → registre → pull request'),
@@ -925,7 +919,7 @@ body(doc, 'Le service FastAPI expose le même moteur (model-as-a-service). Il re
      'avec scikit-learn : 3·10⁻⁷). Latence mesurée en production simulée : 30 ms en médiane, 48 ms au '
      '95ᵉ centile.')
 
-heading(doc, '4.5 Retour d\'Expérience : la Version 4 Retirée', 2, NAVY)
+heading(doc, '4.5 Retour d\'Expérience : la Version 4 Retirée', 2)
 body(doc, 'Le 22 décembre 2026, l\'entraînement continu lancé sur GitHub a produit une version 4 du moteur et '
      'ouvert sa pull request (PR n° 1), comme prévu. Ses métriques étaient identiques à celles du champion et '
      'la porte de qualité était franchie. Pourtant, le modèle était inutilisable.')
@@ -941,7 +935,7 @@ body(doc, 'La leçon est utile : de bonnes métriques ne suffisent pas, il faut 
      'request a été fusionnée sans tests réussis. Une règle de protection de la branche principale '
      'empêcherait cette fusion.')
 
-heading(doc, '4.6 Monitoring de la Dérive', 2, NAVY)
+heading(doc, '4.6 Monitoring de la Dérive', 2)
 add_img(doc, a('risk_monitoring.png'), width=5.8,
         caption='Centre de Contrôle, MLOps : PSI par variable, taux d\'alertes, latence et précision des alertes')
 body(doc, 'Le PSI (Population Stability Index) compare la distribution récente de chaque variable '
@@ -952,7 +946,7 @@ body(doc, 'Le PSI (Population Stability Index) compare la distribution récente 
      'jeu d\'opérations simulées, pas une dérive réelle. Entre l\'entraînement et la période de test, une seule '
      'variable est en alerte : history_len_log (PSI 0,75), car l\'historique des comptes s\'allonge avec le temps.')
 
-heading(doc, '4.7 IA à Haut Risque, Tests et Qualité', 2, NAVY)
+heading(doc, '4.7 IA à Haut Risque, Tests et Qualité', 2)
 body(doc, 'Bloquer un portefeuille revient à priver quelqu\'un de son argent : le cours range ce type '
      'de système parmi les IA à haut risque. Nous en tirons quatre règles : aucun gel de compte '
      'automatique (le moteur retient ou refuse une opération, seul un humain gèle un compte), une explication pour chaque alerte, des tests '
@@ -978,7 +972,7 @@ colored_box(doc, 'Ce que demande le cours — Séance 5 · Serving et conteneurs
             'le modèle une seule fois sans réentraîner, empaqueter dans une image Docker non-root avec '
             '.dockerignore et sonde de santé, composer les services et mesurer la latence p95.')
 
-heading(doc, '5.1 Le Service de Scoring et son Contrat', 2, NAVY)
+heading(doc, '5.1 Le Service de Scoring et son Contrat', 2)
 body(doc, 'Le service FastAPI (serving/app.py) charge au démarrage le modèle en production et le modèle en shadow '
      'depuis le registre, puis expose /health, /v1/score (features Djib vers score, décision et règles '
      'déclenchées) et /v1/lab/kaggle (Isolation Forest exporté en ONNX). Le contrat Pydantic borne les valeurs '
@@ -995,7 +989,7 @@ data_table(doc, ['Exigence du TP 5', 'Dans le projet'], [
 ], left_cols=(0, 1), weights=[1.1, 1.9])
 body(doc, SERVING_STATUS)
 
-heading(doc, '5.2 Un Cluster HDFS pour les Données et les Modèles', 2, NAVY)
+heading(doc, '5.2 Un Cluster HDFS pour les Données et les Modèles', 2)
 body(doc, 'HDFS ne figure pas dans les six séances, mais il montre où vivraient les données d\'un opérateur '
      'mobile money qui dépassent un disque. Le fichier infra/hdfs/docker-compose.hdfs.yml démarre l\'image '
      'officielle apache/hadoop 3.4.1 : un NameNode, qui garde l\'arborescence et la carte des blocs, et deux '
@@ -1013,7 +1007,7 @@ data_table(doc, ['Vérification sur le poste (22/12/2026)', 'Résultat'], [
     ['Artefact djib-behavior v1, v2, v3', 'même SHA-256 : réentraînement identique octet pour octet'],
 ], left_cols=(0, 1), weights=[1.3, 1.7])
 
-heading(doc, '5.3 Une Tâche Lancée sur les Données du Cluster', 2, NAVY)
+heading(doc, '5.3 Une Tâche Lancée sur les Données du Cluster', 2)
 body(doc, 'La commande python -m fraudml.hdfs_io batch lit les transactions Djib depuis HDFS (WebHDFS), vérifie '
      'leur empreinte contre le manifeste, applique le contrat de données, note la fenêtre de test avec le '
      'modèle en production, puis réécrit les scores et un résumé dans /djib/scores/ sur le cluster. Le '
@@ -1026,10 +1020,10 @@ data_table(doc, ['Indicateur', 'Valeur'], [
     ['PR-AUC obtenue / à l\'entraînement', '0,8242 / 0,8242 : reproduite'],
     ['Durée', '35,5 s'],
 ], left_cols=(0, 1), weights=[1.1, 1.9])
-heading(doc, '5.4 Un Serveur MLflow Partagé', 2, NAVY)
+heading(doc, '5.4 Un Serveur MLflow Partagé', 2)
 body(doc, MLFLOW_STATUS)
 
-heading(doc, '5.5 Mise en Ligne du Site sur Render', 2, NAVY)
+heading(doc, '5.5 Mise en Ligne du Site sur Render', 2)
 body(doc, 'Le site est déployé à l\'adresse https://djib-express.onrender.com, à partir du même Dockerfile que '
      'celui testé par la CI (infra/docker/Dockerfile.backend). Le script backend/render_start.sh prépare la '
      'base, crée les données de démonstration, puis démarre Gunicorn.')
@@ -1053,7 +1047,7 @@ colored_box(doc, 'Ce que demande le cours — Séances 1, 4 et 6 · Exploitation
             'incidents par un rollback, gouverner (accès, traçabilité, audit) et rendre chaque résultat '
             'reproductible. Ces exigences sont devenues quatre pages du Centre de contrôle, section « Pilotage MLOps ».')
 
-heading(doc, '6.1 Surveillance en Temps Réel', 2, NAVY)
+heading(doc, '6.1 Surveillance en Temps Réel', 2)
 body(doc, 'La page Temps réel se met à jour toutes les 3 secondes par un flux JSON. Elle montre les clients en '
      'ligne (vus depuis moins de 5 minutes, grâce à un champ de présence mis à jour par le middleware), les '
      'opérations et le volume de la dernière heure, les décisions du moteur (autoriser, revue, retenir, '
@@ -1064,13 +1058,13 @@ add_img(doc, a('admin_live.png'), 6.2, 'Page Temps réel : clients en ligne, dé
 body(doc, 'Elle complète la page Monitoring, qui suit la dérive : PSI de chaque feature et des scores contre la '
      'référence du champion, précision des alertes confirmées, diagnostic d\'incident et rollback.')
 
-heading(doc, '6.2 Modèles, Versions et Métriques Expliqués', 2, NAVY)
+heading(doc, '6.2 Modèles, Versions et Métriques Expliqués', 2)
 body(doc, 'La page Modèles et métriques réunit le benchmark Kaggle (cinq modèles, avec le principe de chacun), le '
      'moteur Djib (règles seules, modèle seul, hybride), le test de McNemar, les versions du registre '
      'avec leur état, et la définition de 17 métriques : ce que chacune mesure et pourquoi nous l\'utilisons.')
 add_img(doc, a('admin_metrics.png'), 6.2, 'Page Modèles et métriques : benchmark, moteur livré et registre')
 
-heading(doc, '6.3 Gouvernance', 2, NAVY)
+heading(doc, '6.3 Gouvernance', 2)
 body(doc, 'La page Gouvernance rend visibles la politique de promotion (candidate, shadow, approbation, '
      'production), les seuils de la porte de qualité, les comptes qui ont le droit de décider, le journal '
      'des événements du registre (avec approbateur et justification), les versions des règles, les verdicts '
@@ -1078,7 +1072,7 @@ body(doc, 'La page Gouvernance rend visibles la politique de promotion (candidat
      'automatique est désactivée : aucun modèle ne passe en production sans décision humaine.')
 add_img(doc, a('admin_governance.png'), 6.2, 'Page Gouvernance : politique, seuils, rôles et journal')
 
-heading(doc, '6.4 Reproductibilité', 2, NAVY)
+heading(doc, '6.4 Reproductibilité', 2)
 body(doc, 'La page Reproductibilité affiche, pour chaque entraînement, le commit, les données (chemin et '
      'SHA-256), le contrat, le découpage, la graine, l\'environnement (versions des bibliothèques), les '
      'scores des 5 graines et l\'intervalle bootstrap. Elle liste aussi les artefacts du registre et les '
@@ -1091,7 +1085,7 @@ add_img(doc, a('admin_reproducibility.png'), 6.2, 'Page Reproductibilité : mani
 section_title_page(doc, 'PARTIE VII', 'Application Web Djib Express',
                    'La banque digitale : espace client et centre de contrôle')
 
-heading(doc, '7.1 Contexte et Motivation', 2, NAVY)
+heading(doc, '7.1 Contexte et Motivation', 2)
 body(doc, 'La République de Djibouti connaît une transformation numérique rapide, '
      'portée notamment par le développement des services de mobile money. Waafi, '
      'D-Money, Saba Money et CAC Bank ont démocratisé l\'accès aux transferts d\'argent, '
@@ -1104,9 +1098,9 @@ colored_box(doc, 'Ce qui a été conservé, ce qui a été ajouté',
     'Ajouté : la vérification de chaque opération avant le débit, le récapitulatif avant envoi, des alertes '
     'à trois issues, un menu MLOps dans le Centre de Contrôle, une API REST pour le mobile et un '
     'design entièrement refait (violet nuit, turquoise et photos de Djibouti) et le gel complet des comptes frauduleux.',
-    bg='1A2E4A', border='C8A020', title_color=GOLD)
+    kind='cours')
 
-heading(doc, '7.2 Architecture Technique', 2, NAVY)
+heading(doc, '7.2 Architecture Technique', 2)
 colored_box(doc, 'Stack Technologique',
     'Framework : Django 6 (Python 3.13) et Django REST Framework (API v1 par jeton)\n'
     'Base de données : SQLite (développement et démonstration Render) / PostgreSQL (docker-compose)\n'
@@ -1114,7 +1108,7 @@ colored_box(doc, 'Stack Technologique',
     'IA : paquet fraudml partagé (règles, features, modèle Isolation Forest comportemental)\n'
     'Scoring externe : service FastAPI optionnel, export ONNX\n'
     'Serveur : Gunicorn dans une image Docker',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 for app in [
     'accounts/ : utilisateurs, authentification, profils, appareils et historique de connexion',
     'transactions/ : transferts, dépôts, retraits, historique, reçus',
@@ -1124,7 +1118,7 @@ for app in [
 ]:
     bullet(doc, app)
 
-heading(doc, '7.3 Page d\'Accueil et Présentation de la Plateforme', 2, NAVY)
+heading(doc, '7.3 Page d\'Accueil et Présentation de la Plateforme', 2)
 add_img(doc, a('site_landing.png'), width=5.8,
         caption='Djib Express : page d\'accueil « Envoyez de l\'argent à vos proches, en toute confiance »')
 body(doc, 'La page d\'accueil a été réécrite le 22 décembre. Elle s\'ouvre sur une vue aérienne de Djibouti en plein '
@@ -1146,7 +1140,7 @@ add_img(doc, a('site_landing_about.png'), width=5.5,
 add_img(doc, a('site_landing_faq.png'), width=5.5,
         caption='Section FAQ')
 
-heading(doc, '7.4 Système d\'Authentification et Gestion des Comptes', 2, NAVY)
+heading(doc, '7.4 Système d\'Authentification et Gestion des Comptes', 2)
 add_img(doc, a('site_login.png'), width=5.5, caption='Page de connexion')
 add_img(doc, a('site_register.png'), width=5.5, caption='Page de création de compte')
 body(doc, 'La connexion se fait par email et mot de passe. Chaque connexion enregistre l\'appareil '
@@ -1154,10 +1148,10 @@ body(doc, 'La connexion se fait par email et mot de passe. Chaque connexion enre
      'de compte (nouvel appareil, échecs répétés). À l\'inscription, l\'identifiant unique au format '
      'DjibXXXXX est généré automatiquement.')
 
-heading(doc, '7.5 Espace Client : Tableau de Bord et Opérations', 2, NAVY)
+heading(doc, '7.5 Espace Client : Tableau de Bord et Opérations', 2)
 add_img(doc, a('site_dashboard.png'), width=5.8,
         caption='Tableau de bord client : solde, opérations en cours et transactions récentes')
-heading(doc, 'Transfert : récapitulatif et contrôle invisible', 3, ACCENT)
+heading(doc, 'Transfert : récapitulatif et contrôle invisible', 3)
 add_img(doc, a('site_transfer.png'), width=5.8,
         caption='Transfert : identifiant, montant et récapitulatif (destinataire, frais, solde après envoi)')
 body(doc, 'Côté client, l\'application parle de sécurité, jamais de fraude ni de score. Pendant la '
@@ -1166,7 +1160,7 @@ body(doc, 'Côté client, l\'application parle de sécurité, jamais de fraude n
      'le moteur évalue l\'opération côté serveur, avant le débit : autoriser, réserver les fonds pour '
      'vérification ou refuser. Une opération réservée apparaît au client comme « en cours de traitement, '
      'fonds à l\'abri ».')
-heading(doc, 'Dépôt et retrait', 3, ACCENT)
+heading(doc, 'Dépôt et retrait', 3)
 add_img(doc, a('site_deposit.png'), width=5.8,
         caption='Demande de dépôt : choix du wallet, numéro Djib à créditer, montant et capture du transfert')
 add_img(doc, a('site_withdraw.png'), width=5.8,
@@ -1174,26 +1168,26 @@ add_img(doc, a('site_withdraw.png'), width=5.8,
 body(doc, 'Le processus de dépôt d\'origine est conservé et la capture d\'écran du transfert devient '
      'obligatoire. Les retraits passent aussi par le moteur de risque : un retrait éclair juste après '
      'un dépôt (encaissement de fonds volés) est mis en vérification.')
-heading(doc, 'Historique et sécurité', 3, ACCENT)
+heading(doc, 'Historique et sécurité', 3)
 add_img(doc, a('site_history.png'), width=5.8,
         caption='Historique des transactions : envoyés, reçus, dépôts, retraits et leur statut')
 add_img(doc, a('site_alerts.png'), width=5.5,
         caption='Page Sécurité : opérations vérifiées et conseils au client')
 
-heading(doc, '7.6 Espace Administrateur : Centre de Contrôle', 2, NAVY)
+heading(doc, '7.6 Espace Administrateur : Centre de Contrôle', 2)
 add_img(doc, a('risk_overview.png'), width=5.8,
         caption='Centre de Contrôle : indicateurs, alertes ouvertes, opérations en attente, propositions de règles')
 body(doc, 'Le Centre de Contrôle d\'origine (dépôts, retraits, utilisateurs, alertes, transactions) '
      'est conservé. Les indicateurs incluent maintenant le montant réservé en attente de décision et '
      'le nombre de règles proposées par l\'agent de veille.')
-heading(doc, 'Gestion des dépôts, des retraits et des utilisateurs', 3, ACCENT)
+heading(doc, 'Gestion des dépôts, des retraits et des utilisateurs', 3)
 add_img(doc, a('admin_deposits.png'), width=5.8,
         caption='Gestion des dépôts : comparaison de la capture au montant et au numéro, crédit atomique')
 add_img(doc, a('admin_withdrawals.png'), width=5.5,
         caption='Gestion des retraits')
 add_img(doc, a('admin_users.png'), width=5.8,
         caption='Gestion des utilisateurs : recherche, soldes, alertes, blocage manuel')
-heading(doc, 'Alertes IA et décision de l\'administrateur', 3, ACCENT)
+heading(doc, 'Alertes IA et décision de l\'administrateur', 3)
 add_img(doc, a('admin_alerts.png'), width=5.8,
         caption='Alertes IA : priorité, client, opération, règles déclenchées, score et décision du moteur')
 add_img(doc, a('risk_case.png'), width=5.8,
@@ -1205,7 +1199,7 @@ body(doc, 'Une alerte se tranche en trois issues : fraude confirmée (les fonds 
 add_img(doc, a('admin_transactions.png'), width=5.8,
         caption='Toutes les transactions avec leur statut et leur score de risque')
 
-heading(doc, '7.7 Gel des Comptes après Fraude Confirmée', 2, NAVY)
+heading(doc, '7.7 Gel des Comptes après Fraude Confirmée', 2)
 body(doc, 'Auparavant, confirmer une fraude rendait l\'argent retenu au compte émetteur. Or, dans une prise de '
      'contrôle ou un compte mule, ce compte est justement aux mains du fraudeur : l\'argent pouvait repartir. '
      'Depuis le 22 décembre, la confirmation applique une sécurité maximale.')
@@ -1234,7 +1228,7 @@ body(doc, 'Il reste une limite : si le titulaire est lui-même victime, son arge
 section_title_page(doc, 'PARTIE VIII', 'Application Interactive Streamlit',
                    "Du notebook à l'application, protocole corrigé")
 
-heading(doc, '8.1 Architecture et Conception de l\'Application', 2, NAVY)
+heading(doc, '8.1 Architecture et Conception de l\'Application', 2)
 body(doc, 'L\'application Streamlit d\'origine est conservée dans le dossier streamlit/ du dépôt, '
      'avec ses six onglets (Exploration, Modèles, Résultats, Analyse, Comparaison, Guide), sa '
      'sidebar de configuration, ses cartes d\'interprétation automatique et son thème « Luxury '
@@ -1245,11 +1239,11 @@ colored_box(doc, 'Architecture de l\'Application',
     'Structure : 6 onglets thématiques + sidebar de configuration\n'
     'Modèles : Isolation Forest, LOF et, nouveau, One-Class SVM\n'
     'Design : palette « Luxury Brown » — tons chocolat, crème et or',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 add_img(doc, og('streamlit_1.png'), width=5.8,
         caption='Application Streamlit — page d\'accueil et sidebar de configuration (interface d\'origine)')
 
-heading(doc, '8.2 Corrections du Protocole d\'Évaluation', 2, NAVY)
+heading(doc, '8.2 Corrections du Protocole d\'Évaluation', 2)
 data_table(doc, ['Avant', 'Maintenant'], [
     ('Scaler ajusté sur tout le jeu, puis découpage', 'Découpage d\'abord, scaler ajusté sur le train'),
     ('Contamination calculée avec les étiquettes', 'Contamination = valeur du curseur'),
@@ -1259,7 +1253,7 @@ data_table(doc, ['Avant', 'Maintenant'], [
     ('Étiquettes décalées après suppression des lignes vides', 'Masque commun à X et y'),
 ], left_cols=(0, 1))
 
-heading(doc, '8.3 Onglets Exploration et Analyse', 2, NAVY)
+heading(doc, '8.3 Onglets Exploration et Analyse', 2)
 add_img(doc, og('streamlit_2.png'), width=5.8,
         caption='Onglet Exploration : distribution des classes avec interprétation automatique')
 add_img(doc, og('streamlit_5.png'), width=5.8,
@@ -1267,7 +1261,7 @@ add_img(doc, og('streamlit_5.png'), width=5.8,
 body(doc, 'Ces onglets ne dépendent pas du protocole d\'évaluation : ils sont inchangés. Les '
      'captures montrent l\'interface d\'origine.')
 
-heading(doc, '8.4 Onglet Résultats — Métriques sur le Jeu de Test', 2, NAVY)
+heading(doc, '8.4 Onglet Résultats — Métriques sur le Jeu de Test', 2)
 add_img(doc, a('streamlit_resultats.png'), width=6.0,
         caption='Onglet Résultats après correction : métriques, matrice de confusion et scores sur le jeu de test')
 body(doc, 'Vérifiée sur un échantillon de 20 000 transactions, l\'application calcule désormais ses '
@@ -1276,7 +1270,7 @@ body(doc, 'Vérifiée sur un échantillon de 20 000 transactions, l\'application
      'SVM. Avec si peu de fraudes de test, ces chiffres varient d\'un échantillon à l\'autre : '
      'l\'application sert à explorer, les chiffres de référence sont ceux de la partie III.')
 
-heading(doc, '8.5 Guide du Projet — Contexte Intégré', 2, NAVY)
+heading(doc, '8.5 Guide du Projet — Contexte Intégré', 2)
 add_img(doc, og('streamlit_7.png'), width=5.8,
         caption='Onglet Guide du projet : contexte, problématique et dataset')
 body(doc, 'L\'onglet Guide reste la documentation intégrée de l\'application. Le fichier '
@@ -1289,7 +1283,7 @@ body(doc, 'L\'onglet Guide reste la documentation intégrée de l\'application. 
 section_title_page(doc, 'PARTIE IX', 'Agent IA de Veille sur les Fraudes',
                    'Lire les nouvelles méthodes de fraude et mettre à jour règles et modèles')
 
-heading(doc, '9.1 Principe et Boucle de l\'Agent', 2, NAVY)
+heading(doc, '9.1 Principe et Boucle de l\'Agent', 2)
 body(doc, 'Les fraudeurs changent de méthode plus vite qu\'on ne réentraîne un modèle. L\'agent '
      'ferme cette boucle. À chaque exécution, planifiée ou en continu, il suit sept étapes :')
 for st in [
@@ -1303,7 +1297,7 @@ for st in [
 ]:
     bullet(doc, st)
 
-heading(doc, '9.2 Sécurité de l\'Agent', 2, NAVY)
+heading(doc, '9.2 Sécurité de l\'Agent', 2)
 data_table(doc, ['Risque', 'Parade'], [
     ('Article piégé (prompt injection)', 'Le texte est traité comme une donnée ; la sortie est un JSON validé puis filtré champ par champ'),
     ('Règle qui exécute du code', 'Impossible : le langage des règles n\'a pas d\'eval'),
@@ -1313,8 +1307,8 @@ data_table(doc, ['Risque', 'Parade'], [
     ('Pas de clé API', 'Repli automatique sur l\'analyseur heuristique : la veille ne s\'arrête jamais'),
 ], left_cols=(1,))
 
-heading(doc, '9.3 Résultats et Mise à Jour des Applications', 2, NAVY)
-add_img(doc, a('risk_intel.png'), width=5.8,
+heading(doc, '9.3 Résultats et Mise à Jour des Applications', 2)
+add_img(doc, a('risk_intel.png'), width=5.2,
         caption='Centre de Contrôle, MLOps : propositions de l\'agent avec le résultat de leur backtest')
 data_table(doc, ['Technique (flux de démonstration)', 'Faux positifs', 'Résultat'], [
     ('SIM-swap', '0', '100 % du scénario détecté : publiable'),
@@ -1329,14 +1323,14 @@ body(doc, 'Le flux de démonstration contient des articles fictifs, clairement �
      'FastAPI, et bandeau « Protection mise à jour » dans l\'application mobile. Aucune publication '
      'sur les stores n\'est nécessaire, car le moteur tourne côté serveur.')
 
-heading(doc, '9.4 État de l\'Exécution Planifiée', 2, NAVY)
+heading(doc, '9.4 État de l\'Exécution Planifiée', 2)
 colored_box(doc, 'Ce qui fonctionne, ce qui reste à configurer',
     'L\'agent fonctionne en local : ses 5 tests passent et une exécution hors ligne envoie bien ses propositions '
     'au Centre de Contrôle. En revanche, son exécution planifiée sur GitHub (agent.yml) n\'a pas encore réussi : '
     'au 26 décembre 2026, ses 15 passages planifiés ont échoué, car les secrets DJIB_BACKEND_URL et FRAUD_AGENT_TOKEN ne '
     'sont pas définis dans le dépôt. L\'agent ne sait donc pas à quel site envoyer ses propositions. La veille '
     'automatique et le déclenchement du CT par l\'agent sont écrits, mais pas encore actifs en ligne.',
-    bg='FFF3E0', border='C8A020', title_color=BROWN_T)
+    kind='attention')
 
 # ============================================================================
 # PARTIE X — APPLICATION MOBILE FLUTTER
@@ -1344,7 +1338,7 @@ colored_box(doc, 'Ce qui fonctionne, ce qui reste à configurer',
 section_title_page(doc, 'PARTIE X', 'Application Mobile Flutter',
                    'Les mêmes fonctions et la même protection que le site')
 
-heading(doc, '10.1 Conception', 2, NAVY)
+heading(doc, '10.1 Conception', 2)
 body(doc, 'L\'application Flutter reprend les écrans, les textes, les images et une palette violette '
      'proche de celle du site. Elle ne contient aucune logique de fraude : elle appelle l\'API REST v1 du site, avec '
      'un jeton et un identifiant d\'appareil. Le moteur reste unique, côté serveur.')
@@ -1354,14 +1348,14 @@ data_table(doc, ['Espace', 'Écrans'], [
     ('Administrateur', 'Vue d\'ensemble, alertes (confirmer, faux positif, escalader), dépôts et retraits, utilisateurs, veille IA'),
 ], left_cols=(1,))
 
-heading(doc, '10.2 État et Vérification', 2, NAVY)
+heading(doc, '10.2 État et Vérification', 2)
 colored_box(doc, 'Ce qui a été vérifié',
     'Les 20 points d\'entrée de l\'API utilisés par l\'application ont été appelés comme le fait '
     'l\'application (jeton et identifiant d\'appareil) : tous répondent correctement, un client reçoit '
     'un refus sur les points d\'entrée administrateur, et l\'aperçu de risque renvoie bien la décision '
     'du moteur. Le SDK Flutter n\'étant pas installé sur le poste de développement, l\'application n\'a '
     'pas encore été compilée : la commande flutter run reste à lancer.',
-    bg='FFF3E0', border='C8A020', title_color=BROWN_T)
+    kind='attention')
 
 # ============================================================================
 # PARTIE XI — AUDIT DU COURS, ÉTAPE PAR ÉTAPE
@@ -1369,7 +1363,7 @@ colored_box(doc, 'Ce qui a été vérifié',
 section_title_page(doc, 'PARTIE XI', 'Audit du Cours, Étape par Étape',
                    'Séances 1 à 6, TD et TP : ce qui est fait, vérifié, et ce qui reste')
 
-heading(doc, '11.1 Problème Testable et Niveau de Maturité', 2, NAVY)
+heading(doc, '11.1 Problème Testable et Niveau de Maturité', 2)
 body(doc, 'Le cours demande de définir le problème de façon testable avant toute expérience. Nos critères '
      'sont fixés à l\'avance dans params.yaml : critère ML (PR-AUC hybride sur un test temporel supérieure '
      'à celle des règles seules, rappel au budget ≥ 0,60), critère métier (moins de 1 % de clients '
@@ -1378,7 +1372,7 @@ body(doc, 'Le cours demande de définir le problème de façon testable avant to
      'pipeline automatisé et rejouable, mise en production soumise à une décision humaine, ce qui est '
      'voulu pour un système à haut risque.')
 
-heading(doc, '11.2 Données et Reproductibilité', 2, NAVY)
+heading(doc, '11.2 Données et Reproductibilité', 2)
 data_table(doc, ['Exigence (séance 2, TP01, TP02)', 'Application'], [
     ('Contrat de données bloquant', 'Kaggle : 12 attentes ; Djib : 8 attentes ; l\'entraînement s\'arrête si une attente critique échoue'),
     ('Partition adaptée', 'Kaggle stratifiée 70/20/10 ; Djib temporelle 70/30 (on prédit le futur)'),
@@ -1389,7 +1383,7 @@ data_table(doc, ['Exigence (séance 2, TP01, TP02)', 'Application'], [
     ('Limites d\'une graine', '5 graines : PR-AUC hybride 0,8225 ± 0,0031 ; Isolation Forest Kaggle 0,2636 ± 0,0189'),
 ], left_cols=(1,))
 
-heading(doc, '11.3 Évaluation et Porte de Qualité', 2, NAVY)
+heading(doc, '11.3 Évaluation et Porte de Qualité', 2)
 body(doc, 'Avec 0,17 % de fraudes, l\'accuracy trompe : celle de l\'Isolation Forest vaut 0,997, alors que '
      'son exactitude équilibrée est de 0,69 et son MCC de 0,31. Nous rapportons donc la PR-AUC, le MCC et '
      'l\'exactitude équilibrée, et nous comparons chaque modèle à une ligne de base évaluée sur le même test.')
@@ -1404,7 +1398,7 @@ body(doc, 'La porte de qualité (fraudml/gates.py) réunit toutes les conditions
      'champion, robustesse et garde-fou métier. Chaque condition est enregistrée avec sa valeur, son seuil et '
      'son verdict. Conformément au TP03, un test vérifie qu\'elle échoue réellement avec un seuil de 1,01.')
 
-heading(doc, '11.4 Suivi des Expériences, Registre et Promotion', 2, NAVY)
+heading(doc, '11.4 Suivi des Expériences, Registre et Promotion', 2)
 body(doc, 'Chaque entraînement crée un run MLflow (serveur local SQLite) : paramètres, métriques, PR-AUC par '
      'graine, tags (commit, SHA-256, verdict de la porte), jeu d\'entraînement et manifeste. Le modèle est '
      'enregistré avec sa signature et un exemple d\'entrée dans le Model Registry. Si la porte passe, il '
@@ -1416,7 +1410,7 @@ body(doc, 'La page Registre calcule aussi les quatre indicateurs de livraison à
      'fréquence de mise en production, délai création → production, taux d\'échec des changements et temps '
      'de restauration.')
 
-heading(doc, '11.5 Pièges du ML, Incident et PMML', 2, NAVY)
+heading(doc, '11.5 Pièges du ML, Incident et PMML', 2)
 data_table(doc, ['Piège (Lones)', 'Constat et correction'], [
     ('Choisir sur le test', 'Corrigé : le meilleur modèle non supervisé était choisi sur la PR-AUC de test ; il l\'est désormais sur la validation'),
     ('Un chiffre sans dispersion', 'IC 95 % bootstrap de la PR-AUC Kaggle : [0,170 ; 0,429], large car le test ne contient que 47 fraudes'),
@@ -1436,7 +1430,7 @@ body(doc, 'Le TD01 est appliqué par un tableau « Diagnostic d\'incident » sur
 
 
 page_break(doc)
-heading(doc, '11.6 Bilan de l\'Audit, Étape par Étape', 2, NAVY)
+heading(doc, '11.6 Bilan de l\'Audit, Étape par Étape', 2)
 body(doc, 'Le document docs/09_audit_cours_etape_par_etape.md reprend chaque exigence des six séances. Le '
      'tableau ci-dessous en donne la synthèse ; « partiel » signifie que le travail est écrit mais n\'a pas été '
      'vérifié jusqu\'au bout sur le poste.')
@@ -1455,16 +1449,14 @@ data_table(doc, ['Étape du cycle', 'Fait et vérifié', 'Partiel ou non fait'],
 # ============================================================================
 # CONCLUSION GÉNÉRALE
 # ============================================================================
-page_break(doc)
-heading(doc, 'Conclusion Générale', 1, NAVY, 20)
+new_section(doc, 'Conclusion et références')
+heading(doc, 'Conclusion Générale', 1)
 TOC.append(('', 'Conclusion Générale', False))
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
 body(doc, 'Ce projet nous a fait traverser deux fois le cycle de vie d\'un projet d\'intelligence '
      'artificielle : une première fois en Master 1, du dataset à l\'application, et une seconde fois '
      'avec les outils du MLOps, de l\'application à un système qui se teste, se surveille et '
      's\'améliore.')
-heading(doc, 'Bilan des Réalisations', 3, NAVY)
+heading(doc, 'Bilan des Réalisations', 3)
 for item in [
     'Un protocole d\'évaluation corrigé : Isolation Forest à 0,960 de ROC-AUC, 38 % des fraudes trouvées avec 0,2 % de transactions revues, comparé au One-Class SVM, au LOF et à un plafond supervisé.',
     'Un moteur hybride de 21 règles robustes et d\'un modèle comportemental, appliqué avant le débit : 86 % des fraudes simulées interceptées, 0,4 % de clients légitimes gênés.',
@@ -1475,7 +1467,7 @@ for item in [
     'Une application mobile Flutter branchée sur le même moteur.',
 ]:
     bullet(doc, item)
-heading(doc, 'Limites', 3, NAVY)
+heading(doc, 'Limites', 3)
 for lim in [
     'Les données Djib Express sont synthétiques : les chiffres du moteur hybride devront être mesurés à nouveau sur des données réelles.',
     'L\'application Flutter n\'a pas encore été compilée.',
@@ -1486,7 +1478,8 @@ for lim in [
     'L\'export PMML du cours n\'a pas été réalisé (sklearn2pmml exige Java, absent du poste) : ONNX le remplace, avec un test de parité. Le remote DVC et le serveur MLflow sont locaux.',
 ]:
     bullet(doc, lim)
-heading(doc, 'Perspectives', 3, NAVY)
+page_break(doc)
+heading(doc, 'Perspectives', 3)
 for persp in [
     'Intégration réelle avec les API de Waafi et D-Money, et signaux opérateur (SIM-swap) en temps réel.',
     'Modèles de graphes pour les réseaux de comptes mules.',
@@ -1503,27 +1496,20 @@ colored_box(doc, 'Message Final',
     'problèmes locaux concrets.\n\n'
     'Que ce projet soit une graine plantée dans le terreau fertile de l\'innovation '
     'djiboutienne, et qu\'Allah guide nos pas dans cette voie.',
-    bg='EBF3FB', border='1A2E4A')
+    kind='info')
 
 # ============================================================================
 # BIBLIOGRAPHIE
 # ============================================================================
 page_break(doc)
-heading(doc, 'Bibliographie & Références', 1, NAVY, 18)
+heading(doc, 'Bibliographie & Références', 1)
 TOC.append(('', 'Bibliographie & Références', False))
-sep_line(doc, 'C8A020')
-doc.add_paragraph()
 
 
 def refs(titre, items):
-    heading(doc, titre, 3, NAVY)
+    heading(doc, titre, 3)
     for ref in items:
-        p = doc.add_paragraph()
-        p.paragraph_format.space_after = Pt(5)
-        p.paragraph_format.left_indent = Cm(0.8)
-        p.paragraph_format.first_line_indent = Cm(-0.8)
-        r = p.add_run('• ' + ref)
-        r.font.size = Pt(10.5); r.font.name = 'Calibri'
+        doc.add_paragraph('•  ' + ref, style='Référence')
 
 
 refs('Articles Scientifiques', [
@@ -1554,40 +1540,42 @@ refs('Ouvrages de Référence', [
     'Bishop, C. M. (2006). Pattern Recognition and Machine Learning. Springer.',
 ])
 
+refs('Crédits Photographiques', [
+    'Photos de la couverture et des pages de partie, recadrées et recolorées, sous licences Creative Commons : '
+    'Djibouti-ville vue du ciel et Palais du Peuple (Skilla1st, CC BY-SA 4.0) ; lac Assal (Benlilkon93, CC BY-SA 4.0) ; '
+    'lac Abbé (Rolf Cosar, CC BY 3.0) ; campement du lac Abbé (Andrinivo, CC BY-SA 4.0) ; '
+    'place Ménélik (Francisco Anzola, CC BY 2.0).',
+])
+
 # ============================================================================
 # TABLE DES MATIÈRES et LISTE DES FIGURES (insérées à leur place)
 # ============================================================================
-for (num, titre, is_part) in TOC:
-    if titre in ('Table des Matières',):
-        continue
-    tp = TOC_SLOT.insert_paragraph_before()
-    tp.paragraph_format.space_after = Pt(3 if not is_part else 6)
-    if is_part:
-        tp.paragraph_format.space_before = Pt(8)
-    tp.paragraph_format.tab_stops.add_tab_stop(Cm(15.5))
+def index_line(slot, num, titre, page, size, is_part=False, retrait=0.0, before=0, after=1.5):
+    """Ligne de sommaire : numéro violet, titre, points de conduite et page alignée à droite."""
+    lp = spacing(slot.insert_paragraph_before(), before, after)
+    lp.paragraph_format.left_indent = Cm(retrait)
+    lp.paragraph_format.first_line_indent = Cm(-retrait)
+    lp.paragraph_format.right_indent = Cm(0.9)
+    if num and retrait:
+        lp.paragraph_format.tab_stops.add_tab_stop(Cm(retrait))
+    lp.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT,
+                                               WD_TAB_LEADER.SPACES if is_part else WD_TAB_LEADER.DOTS)
     if num:
-        r1 = tp.add_run(f'{num}  ')
-        r1.bold = is_part; r1.font.size = Pt(11 if is_part else 10.5)
-        r1.font.color.rgb = NAVY if is_part else ACCENT; r1.font.name = 'Calibri'
-    r2 = tp.add_run(titre)
-    r2.bold = is_part; r2.font.size = Pt(11 if is_part else 10.5); r2.font.name = 'Calibri'; r2.font.color.rgb = DARK
-    r3 = tp.add_run(f'\t{page_no("toc:" + num + " " + titre)}')
-    r3.font.size = Pt(10); r3.font.name = 'Calibri'; r3.font.color.rgb = RGBColor(0x77, 0x77, 0x77)
+        write(lp, num + ('\t' if retrait else '  '), size, VIOLET, bold=True)
+    write(lp, titre, size, NUIT if is_part else None, bold=is_part)
+    write(lp, '\t' + page, size, VIOLET if is_part else GRIS, bold=is_part)
+
+
+for (num, titre, is_part) in TOC:
+    page = page_no(f'toc:{num} {titre}')
+    if is_part:
+        index_line(TOC_SLOT, num, titre, page, 11, True, before=6, after=2)
+    else:
+        index_line(TOC_SLOT, num, titre, page, 10.5, retrait=1.2 if num else 0.0)
 
 for i, cap in enumerate(FIGURES, 1):
-    fp = FIG_SLOT.insert_paragraph_before()
-    fp.paragraph_format.space_after = Pt(2)
-    fp.paragraph_format.left_indent = Cm(1.9)
-    fp.paragraph_format.first_line_indent = Cm(-1.9)
-    fp.paragraph_format.tab_stops.add_tab_stop(Cm(15.5))
-    r1 = fp.add_run(f'Figure {i}  ')
-    r1.bold = True; r1.font.size = Pt(10); r1.font.color.rgb = ACCENT; r1.font.name = 'Calibri'
-    r2 = fp.add_run(cap)
-    r2.font.size = Pt(10); r2.font.name = 'Calibri'
-    r3 = fp.add_run(f'\t{page_no(f"fig:{i}")}')
-    r3.font.size = Pt(10); r3.font.color.rgb = RGBColor(0x77, 0x77, 0x77); r3.font.name = 'Calibri'
+    index_line(FIG_SLOT, f'Figure {i}', cap, page_no(f'fig:{i}'), 10, retrait=1.9)
 
-add_header_footer(doc)
 doc.save(OUTPUT)
 
 # Index utilisé par build_rapport.py pour retrouver les numéros de page dans le PDF
