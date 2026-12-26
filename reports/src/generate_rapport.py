@@ -405,31 +405,10 @@ write(spacing(doc.add_paragraph(), 14, 0), 'Master en Intelligence Artificielle 
 new_section(doc, "Avant-propos")
 
 # ============================================================================
-# DÉDICACES & REMERCIEMENTS (texte d'origine)
+# REMERCIEMENTS (texte d'origine)
 # ============================================================================
-heading(doc, 'Dédicaces', 1)
-TOC.append(('', 'Dédicaces & Remerciements', False))
-
-colored_box(doc, '🤲 Au nom d\'Allah, le Tout Miséricordieux, le Très Miséricordieux',
-    'Nous dédions ce modeste travail à Allah, notre Créateur et notre Guide. Tout savoir '
-    'vient de Lui, et c\'est par Sa grâce que nous avons pu accomplir ce projet. '
-    'Qu\'Il nous accorde la droiture dans la science et le bienfait dans l\'action.',
-    kind='resultat')
-colored_box(doc, 'À nos parents bien-aimés',
-    'À nos pères et mères, dont les sacrifices, les prières et l\'amour inconditionnel '
-    'ont été notre force tout au long de ce parcours académique. Votre soutien nous a '
-    'permis de gravir chaque étape avec confiance et détermination. Ce travail est le '
-    'fruit de votre dévouement. Puisse Allah vous accorder longue vie, bonne santé et '
-    'vous récompenser du paradis pour tout ce que vous avez fait pour nous.',
-    kind='info')
-colored_box(doc, 'À nos familles et proches',
-    'À tous nos frères, sœurs, amis et camarades qui nous ont encouragés et soutenus '
-    'durant cette formation. Votre présence, vos encouragements et votre foi en nous '
-    'ont été une source de motivation constante.',
-    kind='resultat')
-page_break(doc)
-
 heading(doc, 'Remerciements', 1)
+TOC.append(('', 'Remerciements', False))
 body(doc, 'Avant tout propos, nous tenons à exprimer notre profonde gratitude à toutes les '
      'personnes qui ont contribué, de près ou de loin, à la réalisation de ce projet. Ce '
      'travail est le résultat d\'un effort collectif, nourri par des échanges enrichissants '

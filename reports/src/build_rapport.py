@@ -69,7 +69,7 @@ def find_pages():
 
     out, cursor = {}, 0
     for num, titre, _ in index["toc"]:
-        alias = {"Dédicaces & Remerciements": "Dédicaces", "Résumé / Abstract": "Résumé"}
+        alias = {"Résumé / Abstract": "Résumé"}
         needle = norm(f"{num} {titre}" if num else alias.get(titre, titre))
         for i in range(cursor, len(pages)):
             if needle in pages[i] and (i not in skip or (titre == "Liste des Figures" and i == fig_list_start)):
