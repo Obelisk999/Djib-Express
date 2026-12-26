@@ -49,18 +49,9 @@ ANNEE = '2025 – 2026'
 # ─── Palette (celle du site Djib Express) et polices ────────────────────────
 NUIT, VIOLET, TURQUOISE = '15113A', '5B2BE0', '14A38F'
 ENCRE, GRIS, FILET = '2A2740', '6F6B85', 'DDD8EE'
-LAVANDE, ZEBRE = 'F3F0FD', 'FAF9FE'
+ZEBRE = 'FAF9FE'
 TURQ_CLAIR, LILAS = '5FE0CE', 'CFC6F5'      # textes sur fond nuit
 TITRES, TEXTE = 'Cambria', 'Calibri'
-
-# Encadrés : (fond, filet de gauche, couleur du titre, couleur du texte)
-ENCADRES = {
-    'info':      (LAVANDE,  VIOLET,    VIOLET,     ENCRE),
-    'cours':     (NUIT,     TURQUOISE, TURQ_CLAIR, 'FFFFFF'),
-    'resultat':  ('E9F7F4', TURQUOISE, '0B6F61',   ENCRE),
-    'attention': ('FFF5E3', 'E09A1A',  '8A5A00',   ENCRE),
-    'danger':    ('FDECEE', 'D9364F',  'A81F37',   ENCRE),
-}
 
 # Photo de chaque page de partie (fonds créés par rapport_fonds.py)
 FONDS = ['palace', 'assal', 'abbe', 'aerial', 'abbe_tukul', 'assal', 'menelik', 'palace', 'abbe', 'aerial', 'abbe_tukul']
@@ -174,13 +165,10 @@ def setup_styles(doc):
     s = style('Body Text', TEXTE, 11, ENCRE, before=0, after=7, line=1.12)
     s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     s.paragraph_format.widow_control = True
-    h1 = style('Heading 1', TITRES, 26, NUIT, True, before=0, after=18, keep=True)
-    bdr = xml('pBdr')
-    bdr.append(xml('bottom', val='single', sz=18, space=8, color=TURQUOISE))
-    h1.element.get_or_add_pPr().insert_element_before(
-        bdr, 'w:shd', 'w:tabs', 'w:suppressAutoHyphens', 'w:spacing', 'w:ind', 'w:jc', 'w:outlineLvl')
+    style('Heading 1', TITRES, 26, NUIT, True, before=0, after=16, keep=True)
     style('Heading 2', TITRES, 16, NUIT, True, before=16, after=7, keep=True)
     style('Heading 3', TITRES, 12.5, VIOLET, True, before=10, after=5, keep=True)
+    style('Heading 4', TEXTE, 11.5, NUIT, True, before=8, after=3, keep=True)
     s = style('Caption', TEXTE, 9.5, GRIS, italic=True, before=0, after=12)
     s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     s = style('List Bullet', TEXTE, 11, ENCRE, after=3, line=1.08)
@@ -239,17 +227,15 @@ def page_break(doc):
     tiny(doc.add_paragraph()).paragraph_format.page_break_before = True
 
 
-def colored_box(doc, title, text, kind=None):
-    """Encadré : fond teinté et filet de couleur à gauche (voir ENCADRES)."""
-    kind = kind or ('cours' if title.startswith('Ce que demande le cours') else 'info')
-    fond, filet, c_titre, c_texte = ENCADRES[kind]
-    cell = table(doc, 1, [16]).rows[0].cells[0]
-    cell_style(cell, fond, {'left': (filet, 36)}, (0.3, 0.5, 0.3, 0.5))
-    tp = spacing(cell.paragraphs[0], 0, 3)
-    tp.paragraph_format.keep_with_next = True
-    write(tp, title, 11.5, c_titre, bold=True)
-    write(spacing(cell.add_paragraph(), 0, 0, 1.12), text, 10.5, c_texte)
-    spacing(doc.add_paragraph(), 0, 0, Pt(11))
+def note(doc, title, text):
+    """Point d'attention dans le fil du texte : intertitre, puis paragraphes. Les blocs de plusieurs lignes
+    deviennent des listes à puces."""
+    if title:
+        heading(doc, title, 4)
+    for bloc in text.split('\n\n'):
+        lignes = bloc.split('\n')
+        for ligne in lignes:
+            (bullet if len(lignes) > 1 else body)(doc, ligne.removeprefix('• '))
 
 
 def data_table(doc, headers, rows, left_cols=(1,), size=10, total_cm=16.0, weights=None):
@@ -263,7 +249,7 @@ def data_table(doc, headers, rows, left_cols=(1,), size=10, total_cm=16.0, weigh
     pad = (0.05, 0.2, 0.05, 0.2) if size >= 10 else (0.02, 0.2, 0.02, 0.2)
     for i, h in enumerate(headers):
         c = tbl.rows[0].cells[i]
-        cell_style(c, NUIT, {'bottom': (TURQUOISE, 12)}, (0.09, 0.2, 0.09, 0.2), 'center')
+        cell_style(c, NUIT, None, (0.09, 0.2, 0.09, 0.2), 'center')
         p = spacing(c.paragraphs[0])
         p.alignment, p.paragraph_format.keep_with_next = align[i], True
         write(p, h, size, 'FFFFFF', bold=True)
@@ -413,13 +399,12 @@ body(doc, 'Avant tout propos, nous tenons à exprimer notre profonde gratitude �
      'personnes qui ont contribué, de près ou de loin, à la réalisation de ce projet. Ce '
      'travail est le résultat d\'un effort collectif, nourri par des échanges enrichissants '
      'et un encadrement de qualité.')
-colored_box(doc, f'{ENCADRANT} — Encadrant',
+note(doc, f'{ENCADRANT} — Encadrant',
     f'Nous adressons nos plus sincères remerciements à notre encadrant, le {ENCADRANT}, '
     'pour sa disponibilité, ses conseils éclairés, et sa rigueur scientifique '
     'qui ont guidé chacune de nos étapes. Sa passion pour l\'intelligence artificielle et sa '
     'pédagogie bienveillante ont été une source d\'inspiration tout au long de ce parcours. '
-    'Qu\'il trouve ici l\'expression de notre respect et de notre reconnaissance.',
-    kind='info')
+    'Qu\'il trouve ici l\'expression de notre respect et de notre reconnaissance.')
 body(doc, 'Nous remercions également l\'ensemble du corps enseignant de la Faculté des Sciences '
      'et Techniques de l\'Université de Djibouti pour la qualité de leur enseignement tout '
      'au long de notre formation en Master d\'Intelligence Artificielle et Modélisation des Données, '
@@ -437,7 +422,7 @@ page_break(doc)
 # ============================================================================
 heading(doc, 'Résumé', 1)
 TOC.append(('', 'Résumé / Abstract', False))
-colored_box(doc, 'Résumé',
+note(doc, None,
     'Ce projet détecte les fraudes dans des transactions bancaires par apprentissage non '
     'supervisé (Isolation Forest, One-Class SVM, Local Outlier Factor), puis le déploie selon '
     'les principes MLOps du cours « Déploiement des modèles d\'IA ». Sur le jeu Credit Card Fraud '
@@ -448,9 +433,8 @@ colored_box(doc, 'Résumé',
     'simulées sont interceptées avant le débit, pour 0,4 % de clients légitimes gênés. Registre de '
     'modèles, quality gates, CI/CT, monitoring de dérive, service FastAPI, application Flutter et '
     'un agent IA qui lit les nouvelles méthodes de fraude complètent la chaîne. Une fraude confirmée par '
-    'un analyste gèle désormais les fonds et le compte, et le site est déployé en ligne sur Render.',
-    kind='info')
-colored_box(doc, 'Abstract',
+    'un analyste gèle désormais les fonds et le compte, et le site est déployé en ligne sur Render.')
+note(doc, 'Abstract',
     'This project detects banking fraud with unsupervised learning (Isolation Forest, One-Class '
     'SVM, Local Outlier Factor) and deploys it following the MLOps principles of the "AI model '
     'deployment" course. On the full Credit Card Fraud Detection dataset (283,726 transactions '
@@ -460,13 +444,11 @@ colored_box(doc, 'Abstract',
     'simulated frauds are stopped before the debit, while 0.4% of legitimate customers are affected. '
     'A model registry, quality gates, CI/CT, drift monitoring, a FastAPI service, a Flutter app and an '
     'AI agent that reads new fraud techniques complete the pipeline. A fraud confirmed by an analyst now '
-    'freezes both the funds and the account, and the website is deployed online on Render.',
-    kind='resultat')
-colored_box(doc, 'Mots-clés',
+    'freezes both the funds and the account, and the website is deployed online on Render.')
+note(doc, 'Mots-clés',
     'Détection d\'anomalies • Apprentissage non supervisé • Isolation Forest • One-Class SVM • '
     'Local Outlier Factor • Fraude bancaire • Règles métier • MLOps • CI/CD • Monitoring • '
-    'Agent IA • Gel de compte • Djib Express • Django • Render • FastAPI • Flutter • Streamlit • Djibouti',
-    kind='resultat')
+    'Agent IA • Gel de compte • Djib Express • Django • Render • FastAPI • Flutter • Streamlit • Djibouti')
 page_break(doc)
 
 # ============================================================================
@@ -539,7 +521,7 @@ data_table(doc, ['Partie', 'Contenu'], [
 # ============================================================================
 section_title_page(doc, 'PARTIE I', 'Étape 1 · Contexte, Besoin Métier et Cadre Théorique',
                    "Le problème, les critères fixés avant l'entraînement, les modèles non supervisés et le jeu de données")
-colored_box(doc, 'Ce que demande le cours — Séance 1 · Fondements et cycle de vie', 'Cadrer avant de coder : un objectif métier, un critère ML et un critère métier mesurables, les contraintes (système à haut risque) et un niveau de maturité visé. Le cycle suit les étapes cadrage, données, entraînement, validation, déploiement, exploitation.')
+note(doc, 'Ce que demande le cours — Séance 1 · Fondements et cycle de vie', 'Cadrer avant de coder : un objectif métier, un critère ML et un critère métier mesurables, les contraintes (système à haut risque) et un niveau de maturité visé. Le cycle suit les étapes cadrage, données, entraînement, validation, déploiement, exploitation.')
 
 heading(doc, '1.1 La Fraude Bancaire : État des Lieux Mondial', 2)
 body(doc, 'La fraude bancaire est l\'une des formes de criminalité financière les plus '
@@ -547,12 +529,11 @@ body(doc, 'La fraude bancaire est l\'une des formes de criminalité financière 
      'mondiales liées à la fraude par carte de crédit ont dépassé 35 milliards de dollars '
      'en 2023, un chiffre en constante augmentation avec la généralisation du commerce '
      'électronique et des paiements mobiles.')
-colored_box(doc, 'Chiffres Clés',
+note(doc, 'Chiffres Clés',
     '• 35 milliards USD de pertes mondiales annuelles dues à la fraude par carte\n'
     '• 1 transaction sur 600 est frauduleuse dans notre jeu de données (0,167 %)\n'
     '• Les fraudeurs changent de méthode plus vite qu\'on ne réentraîne un modèle\n'
-    '• En mobile money, les attaques visent surtout la personne : SIM-swap, arnaques, comptes mules',
-    kind='attention')
+    '• En mobile money, les attaques visent surtout la personne : SIM-swap, arnaques, comptes mules')
 body(doc, 'Les techniques de fraude sont variées et évoluent continuellement : clonage de '
      'cartes, hameçonnage (phishing), prise de contrôle de compte, fraude au virement '
      'bancaire, blanchiment d\'argent par fractionnement (smurfing), etc. Dans le contexte '
@@ -576,13 +557,12 @@ body(doc, 'Le principal défi technique est le déséquilibre extrême des donn�
      'fraudes trouvées quand l\'équipe peut revoir, par exemple, 0,2 % des transactions.')
 
 heading(doc, '1.3 L\'Apprentissage Non Supervisé : Principes et Justification', 2)
-colored_box(doc, 'Pourquoi l\'apprentissage non supervisé ?',
+note(doc, 'Pourquoi l\'apprentissage non supervisé ?',
     'Dans un contexte de détection de fraude en temps réel, les transactions frauduleuses '
     'ne sont pas toujours étiquetées immédiatement. L\'apprentissage non supervisé apprend la '
     'structure des transactions « normales » et signale toute déviation significative, même '
     'pour des types de fraudes inédits. Un modèle supervisé (XGBoost) sert seulement de plafond '
-    'de comparaison.',
-    kind='info')
+    'de comparaison.')
 heading(doc, 'Isolation Forest', 3)
 body(doc, 'L\'Isolation Forest (Liu et al., 2008) construit des arbres de partition aléatoires. '
      'Un point anormal est isolé en peu de coupures : la profondeur moyenne à laquelle il est isolé '
@@ -598,15 +578,14 @@ body(doc, 'Le LOF (Breunig et al., 2000) compare la densité locale d\'un point 
      'nouvelles, ce qui permet de l\'évaluer sur le même jeu de test que les autres modèles.')
 
 heading(doc, '1.4 Présentation du Jeu de Données', 2)
-colored_box(doc, 'Credit Card Fraud Detection — Kaggle Dataset',
+note(doc, 'Credit Card Fraud Detection — Kaggle Dataset',
     'Transactions de porteurs de cartes européens sur deux jours de septembre 2013. Les variables '
     'd\'origine ont été remplacées par 28 composantes ACP (V1 à V28) ; Time, Amount et Class sont '
     'conservées.\n\n'
     '• 284 807 transactions, dont 1 081 doublons exacts retirés : 283 726 transactions utilisées\n'
     '• 473 fraudes, soit 0,167 % (une fraude pour 600 transactions)\n'
     '• 30 variables explicatives : V1-V28, Time, Amount\n'
-    '• Variable cible : Class (0 = normal, 1 = fraude), jamais utilisée pour entraîner les modèles non supervisés',
-    kind='info')
+    '• Variable cible : Class (0 = normal, 1 = fraude), jamais utilisée pour entraîner les modèles non supervisés')
 body(doc, 'La version Master 1 travaillait sur un sous-échantillon de 100 000 lignes. Nous utilisons '
      'désormais le jeu complet, dont l\'empreinte SHA-256 est enregistrée avec chaque modèle. Pour '
      'l\'application Djib Express, un second jeu est généré : 82 557 opérations de mobile money sur '
@@ -641,7 +620,7 @@ body(doc, 'Le comparatif des logiciels de data mining étudié en cours conclut 
 # ============================================================================
 section_title_page(doc, 'PARTIE II', 'Étape 2 · Données et Analyse Exploratoire',
                    'Exploration, contrat de données, préparation, partitions et versionnement')
-colored_box(doc, 'Ce que demande le cours — Séance 2 · Données et reproductibilité', "Décrire et explorer les données, appliquer un contrat de données qui bloque le pipeline, contrôler la qualité (complétude, validité, cohérence), choisir des partitions adaptées sans fuite, prendre l'empreinte SHA-256 des données et les versionner avec Git et DVC.")
+note(doc, 'Ce que demande le cours — Séance 2 · Données et reproductibilité', "Décrire et explorer les données, appliquer un contrat de données qui bloque le pipeline, contrôler la qualité (complétude, validité, cohérence), choisir des partitions adaptées sans fuite, prendre l'empreinte SHA-256 des données et les versionner avec Git et DVC.")
 
 heading(doc, '2.1 Chargement et Validation du Dataset', 2)
 body(doc, 'Le chargement accepte les deux séparateurs rencontrés (virgule du fichier Kaggle, '
@@ -649,13 +628,12 @@ body(doc, 'Le chargement accepte les deux séparateurs rencontrés (virgule du f
      'expectations de Great Expectations présentées en cours : colonnes présentes, types numériques, '
      'aucune valeur manquante, montants positifs, Class binaire, taux de fraude plausible, etc. Si un '
      'test critique échoue, l\'entraînement s\'arrête.')
-colored_box(doc, 'Résultats de l\'inspection',
+note(doc, 'Résultats de l\'inspection',
     '• 284 807 lignes × 31 colonnes ; 1 081 doublons exacts retirés → 283 726 lignes\n'
     '• Aucune valeur manquante, toutes les variables sont numériques\n'
     '• Time : 0 à 172 792 secondes (deux jours) ; Amount : 0 à 25 691,16\n'
     '• 12 tests de données sur 12 réussis\n'
-    '• Manifeste enregistré : empreintes SHA-256 du CSV et du Parquet, date, résultats des tests',
-    kind='resultat')
+    '• Manifeste enregistré : empreintes SHA-256 du CSV et du Parquet, date, résultats des tests')
 
 heading(doc, '2.2 Distribution des Classes, des Montants et des Heures', 2)
 add_img(doc, fg('kaggle_eda.png'), width=6.2,
@@ -691,12 +669,11 @@ for step in [
     bullet(doc, step)
 
 heading(doc, '2.6 Stratégie de Découpage Train / Validation / Test', 2)
-colored_box(doc, 'Division stratifiée 70 % / 20 % / 10 % (graine 42)',
+note(doc, 'Division stratifiée 70 % / 20 % / 10 % (graine 42)',
     '• Train (70 %) : 198 608 transactions — 331 fraudes → apprendre la structure normale\n'
     '• Validation (20 %) : 56 745 transactions — 95 fraudes → choisir les hyperparamètres et le seuil\n'
     '• Test (10 %) : 28 373 transactions — 47 fraudes → évaluation finale, jamais vue avant\n\n'
-    'Un second découpage, chronologique (passé → futur), sert à mesurer l\'effet de la dérive temporelle.',
-    kind='info')
+    'Un second découpage, chronologique (passé → futur), sert à mesurer l\'effet de la dérive temporelle.')
 body(doc, 'Toutes les valeurs (proportions, graine, hyperparamètres) sont lues dans ml/params.yaml, '
      'source unique de configuration. Les trois notebooks (exploration, modèles, pipeline MLOps) sont '
      'générés par un script et exécutés de bout en bout, ce qui garantit qu\'ils restent à jour.')
@@ -706,25 +683,23 @@ body(doc, 'Toutes les valeurs (proportions, graine, hyperparamètres) sont lues 
 # ============================================================================
 section_title_page(doc, 'PARTIE III', 'Étape 3 · Modélisation et Évaluation',
                    'Isolation Forest, One-Class SVM, LOF : résultats, lignes de base et comparaison')
-colored_box(doc, 'Ce que demande le cours — Séance 3 · Pipelines, tests et évaluation', "Encapsuler le prétraitement et le modèle dans un pipeline, comparer à une ligne de base, choisir des métriques adaptées au déséquilibre (PR-AUC, MCC, rappel au budget), sélectionner sur la validation, mesurer l'incertitude et la robustesse.")
+note(doc, 'Ce que demande le cours — Séance 3 · Pipelines, tests et évaluation', "Encapsuler le prétraitement et le modèle dans un pipeline, comparer à une ligne de base, choisir des métriques adaptées au déséquilibre (PR-AUC, MCC, rappel au budget), sélectionner sur la validation, mesurer l'incertitude et la robustesse.")
 
 heading(doc, '3.1 Isolation Forest : Mise en Œuvre et Résultats', 2)
-colored_box(doc, 'Configuration Isolation Forest',
+note(doc, 'Configuration Isolation Forest',
     '• n_estimators = 300 arbres\n'
     '• max_samples = 4 096 transactions par arbre\n'
     '• max_features = 1.0, random_state = 42\n'
     '• Seuil : fixé pour que 0,2 % des transactions soient mises en alerte (budget de revue), '
-    'et non à partir du taux réel de fraude, qui est inconnu en production',
-    kind='resultat')
+    'et non à partir du taux réel de fraude, qui est inconnu en production')
 add_img(doc, fg('kaggle_confusion.png'), width=6.2,
         caption='Matrices de confusion sur le jeu de test au budget de 0,2 % d\'alertes')
-colored_box(doc, 'Métriques Isolation Forest — Jeu de test (28 373 transactions, 47 fraudes)',
+note(doc, 'Métriques Isolation Forest — Jeu de test (28 373 transactions, 47 fraudes)',
     '• ROC-AUC : 0,960 → très bonne capacité à classer les fraudes au-dessus des normales\n'
     '• PR-AUC : 0,279 (le hasard ferait 0,0017)\n'
     '• Au budget de 0,2 % : 71 alertes, dont 18 fraudes → précision 0,25, rappel 0,38\n'
     '• Au budget de 1 % : rappel 0,64\n'
-    '• Robustesse : avec 1 % de bruit sur les variables, corrélation des scores 0,999',
-    kind='info')
+    '• Robustesse : avec 1 % de bruit sur les variables, corrélation des scores 0,999')
 add_img(doc, fg('kaggle_score_dist.png'), width=5.0,
         caption='Distribution des scores d\'anomalie par classe et seuil du budget de 0,2 %')
 body(doc, 'Les transactions normales sont concentrées sur les scores bas, les fraudes s\'étalent '
@@ -768,12 +743,11 @@ body(doc, 'Le cours recommande de tester un modèle par tranche et pas seulement
      'modèle reste bon la nuit et pour les petits montants, mais perd en qualité pour les montants '
      'supérieurs à 500 € (ROC-AUC 0,68) : ces transactions sont rares et variées. Dans Djib Express, '
      'les gros montants sont donc couverts en priorité par des règles relatives au profil du client.')
-colored_box(doc, 'Dérive temporelle',
+note(doc, 'Dérive temporelle',
     'Entraîné sur le premier jour et testé sur le second, le même modèle tombe à une PR-AUC de 0,033 '
     'contre 0,279 avec un découpage stratifié. Les fraudes du second jour ne ressemblent pas à celles '
     'du premier : c\'est la dérive de concept décrite en cours. D\'où le monitoring et le '
-    'ré-entraînement continu de la partie IV, et l\'agent de veille de la partie IX.',
-    kind='danger')
+    'ré-entraînement continu de la partie IV, et l\'agent de veille de la partie IX.')
 
 heading(doc, '3.6 Comparaison des Méthodes et Corrections', 2)
 data_table(doc, ['Métrique (test)', 'Isolation Forest', 'One-Class SVM', 'LOF', 'XGBoost (plafond)'], [
@@ -783,20 +757,19 @@ data_table(doc, ['Métrique (test)', 'Isolation Forest', 'One-Class SVM', 'LOF',
     ('Rappel à 0,2 %', '0,38', '0,26', '0,13', '0,79'),
     ('Étiquettes utilisées', 'aucune', 'aucune', 'aucune', 'oui'),
 ], left_cols=())
-colored_box(doc, 'Pourquoi ces chiffres diffèrent de la version Master 1',
+note(doc, 'Pourquoi ces chiffres diffèrent de la version Master 1',
     'La version d\'origine annonçait un ROC-AUC de 0,701. Ce chiffre était calculé sur la prédiction '
     '0/1 et non sur le score continu, sur tout le jeu (train compris), avec une contamination fixée '
     'grâce aux étiquettes et un scaler ajusté avant le découpage. Le protocole corrigé est plus '
     'strict et donne un ROC-AUC de 0,960, mais une précision honnête de 25 % au budget de 0,2 % : '
-    'un modèle non supervisé seul ne suffit pas, il faut des règles métier à côté.',
-    kind='info')
+    'un modèle non supervisé seul ne suffit pas, il faut des règles métier à côté.')
 
 # ============================================================================
 # PARTIE IV — ÉTAPE 4 · MOTEUR HYBRIDE, PORTE DE QUALITÉ, REGISTRE ET CI/CD
 # ============================================================================
 section_title_page(doc, 'PARTIE IV', 'Étape 4 · Moteur Hybride, Porte de Qualité, Registre et CI/CD',
                    '21 règles, score hybride, quality gates, MLflow, registre v1 à v4, CI/CT')
-colored_box(doc, 'Ce que demande le cours — Séances 3, 4 et 6 · Porte de qualité, registre, CI/CD', "Une porte de qualité bloquante avec non-régression ; le suivi des expériences (MLflow) ; un registre avec versions et alias champion / candidate ; une promotion approuvée et un rollback ; l'intégration, la livraison et l'entraînement continus.")
+note(doc, 'Ce que demande le cours — Séances 3, 4 et 6 · Porte de qualité, registre, CI/CD', "Une porte de qualité bloquante avec non-régression ; le suivi des expériences (MLflow) ; un registre avec versions et alias champion / candidate ; une promotion approuvée et un rollback ; l'intégration, la livraison et l'entraînement continus.")
 
 heading(doc, '4.1 Des 7 Règles d\'Origine aux 21 Règles Robustes', 2)
 body(doc, 'Le moteur d\'origine combinait 7 règles par une moyenne pondérée, avec un seuil de '
@@ -946,7 +919,7 @@ MLFLOW_STATUS = ('Le suivi MLflow passe aussi en mode serveur : le service mlflo
 # ============================================================================
 section_title_page(doc, 'PARTIE V', 'Étape 5 · Serving, Conteneurs et Cluster HDFS',
                    'Servir le modèle par API, l\'empaqueter dans Docker, distribuer les données sur HDFS')
-colored_box(doc, 'Ce que demande le cours — Séance 5 · Serving et conteneurs',
+note(doc, 'Ce que demande le cours — Séance 5 · Serving et conteneurs',
             'Servir le pipeline par une API HTTP avec un contrat (FastAPI, Pydantic, /health, erreurs 422), charger '
             'le modèle une seule fois sans réentraîner, empaqueter dans une image Docker non-root avec '
             '.dockerignore et sonde de santé, composer les services et mesurer la latence p95.')
@@ -1021,7 +994,7 @@ body(doc, 'L\'offre gratuite met le site en veille quand il n\'est pas utilisé 
 # ============================================================================
 section_title_page(doc, 'PARTIE VI', 'Étape 6 · Monitoring, Gouvernance et Reproductibilité',
                    'Surveiller l\'application en temps réel, tracer les décisions, rejouer chaque résultat')
-colored_box(doc, 'Ce que demande le cours — Séances 1, 4 et 6 · Exploitation',
+note(doc, 'Ce que demande le cours — Séances 1, 4 et 6 · Exploitation',
             'Surveiller à quatre niveaux (service, données, modèle, métier), détecter la dérive, répondre aux '
             'incidents par un rollback, gouverner (accès, traçabilité, audit) et rendre chaque résultat '
             'reproductible. Ces exigences sont devenues quatre pages du Centre de contrôle, section « Pilotage MLOps ».')
@@ -1070,24 +1043,23 @@ body(doc, 'La République de Djibouti connaît une transformation numérique rap
      'D-Money, Saba Money et CAC Bank ont démocratisé l\'accès aux transferts d\'argent, '
      'mais ces plateformes restent exposées à des risques de fraude croissants, en '
      'l\'absence de systèmes de détection intelligents adaptés au contexte local.')
-colored_box(doc, 'Ce qui a été conservé, ce qui a été ajouté',
+note(doc, 'Ce qui a été conservé, ce qui a été ajouté',
     'Conservé : les applications Django (accounts, transactions, admin_panel), les URL, les pages, '
     'les textes, les images, les wallets et l\'identifiant DjibXXXXX. Une '
     'migration de données met à niveau une base existante sans perte.\n\n'
     'Ajouté : la vérification de chaque opération avant le débit, le récapitulatif avant envoi, des alertes '
     'à trois issues, un menu MLOps dans le Centre de Contrôle, une API REST pour le mobile et un '
-    'design entièrement refait (violet nuit, turquoise et photos de Djibouti) et le gel complet des comptes frauduleux.',
-    kind='cours')
+    'design entièrement refait (violet nuit, turquoise et photos de Djibouti) et le gel complet des comptes frauduleux.')
 
 heading(doc, '7.2 Architecture Technique', 2)
-colored_box(doc, 'Stack Technologique',
+note(doc, 'Stack Technologique',
     'Framework : Django 6 (Python 3.13) et Django REST Framework (API v1 par jeton)\n'
     'Base de données : SQLite (développement et démonstration Render) / PostgreSQL (docker-compose)\n'
     'Frontend : gabarits Django, CSS sur mesure (titres Fraunces, texte Plus Jakarta Sans), Chart.js\n'
     'IA : paquet fraudml partagé (règles, features, modèle Isolation Forest comportemental)\n'
     'Scoring externe : service FastAPI optionnel, export ONNX\n'
-    'Serveur : Gunicorn dans une image Docker',
-    kind='info')
+    'Serveur : Gunicorn dans une image Docker')
+body(doc, 'Le code Django est réparti en cinq applications :')
 for app in [
     'accounts/ : utilisateurs, authentification, profils, appareils et historique de connexion',
     'transactions/ : transferts, dépôts, retraits, historique, reçus',
@@ -1212,13 +1184,12 @@ body(doc, 'L\'application Streamlit d\'origine est conservée dans le dossier st
      'avec ses six onglets (Exploration, Modèles, Résultats, Analyse, Comparaison, Guide), sa '
      'sidebar de configuration, ses cartes d\'interprétation automatique et son thème « Luxury '
      'Brown ». Seul son protocole d\'évaluation a été corrigé.')
-colored_box(doc, 'Architecture de l\'Application',
+note(doc, 'Architecture de l\'Application',
     'Technologie : Streamlit 1.54 (Python)\n'
     'Librairies : scikit-learn, Pandas, NumPy, Matplotlib, Seaborn\n'
     'Structure : 6 onglets thématiques + sidebar de configuration\n'
     'Modèles : Isolation Forest, LOF et, nouveau, One-Class SVM\n'
-    'Design : palette « Luxury Brown » — tons chocolat, crème et or',
-    kind='info')
+    'Design : palette « Luxury Brown » — tons chocolat, crème et or')
 add_img(doc, og('streamlit_1.png'), width=5.8,
         caption='Application Streamlit — page d\'accueil et sidebar de configuration (interface d\'origine)')
 
@@ -1303,13 +1274,12 @@ body(doc, 'Le flux de démonstration contient des articles fictifs, clairement �
      'sur les stores n\'est nécessaire, car le moteur tourne côté serveur.')
 
 heading(doc, '9.4 État de l\'Exécution Planifiée', 2)
-colored_box(doc, 'Ce qui fonctionne, ce qui reste à configurer',
+note(doc, 'Ce qui fonctionne, ce qui reste à configurer',
     'L\'agent fonctionne en local : ses 5 tests passent et une exécution hors ligne envoie bien ses propositions '
     'au Centre de Contrôle. En revanche, son exécution planifiée sur GitHub (agent.yml) n\'a pas encore réussi : '
     'au 26 décembre 2026, ses 15 passages planifiés ont échoué, car les secrets DJIB_BACKEND_URL et FRAUD_AGENT_TOKEN ne '
     'sont pas définis dans le dépôt. L\'agent ne sait donc pas à quel site envoyer ses propositions. La veille '
-    'automatique et le déclenchement du CT par l\'agent sont écrits, mais pas encore actifs en ligne.',
-    kind='attention')
+    'automatique et le déclenchement du CT par l\'agent sont écrits, mais pas encore actifs en ligne.')
 
 # ============================================================================
 # PARTIE X — APPLICATION MOBILE FLUTTER
@@ -1328,13 +1298,12 @@ data_table(doc, ['Espace', 'Écrans'], [
 ], left_cols=(1,))
 
 heading(doc, '10.2 État et Vérification', 2)
-colored_box(doc, 'Ce qui a été vérifié',
+note(doc, 'Ce qui a été vérifié',
     'Les 20 points d\'entrée de l\'API utilisés par l\'application ont été appelés comme le fait '
     'l\'application (jeton et identifiant d\'appareil) : tous répondent correctement, un client reçoit '
     'un refus sur les points d\'entrée administrateur, et l\'aperçu de risque renvoie bien la décision '
     'du moteur. Le SDK Flutter n\'étant pas installé sur le poste de développement, l\'application n\'a '
-    'pas encore été compilée : la commande flutter run reste à lancer.',
-    kind='attention')
+    'pas encore été compilée : la commande flutter run reste à lancer.')
 
 # ============================================================================
 # PARTIE XI — AUDIT DU COURS, ÉTAPE PAR ÉTAPE
@@ -1467,15 +1436,14 @@ for persp in [
     'Publication de l\'application mobile et notifications push des alertes.',
 ]:
     bullet(doc, persp)
-colored_box(doc, 'Message Final',
+note(doc, 'Message Final',
     'Ce projet illustre concrètement comment l\'intelligence artificielle peut transformer '
     'des problèmes complexes en solutions pratiques, à condition d\'être déployée avec rigueur. '
     'La détection de fraudes bancaires à Djibouti n\'est plus une utopie technologique. Nous espérons '
     'que ce travail inspirera d\'autres chercheurs et développeurs djiboutiens à appliquer l\'IA à des '
     'problèmes locaux concrets.\n\n'
     'Que ce projet soit une graine plantée dans le terreau fertile de l\'innovation '
-    'djiboutienne, et qu\'Allah guide nos pas dans cette voie.',
-    kind='info')
+    'djiboutienne, et qu\'Allah guide nos pas dans cette voie.')
 
 # ============================================================================
 # BIBLIOGRAPHIE
