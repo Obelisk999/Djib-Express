@@ -7,7 +7,7 @@
 | Stage | **staging** |
 | Type | Isolation Forest non supervisé (dataset Kaggle Credit Card Fraud) |
 | Version des données | `4980ddff9b69` |
-| Commit git | `5a3af77437` |
+| Commit git | `38cac2d201` |
 | Version des règles | `` |
 | Empreinte paramètres | `0d5d37370b59` |
 

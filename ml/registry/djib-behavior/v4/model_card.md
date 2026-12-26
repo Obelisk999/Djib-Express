@@ -7,7 +7,7 @@
 | Stage | **archived** |
 | Type | Isolation Forest comportemental Djib Express (26 features) + calibration percentile |
 | Version des données | `3c405f3c067d` |
-| Commit git | `70aa6634bd` |
+| Commit git | `d7c7345ca0` |
 | Version des règles | `2026.12.20-1` |
 | Empreinte paramètres | `8d01be580af4` |
 

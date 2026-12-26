@@ -93,7 +93,7 @@
             "operating_budget": 0.002
           },
           "data_version": "4980ddff9b69",
-          "git_commit": "5a3af77437",
+          "git_commit": "38cac2d201",
           "rules_version": "",
           "params_hash": "0d5d37370b59",
           "description": "Isolation Forest non supervisé (dataset Kaggle Credit Card Fraud)",
@@ -205,7 +205,7 @@
             "max_samples": 2048
           },
           "data_version": "dbca51248219",
-          "git_commit": "5a3af77437",
+          "git_commit": "38cac2d201",
           "rules_version": "2026.12.20-1",
           "params_hash": "8d01be580af4",
           "description": "Isolation Forest comportemental Djib Express (26 features) + calibration percentile",
@@ -249,7 +249,7 @@
             "max_samples": 2048
           },
           "data_version": "3c405f3c067d",
-          "git_commit": "70aa6634bd",
+          "git_commit": "d7c7345ca0",
           "rules_version": "2026.12.20-1",
           "params_hash": "8d01be580af4",
           "description": "Isolation Forest comportemental Djib Express (26 features) + calibration percentile",
