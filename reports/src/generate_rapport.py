@@ -1278,7 +1278,7 @@ note(doc, 'Ce qui fonctionne, ce qui reste à configurer',
     'L\'agent fonctionne en local : ses 5 tests passent et une exécution hors ligne envoie bien ses propositions '
     'au Centre de Contrôle. En revanche, son exécution planifiée sur GitHub (agent.yml) n\'a pas encore réussi : '
     'au 26 décembre 2026, ses 15 passages planifiés ont échoué, car les secrets DJIB_BACKEND_URL et FRAUD_AGENT_TOKEN ne '
-    'sont pas définis dans le dépôt. L\'agent ne sait donc pas à quel site envoyer ses propositions. La veille '
+    'sont pas définis dans le dépôt. La planification est donc suspendue, et l\'agent se lance à la main. La veille '
     'automatique et le déclenchement du CT par l\'agent sont écrits, mais pas encore actifs en ligne.')
 
 # ============================================================================
@@ -1419,7 +1419,7 @@ heading(doc, 'Limites', 3)
 for lim in [
     'Les données Djib Express sont synthétiques : les chiffres du moteur hybride devront être mesurés à nouveau sur des données réelles.',
     'L\'application Flutter n\'a pas encore été compilée.',
-    'L\'agent de veille planifié sur GitHub échoue tant que ses secrets ne sont pas configurés.',
+    'La planification de l\'agent de veille sur GitHub est suspendue tant que ses secrets ne sont pas configurés.',
     'Le site en ligne utilise une offre gratuite et une base temporaire : c\'est une démonstration, pas une exploitation réelle.',
     'La restitution à une victime d\'un transfert saisi n\'est pas encore prévue dans l\'application.',
     'Le modèle Kaggle se dégrade fortement d\'un jour à l\'autre : le ré-entraînement continu est indispensable.',

@@ -1,8 +1,9 @@
-# Agent IA de veille : une passe toutes les heures contre le backend de recette.
+# Agent IA de veille : une passe contre le backend de recette, lancée à la main.
+# Planification suspendue : une fois les secrets définis, décommenter « schedule » (une passe par heure).
 # Secrets requis : DJIB_BACKEND_URL, FRAUD_AGENT_TOKEN ; facultatif : ANTHROPIC_API_KEY (sinon heuristique).
 name: agent-veille
 on:
-  schedule: [{cron: "17 * * * *"}]
+  # schedule: [{cron: "17 * * * *"}]
   workflow_dispatch:
 
 jobs:

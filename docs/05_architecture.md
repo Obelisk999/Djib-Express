@@ -76,7 +76,7 @@ paiements : les règles restent appliquées.
 |---|---|---|
 | `ci.yml` | chaque push / PR | ruff, tests `ml` + `backend` + `serving` + `agent`, contrôle des métriques du registre (rappel hybride ≥ 0,60), build des 3 images Docker |
 | `ct.yml` | hebdomadaire, changement des features / données / règles / params, ou demande de l'agent | régénère les données, réentraîne, applique les *quality gates*, ouvre une PR avec le modèle en *staging* |
-| `agent.yml` | toutes les heures | exécute l'agent de veille ; s'il demande un ré-entraînement, déclenche `ct.yml` |
+| `agent.yml` | à la demande (planification horaire suspendue tant que les secrets ne sont pas définis) | exécute l'agent de veille ; s'il demande un ré-entraînement, déclenche `ct.yml` |
 
 La surveillance continue (CM) est assurée par la page *MLOps → Monitoring* du Centre de Contrôle : PSI par feature,
 taux d'alerte, latence p50 / p95, précision des alertes tranchées par les administrateurs, accord du modèle *shadow*.

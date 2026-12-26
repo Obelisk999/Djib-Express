@@ -1,4 +1,29 @@
-# Djib Express — détection de fraude mobile money, de bout en bout
+<p align="center">
+  <img src="reports/assets/logo_mark.png" alt="Logo Djib Express" width="110">
+</p>
+<h1 align="center">Djib Express</h1>
+<p align="center">Détection de fraude mobile money, de bout en bout</p>
+<p align="center">
+  <a href="https://github.com/Obelisk999/Djib-Express/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Obelisk999/Djib-Express/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+</p>
+<p align="center">
+  <img src="docs/images/logos/python.svg" alt="Python" width="88">
+  <img src="docs/images/logos/scikitlearn.svg" alt="scikit-learn" width="88">
+  <img src="docs/images/logos/django.svg" alt="Django" width="88">
+  <img src="docs/images/logos/fastapi.svg" alt="FastAPI" width="88">
+  <img src="docs/images/logos/flutter.svg" alt="Flutter" width="88">
+  <img src="docs/images/logos/streamlit.svg" alt="Streamlit" width="88">
+  <img src="docs/images/logos/postgresql.svg" alt="PostgreSQL" width="88">
+  <img src="docs/images/logos/docker.svg" alt="Docker" width="88">
+  <img src="docs/images/logos/githubactions.svg" alt="GitHub Actions" width="88">
+  <img src="docs/images/logos/mlflow.svg" alt="MLflow" width="88">
+  <img src="docs/images/logos/dvc.svg" alt="DVC" width="88">
+  <img src="docs/images/logos/onnx.svg" alt="ONNX" width="88">
+</p>
+
+<p align="center">
+  <a href="https://djib-express.onrender.com"><img src="reports/assets/site_landing.png" alt="Page d'accueil de Djib Express" width="880"></a>
+</p>
 
 Projet du M2, cours *Déploiement des modèles d'IA (MLOps)*. Sujet : **Projet 5, détection d'anomalies bancaires
 par apprentissage non supervisé**.
@@ -12,6 +37,59 @@ Binôme : **Kenedid Yacin Boulaleh** & **Abdoulrazak Houssein Mahamoud** · Enca
 | **Présentation de soutenance** | [PowerPoint](reports/Presentation_Soutenance_Djib_Express_MLOps.pptx) |
 | **Notebooks** | [01 Données](ml/notebooks/01_donnees_exploration.ipynb) · [02 Modèles](ml/notebooks/02_modeles_non_supervises.ipynb) · [03 Pipeline MLOps](ml/notebooks/03_pipeline_mlops.ipynb) |
 | **Site en ligne** | <https://djib-express.onrender.com> (offre gratuite : la première page peut prendre une trentaine de secondes) |
+
+## Captures de l'application
+
+### Espace client
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="reports/assets/site_dashboard.png" alt="Tableau de bord : solde et opérations récentes"><br><sub>Tableau de bord : solde et opérations récentes</sub></td>
+    <td width="50%" align="center"><img src="reports/assets/site_transfer.png" alt="Transfert avec récapitulatif"><br><sub>Transfert avec récapitulatif</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="reports/assets/site_deposit.png" alt="Dépôt depuis un wallet"><br><sub>Dépôt depuis un wallet</sub></td>
+    <td width="50%" align="center"><img src="reports/assets/site_history.png" alt="Historique des opérations"><br><sub>Historique des opérations</sub></td>
+  </tr>
+</table>
+
+Dépôts et retraits avec les wallets de Djibouti :
+
+<p>
+  <img src="mobile/assets/images/wallet_waafi.webp" alt="Waafi" height="56">&nbsp;&nbsp;
+  <img src="mobile/assets/images/wallet_saba.webp" alt="Saba Money" height="56">&nbsp;&nbsp;
+  <img src="mobile/assets/images/wallet_cac.webp" alt="CAC Bank" height="56">&nbsp;&nbsp;
+  <img src="mobile/assets/images/wallet_dmoney.webp" alt="D-Money" height="56">&nbsp;&nbsp;
+</p>
+
+### Centre de Contrôle (administrateur)
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="reports/assets/risk_overview.png" alt="Vue d'ensemble : alertes, volumes, indicateurs"><br><sub>Vue d'ensemble : alertes, volumes, indicateurs</sub></td>
+    <td width="50%" align="center"><img src="reports/assets/risk_case.png" alt="Une alerte expliquée, et la décision à prendre"><br><sub>Une alerte expliquée, et la décision à prendre</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="reports/assets/admin_rules.png" alt="Les 21 règles anti-fraude"><br><sub>Les 21 règles anti-fraude</sub></td>
+    <td width="50%" align="center"><img src="reports/assets/admin_models.png" alt="Registre des modèles"><br><sub>Registre des modèles</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="reports/assets/risk_monitoring.png" alt="Surveillance de la dérive"><br><sub>Surveillance de la dérive</sub></td>
+    <td width="50%" align="center"><img src="reports/assets/admin_user_frozen.png" alt="Compte gelé après une fraude confirmée"><br><sub>Compte gelé après une fraude confirmée</sub></td>
+  </tr>
+</table>
+
+### Sur téléphone
+
+<table>
+  <tr>
+    <td align="center"><img src="reports/assets/soutenance/shots/sout_landing_mobile.png" alt="Site sur téléphone" width="230"><br><sub>Le site, sur téléphone</sub></td>
+    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph2.png" alt="Accueil de l'application Flutter" width="230"><br><sub>Application Flutter : accueil (maquette)</sub></td>
+    <td align="center"><img src="reports/assets/soutenance/flutter/flutter_ph3.png" alt="Transfert dans l'application Flutter" width="230"><br><sub>Application Flutter : transfert (maquette)</sub></td>
+  </tr>
+</table>
+
+Les écrans Flutter sont des maquettes faites d'après le code Dart. Toutes les données affichées sont fictives.
 
 ## Le projet
 
@@ -71,7 +149,7 @@ make install                 # ou : pip install -e "ml[train,dev]" -r backend/re
 make demo                    # base de démonstration + http://127.0.0.1:8000
 ```
 
-Comptes de démonstration :
+Comptes de démonstration, pour une installation locale :
 
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
@@ -118,7 +196,7 @@ mobile/      application Flutter
 infra/       Dockerfiles et cluster HDFS ; docker-compose.yml à la racine
 scripts/     lancement sur un PC avec Docker et Flutter, test de l'image de scoring
 reports/     rapport (PDF + Word) et présentation de soutenance ; reports/src/ contient leurs générateurs
-.github/     CI, CT, agent planifié
+.github/     CI, CT, agent de veille
 ```
 
 ## Documentation
@@ -147,7 +225,8 @@ Ruff ne signale aucune erreur (`make lint`).
   sur un PC équipé (voir [mobile/README.md](mobile/README.md)).
 * L'export **PMML** du cours n'a pas été fait : `sklearn2pmml` exige Java, absent du poste. ONNX le remplace, avec un test de parité.
 * Le remote DVC et le serveur MLflow sont locaux (pas de stockage partagé).
-* L'agent planifié sur GitHub échoue tant que les secrets `DJIB_BACKEND_URL` et `FRAUD_AGENT_TOKEN` ne sont pas définis.
+* La planification de l'agent sur GitHub est suspendue tant que les secrets `DJIB_BACKEND_URL` et `FRAUD_AGENT_TOKEN` ne sont pas
+  définis (lancement manuel possible).
 * L'image de scoring a été construite et testée (`scripts/smoke.sh`), et la CI construit les trois images. La pile
   `docker compose` complète n'a pas encore été démarrée de bout en bout.
 * L'analyse par Claude demande des identifiants (`ant auth login` ou `ANTHROPIC_API_KEY`). Sans eux, l'agent
