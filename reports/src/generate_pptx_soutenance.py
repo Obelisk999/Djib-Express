@@ -921,12 +921,12 @@ finish(s, a)
 
 # ---------------------------------------------------------------- 10. Modèles
 s, a = frame(3, "Deux experts complémentaires, un score hybride",
-             notes=("Le moteur combine deux experts. Les règles métier, 21, écrites en YAML et versionnées : par exemple, une SIM changée il y a moins de 48 heures suivie d'un gros transfert. "
+             notes=("Le moteur combine deux experts. Les règles métier, 21, écrites en YAML et versionnées : par exemple, une SIM changée il y a moins de 72 heures suivie d'un gros transfert. "
                     "Elles sont lisibles et précises, mais ne voient que ce qu'on a prévu. Le modèle comportemental, une Isolation Forest de 300 arbres, apprend le comportement normal à partir de 26 variables "
                     "(montant rapporté aux habitudes, vélocité sur 1 h et 24 h, nouveau destinataire, âge du compte, heure) et repère ce qui s'en écarte, même sans règle. "
-                    "Les deux scores sont fusionnés avec un poids de 0,5, choisi par balayage entre 0,45 et 0,6. Le score final déclenche la revue à 0,5, la retenue à 0,7 et le blocage à 0,9. "
+                    "Les deux scores sont combinés ainsi : risque = 1 − (1 − règles) × (1 − 0,5 × modèle). Les règles comptent pleinement ; le modèle fait monter le risque avec un poids limité à 0,5, choisi par balayage entre 0,45 et 0,6. À lui seul, il peut demander une revue, jamais retenir l'argent d'un client. Le score final déclenche la revue à 0,5, la retenue à 0,7 et le blocage à 0,9. "
                     "Sur Kaggle, nous avons comparé l'Isolation Forest à One-Class SVM et LOF, avec XGBoost supervisé comme plafond de référence."))
-e1 = card(s, 0.6, 1.8, 3.9, 2.55, "21 règles métier (YAML)", "Lisibles, versionnées, auditables. Ex. : SIM changée < 48 h puis gros transfert ; rafale de 5 envois en 10 min.",
+e1 = card(s, 0.6, 1.8, 3.9, 2.55, "21 règles métier (YAML)", "Lisibles, versionnées, auditables. Ex. : SIM changée < 72 h puis gros transfert ; rafale de 5 envois en 10 min.",
           "rule", "violet")
 e2 = card(s, 0.6, 4.5, 3.9, 2.25, "Isolation Forest", "300 arbres, non supervisé, sur 26 variables comportementales : montant, vélocité, destinataire, âge du compte, heure.",
           "psychology", "turq")
@@ -936,7 +936,7 @@ fu = group(s)
 arrow(fu, 4.6, 3.1, 5.35, 3.85, color=VIOLET, width=2.5)
 arrow(fu, 4.6, 5.6, 5.35, 4.55, color=TURQ_D, width=2.5)
 o = box(fu, 5.4, 3.35, 2.3, 1.7, fill=NIGHT, shape=MSO_SHAPE.OVAL)
-label_in(o, [[("Fusion", {"font": BS, "size": 14, "color": TURQ_L})], [("0,5 × règles", {"size": 11, "color": WHITE})], [("+ 0,5 × modèle", {"size": 11, "color": WHITE})]])
+label_in(o, [[("Fusion", {"font": BS, "size": 14, "color": TURQ_L})], [("1 − (1 − règles)", {"size": 11, "color": WHITE})], [("× (1 − 0,5 × modèle)", {"size": 11, "color": WHITE})]])
 a.add(fu, "zoom", 600, gap=250)
 gauge = group(s)
 arrow(gauge, 7.75, 4.2, 8.1, 4.2, color=VIOLET, width=2.5)
